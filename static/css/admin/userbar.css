@@ -1,0 +1,239 @@
+/* =========================================================
+   ADMIN USERBAR — copia exacta de userbar.css (cliente).
+   Único cambio: los tokens --blue-* y el rgba() que estaba
+   escrito directo con el azul institucional pasan a rojo.
+   ========================================================= */
+body.dark .userbar-menu{ transition:opacity .22s var(--ease), transform .22s var(--ease), background-color .3s var(--ease), border-color .3s var(--ease); }
+
+.header-outer{
+  position:sticky; top:0; z-index:80;
+  display:flex; justify-content:center;
+  padding:22px 24px 0;
+  background:transparent;
+}
+.userbar-row{
+  width:100%; max-width:1180px;
+  display:flex; justify-content:flex-end;
+}
+@media (max-width:720px){ .header-outer{ padding:16px 14px 0; } }
+
+.userbar{ position:relative; }
+.userbar-trigger{
+  display:flex; align-items:center; gap:9px;
+  padding:5px 14px 5px 5px;
+  border:1px solid var(--line); border-radius:999px;
+  background:transparent; color:inherit; font:inherit; cursor:pointer; /* sin el gris de botón del navegador (en oscuro se veía blanco) */
+  transition:border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.userbar-trigger:hover{ border-color:var(--blue-300); box-shadow:0 6px 16px -8px rgba(0,0,0,.3); }
+.userbar-avatar{
+  width:32px; height:32px; border-radius:50%; flex-shrink:0;
+  background:var(--blue-600); color:var(--on-accent, #fff);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--sans); font-size:12.5px; font-weight:700;
+}
+.userbar-name{ font-size:13px; font-weight:600; white-space:nowrap; max-width:120px; overflow:hidden; text-overflow:ellipsis; }
+.userbar-caret{ width:14px; height:14px; color:var(--grey); transition:transform .25s var(--ease); flex-shrink:0; }
+.userbar.is-open .userbar-caret{ transform:rotate(180deg); }
+@media (max-width:1060px){ .userbar-name{ display:none; } .userbar-trigger{ padding:5px; } }
+
+.userbar-menu{
+  position:absolute; top:calc(100% + 12px); right:0; z-index:90;
+  width:250px;
+  background:var(--white); border:1px solid var(--line); border-radius:20px;
+  box-shadow:var(--shadow-lg);
+  padding:8px;
+  opacity:0; transform:translateY(-8px) scale(.96); transform-origin:top right;
+  pointer-events:none;
+  transition:opacity .22s var(--ease), transform .22s var(--ease);
+}
+.userbar.is-open .userbar-menu{ opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
+.userbar-menu-head{ display:flex; align-items:center; gap:11px; padding:10px 10px 14px; border-bottom:1px solid var(--line); margin-bottom:8px; }
+.userbar-menu-head .userbar-avatar{ width:38px; height:38px; font-size:14px; }
+.userbar-menu-head .name{ font-size:13.5px; font-weight:700; line-height:1.3; }
+.userbar-menu-head .email{ font-size:11.5px; color:var(--grey); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:160px; }
+.userbar-menu-link{
+  display:flex; align-items:center; gap:11px;
+  padding:10px 10px; border-radius:12px;
+  font-size:13px; font-weight:600; color:var(--ink);
+  transition:background .18s var(--ease), color .18s var(--ease);
+}
+.userbar-menu-link svg{ width:16px; height:16px; color:var(--grey); flex-shrink:0; transition:color .18s var(--ease); }
+.userbar-menu-link:hover{ background:var(--blue-50); color:var(--blue-700); }
+.userbar-menu-link:hover svg{ color:var(--blue-600); }
+.userbar-menu-link.active{ background:var(--blue-50); color:var(--blue-700); }
+.userbar-menu-link.active svg{ color:var(--blue-600); }
+.userbar-menu-divider{ height:1px; background:var(--line); margin:6px 4px; }
+.userbar-menu-link.logout{ color:#c0392b; }
+.userbar-menu-link.logout svg{ color:#c0392b; }
+.userbar-menu-link.logout:hover{ background:#fdecea; }
+
+/* Sucursal de la cuenta (Hermosillo / Nogales / Empalme) */
+.userbar-suc{
+  display:inline-flex; align-items:center; gap:4px; flex-shrink:0;
+  padding:3px 8px 3px 6px; border-radius:100px; background:var(--blue-50); color:var(--blue-600);
+  font-size:11px; font-weight:700; white-space:nowrap; line-height:1.2;
+}
+.userbar-suc svg{ width:11px; height:11px; }
+.userbar-sucursal{
+  display:inline-flex; align-items:center; gap:5px; margin-top:5px;
+  padding:3px 9px 3px 7px; border-radius:100px; background:var(--blue-50); color:var(--blue-600);
+  font-size:11px; font-weight:700; line-height:1.3; white-space:nowrap;
+}
+.userbar-sucursal svg{ width:12px; height:12px; flex-shrink:0; }
+body.dark .userbar-suc, body.dark .userbar-sucursal{ background:rgba(255,255,255,.16); color:#c7ccff; }
+@media (max-width:1060px){ .userbar-suc{ display:none; } }
+
+/* =========================================================
+   MENÚS DE 3 PUNTOS (tablas y tarjetas de todos los roles)
+   - El botón de los 3 puntos es redondo.
+   - Las opciones del menú tienen la misma animación que el menú
+     del usuario: al pasar el cursor se recorren un poco, el ícono
+     crece y aparece una rayita a la izquierda; al abrir, entran
+     una tras otra.
+   (Mismo bloque en userbar.css de admin, optometría, recepción y
+   empleado, porque cada rol carga solo el suyo.)
+   ========================================================= */
+body .row-menu-btn, body .doc-menu-btn, body .clr-item-more, body .clr-icon-btn[data-act="menu"]{
+  border-radius:50% !important;
+  transition:background .2s var(--ease, ease), color .2s var(--ease, ease), border-color .2s var(--ease, ease), box-shadow .2s var(--ease, ease), transform .25s cubic-bezier(.22,1.4,.36,1);
+}
+.row-menu-btn svg, .doc-menu-btn svg, .clr-item-more svg, .clr-icon-btn[data-act="menu"] svg{ transition:transform .3s cubic-bezier(.22,1.4,.36,1); }
+.row-menu-btn:hover svg, .doc-menu-btn:hover svg, .clr-item-more:hover svg, .clr-icon-btn[data-act="menu"]:hover svg{ transform:scale(1.15); }
+.row-menu.is-open .row-menu-btn svg, .doc-menu.is-open .doc-menu-btn svg{ transform:rotate(90deg); }
+.row-menu-btn:active, .doc-menu-btn:active, .clr-item-more:active, .clr-icon-btn[data-act="menu"]:active{ transform:scale(.9); }
+
+body .row-menu-item, body .doc-menu-list button, body .clr-menu-item{
+  position:relative;
+  transition:background .2s var(--ease, ease), color .2s var(--ease, ease), padding .22s var(--ease, ease);
+}
+body .row-menu-item svg, body .doc-menu-list button svg, body .clr-menu-item svg{ transition:color .2s var(--ease, ease), transform .25s cubic-bezier(.22,1.4,.36,1); }
+.row-menu-item:not(:disabled):hover, .doc-menu-list button:hover, .clr-menu-item:hover{ padding-left:16px; }
+.row-menu-item:not(:disabled):hover svg, .doc-menu-list button:hover svg, .clr-menu-item:hover svg{ transform:scale(1.15); }
+.row-menu-item::before, .doc-menu-list button::before, .clr-menu-item::before{
+  content:""; position:absolute; left:4px; top:50%; width:3px; height:0; border-radius:3px;
+  background:var(--blue-600, var(--accent, var(--accent))); transform:translateY(-50%); transition:height .22s var(--ease, ease);
+  pointer-events:none;
+}
+.row-menu-item:not(:disabled):hover::before, .doc-menu-list button:hover::before, .clr-menu-item:hover::before{ height:16px; }
+.row-menu-item.delete::before, .row-menu-item.danger::before, .doc-menu-list button.is-danger::before,
+.clr-menu-item.is-danger::before, .clr-menu-item.danger::before{ background:#e5484d; }
+.row-menu-item:disabled::before{ display:none; }
+
+.row-menu.is-open .row-menu-item, .doc-menu.is-open .doc-menu-list > *{ animation:dotsItemIn .3s var(--ease, ease) both; }
+.row-menu.is-open .row-menu-dropdown > :nth-child(2), .doc-menu.is-open .doc-menu-list > :nth-child(2){ animation-delay:.03s; }
+.row-menu.is-open .row-menu-dropdown > :nth-child(3), .doc-menu.is-open .doc-menu-list > :nth-child(3){ animation-delay:.06s; }
+.row-menu.is-open .row-menu-dropdown > :nth-child(4), .doc-menu.is-open .doc-menu-list > :nth-child(4){ animation-delay:.09s; }
+.row-menu.is-open .row-menu-dropdown > :nth-child(5), .doc-menu.is-open .doc-menu-list > :nth-child(5){ animation-delay:.12s; }
+.row-menu.is-open .row-menu-dropdown > :nth-child(n+6), .doc-menu.is-open .doc-menu-list > :nth-child(n+6){ animation-delay:.15s; }
+.clr-menu.is-on .clr-menu-item{ animation:dotsItemIn .3s var(--ease, ease) both; }
+.clr-menu.is-on .clr-menu-item:nth-child(2){ animation-delay:.03s; }
+.clr-menu.is-on .clr-menu-item:nth-child(3){ animation-delay:.06s; }
+.clr-menu.is-on .clr-menu-item:nth-child(4){ animation-delay:.09s; }
+.clr-menu.is-on .clr-menu-item:nth-child(n+5){ animation-delay:.12s; }
+@keyframes dotsItemIn{ from{ opacity:0; transform:translateY(-5px); } to{ opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce){
+  .row-menu-item, .doc-menu-list button, .clr-menu-item{ animation:none !important; transition:background .2s, color .2s; }
+  .row-menu-item:hover svg, .doc-menu-list button:hover svg, .clr-menu-item:hover svg{ transform:none; }
+}
+
+/* =========================================================
+   Menú de cuenta del admin: las mismas secciones del sidebar.
+   Cada área es un grupo con flechita que se abre (acordeón: uno a
+   la vez; al abrir el menú ya viene abierto el de la página actual).
+   Si aun así no cabe en la pantalla, el menú se desplaza por dentro.
+   ========================================================= */
+.userbar-menu:has(.userbar-menu-group){
+  max-height:calc(100vh - 96px); max-height:calc(100dvh - 96px); overflow-y:auto; overscroll-behavior:contain;
+  scrollbar-width:thin; scrollbar-color:var(--line) transparent;
+}
+.userbar-menu:has(.userbar-menu-group)::-webkit-scrollbar{ width:6px; }
+.userbar-menu:has(.userbar-menu-group)::-webkit-scrollbar-track{ background:transparent; }
+.userbar-menu:has(.userbar-menu-group)::-webkit-scrollbar-thumb{ background:var(--line); border-radius:100px; }
+
+.userbar-menu-group-btn{
+  width:100%; display:flex; align-items:center; gap:11px; padding:10px 10px; border-radius:12px;
+  background:transparent; border:0; cursor:pointer; text-align:left;
+  font:inherit; font-size:13px; font-weight:600; color:var(--ink);
+  transition:background .18s var(--ease), color .18s var(--ease);
+}
+.userbar-menu-group-btn > svg:first-child{ width:16px; height:16px; color:var(--grey); flex-shrink:0; transition:color .18s var(--ease), transform .3s cubic-bezier(.22,1.4,.36,1); }
+.userbar-menu-group-btn > span{ flex:1; min-width:0; }
+.userbar-menu-group-btn:hover{ background:var(--blue-50); color:var(--blue-700); }
+.userbar-menu-group-btn:hover > svg:first-child{ color:var(--blue-600); transform:scale(1.12); }
+.userbar-group-caret{ width:15px; height:15px; color:var(--grey); flex-shrink:0; transition:transform .3s cubic-bezier(.22,1.4,.36,1); }
+.userbar-menu-group.is-open > .userbar-menu-group-btn{ color:var(--blue-700); }
+.userbar-menu-group.is-open > .userbar-menu-group-btn > svg:first-child{ color:var(--blue-600); }
+.userbar-menu-group.is-open .userbar-group-caret{ transform:rotate(180deg); color:var(--blue-600); }
+/* El grupo de la página actual se marca aunque esté cerrado */
+.userbar-menu-group.has-active > .userbar-menu-group-btn::after{
+  content:''; width:6px; height:6px; border-radius:50%; background:var(--blue-600); flex-shrink:0; order:2;
+}
+.userbar-menu-group.has-active > .userbar-menu-group-btn .userbar-group-caret{ order:3; }
+.userbar-menu-group.has-active.is-open > .userbar-menu-group-btn::after{ display:none; }
+
+/* Abrir / cerrar con altura animada */
+.userbar-menu-sub{
+  display:grid; grid-template-rows:0fr; opacity:0;
+  transition:grid-template-rows .32s cubic-bezier(.22,1,.36,1), opacity .22s var(--ease);
+}
+.userbar-menu-group.is-open > .userbar-menu-sub{ grid-template-rows:1fr; opacity:1; }
+.userbar-menu-sub-inner{
+  min-height:0; overflow:hidden;
+  margin-left:18px; padding-left:8px; border-left:1.5px solid var(--line);
+}
+.userbar-menu-sub .userbar-menu-link{ padding:8px 10px; font-size:12.5px; }
+.userbar-menu-sub .userbar-menu-link:first-child{ margin-top:2px; }
+.userbar-menu-sub .userbar-menu-link:last-child{ margin-bottom:4px; }
+.userbar-menu-group.is-open .userbar-menu-sub .userbar-menu-link{ animation:userbarSubIn .3s var(--ease) both; }
+.userbar-menu-group.is-open .userbar-menu-sub .userbar-menu-link:nth-child(2){ animation-delay:.03s; }
+.userbar-menu-group.is-open .userbar-menu-sub .userbar-menu-link:nth-child(3){ animation-delay:.06s; }
+.userbar-menu-group.is-open .userbar-menu-sub .userbar-menu-link:nth-child(4){ animation-delay:.09s; }
+.userbar-menu-group.is-open .userbar-menu-sub .userbar-menu-link:nth-child(5){ animation-delay:.12s; }
+@keyframes userbarSubIn{ from{ opacity:0; transform:translateX(-6px); } to{ opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce){
+  .userbar-menu-sub, .userbar-group-caret{ transition:none; }
+  .userbar-menu-group.is-open .userbar-menu-sub .userbar-menu-link{ animation:none; }
+}
+
+/* =========================================================
+   Menú del usuario: animación al pasar el cursor y al abrir
+   (la misma de recepción, optometría y empleados)
+   ========================================================= */
+.userbar-trigger .userbar-avatar{ transition:transform .3s cubic-bezier(.22,1.4,.36,1), box-shadow .3s var(--ease); }
+.userbar-trigger:hover .userbar-avatar{ transform:scale(1.08); box-shadow:0 0 0 3px var(--blue-100, rgba(0,0,0,.15)); }
+.userbar-trigger:hover .userbar-caret{ color:var(--blue-600); }
+.userbar-trigger:active{ transform:scale(.97); }
+.userbar-menu-link{ position:relative; transition:background .2s var(--ease), color .2s var(--ease), padding .22s var(--ease); }
+.userbar-menu-link svg{ transition:color .2s var(--ease), transform .25s cubic-bezier(.22,1.4,.36,1); }
+.userbar-menu-link:hover{ padding-left:15px; }
+.userbar-menu-link:hover svg{ transform:scale(1.15); }
+.userbar-menu-link::before{
+  content:""; position:absolute; left:4px; top:50%; width:3px; height:0; border-radius:3px;
+  background:var(--blue-600); transform:translateY(-50%); transition:height .22s var(--ease); pointer-events:none;
+}
+.userbar-menu-link:hover::before{ height:16px; }
+.userbar-menu-link.logout::before{ background:#c0392b; }
+.userbar.is-open .userbar-menu-head,
+.userbar.is-open .userbar-menu > .userbar-menu-link,
+.userbar.is-open .userbar-menu > .userbar-menu-group,
+.userbar.is-open .userbar-menu-divider{ animation:ubItemIn .3s var(--ease) both; }
+.userbar.is-open .userbar-menu > :nth-child(2){ animation-delay:.03s; }
+.userbar.is-open .userbar-menu > :nth-child(3){ animation-delay:.06s; }
+.userbar.is-open .userbar-menu > :nth-child(4){ animation-delay:.09s; }
+.userbar.is-open .userbar-menu > :nth-child(5){ animation-delay:.12s; }
+.userbar.is-open .userbar-menu > :nth-child(6){ animation-delay:.15s; }
+.userbar.is-open .userbar-menu > :nth-child(7){ animation-delay:.18s; }
+.userbar.is-open .userbar-menu > :nth-child(8){ animation-delay:.21s; }
+.userbar.is-open .userbar-menu > :nth-child(n+9){ animation-delay:.24s; }
+@keyframes ubItemIn{ from{ opacity:0; transform:translateY(-5px); } to{ opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce){
+  .userbar.is-open .userbar-menu > *{ animation:none !important; }
+}
+.userbar-menu-group-btn{ position:relative; transition:background .2s var(--ease), color .2s var(--ease), padding .22s var(--ease); }
+.userbar-menu-group-btn:hover{ padding-left:15px; }
+.userbar-menu-group-btn::before{
+  content:""; position:absolute; left:4px; top:50%; width:3px; height:0; border-radius:3px;
+  background:var(--blue-600); transform:translateY(-50%); transition:height .22s var(--ease); pointer-events:none;
+}
+.userbar-menu-group-btn:hover::before{ height:16px; }

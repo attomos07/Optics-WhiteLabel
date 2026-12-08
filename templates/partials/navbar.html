@@ -1,0 +1,154 @@
+{{define "navbar"}}
+<div class="promo-bar" data-edit-id="navbar-promo-bar" data-edit-spacing="true" data-edit-color="bg,text" data-edit-label="Barra promocional superior">
+  <p data-edit-id="navbar-promo-text" data-edit-text="true" data-edit-label="Texto: Barra promocional"><span class="promo-lead">Ver mejor empieza aquí <svg class="promo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M14 15a2 2 0 0 0-4 0"/><path d="M2.5 13 5 7c.7-1.3 1.4-2 3-2"/><path d="M21.5 13 19 7c-.7-1.3-1.5-2-3-2"/></svg></span> <span class="promo-main">Examen de la vista sin costo.</span></p>
+  <a href="/agendar" class="promo-cta" data-edit-id="navbar-promo-cta" data-edit-text="true" data-edit-href="true" data-edit-label="Botón: Agenda tu cita">Agenda tu cita</a>
+</div>
+<div class="header-outer">
+<header data-edit-id="navbar-container" data-edit-spacing="true" data-edit-color="bg,border" data-edit-label="Contenedor del navbar">
+  <div class="nav-side nav-left">
+    <nav>
+      <a href="/" class="{{if eq .ActivePage "inicio"}}active{{end}}" data-edit-id="navbar-link-inicio" data-edit-text="true" data-edit-href="true" data-edit-label="Enlace: Inicio">Inicio</a>
+      {{if not .OcultarNavTienda}}
+      <a href="/eccomerce" class="{{if eq .ActivePage "tienda"}}active{{end}}" data-edit-id="navbar-link-tienda" data-edit-text="true" data-edit-href="true" data-edit-label="Enlace: Tienda">Tienda</a>
+      {{end}}
+      {{/* Blog con submenú: Blog, Bolsa de trabajo y Facturación */}}
+      <div class="nav-drop{{if or (eq .ActivePage "blog") (eq .ActivePage "bolsa-de-trabajo") (eq .ActivePage "facturacion")}} has-active{{end}}" id="navDropBlog">
+        <a href="/blog" class="{{if or (eq .ActivePage "blog") (eq .ActivePage "bolsa-de-trabajo") (eq .ActivePage "facturacion")}}active{{end}}" data-edit-id="navbar-link-blog" data-edit-text="true" data-edit-href="true" data-edit-label="Enlace: Blog">Blog</a>
+        <button type="button" class="nav-drop-btn" aria-label="Más opciones de Blog" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+        <div class="nav-drop-menu" role="menu">
+          <a href="/blog" class="nav-drop-item{{if eq .ActivePage "blog"}} is-active{{end}}" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span><b>Blog</b><small>Guías, novedades y tendencias</small></span>
+          </a>
+          <a href="/bolsa-de-trabajo" class="nav-drop-item{{if eq .ActivePage "bolsa-de-trabajo"}} is-active{{end}}" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            <span><b>Bolsa de trabajo</b><small>Trabaja con nosotros</small></span>
+          </a>
+          <a href="/facturacion" class="nav-drop-item{{if eq .ActivePage "facturacion"}} is-active{{end}}" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2.5-1.5L9 22l3-1.5 3 1.5 2.5-1.5L20 22V2l-2.5 1.5L15 2l-3 1.5L9 2 6.5 3.5Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span><b>Facturación</b><small>Pide la factura de tu compra</small></span>
+          </a>
+        </div>
+      </div>
+      <a href="/agendar" class="{{if eq .ActivePage "agendar"}}active{{end}}" data-edit-id="navbar-link-agendar" data-edit-text="true" data-edit-href="true" data-edit-label="Enlace: Agendar">Agendar</a>
+      {{if .LoggedIn}}
+      <a href="/mis-pedidos" class="{{if eq .ActivePage "pedidos"}}active{{end}}" data-edit-id="navbar-link-pedidos" data-edit-text="true" data-edit-href="true" data-edit-label="Enlace: Mis pedidos">Mis pedidos</a>
+      {{end}}
+    </nav>
+  </div>
+
+  <a href="/" class="mark" aria-label="{{marca}}">
+    <img class="mark-logo" src="/marca/logo-panel" alt="{{marca}}" data-edit-id="navbar-logo" data-edit-image="true" data-edit-label="Logo del navbar">
+  </a>
+
+  <div class="nav-side nav-right">
+    {{if not .IsAdmin}}
+    <div class="head-icons">
+      <button class="head-icon-btn cart" id="cartBtn" aria-label="Carrito">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span class="cart-badge" id="cartBadge" hidden>0</span>
+      </button>
+      <a href="/rastreo" class="head-icon-btn" aria-label="Rastrear pedido">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+      </a>
+    </div>
+    {{end}}
+
+    {{if .IsAdmin}}
+    <div class="admin-nav-badge" id="adminNavBadge">
+      <button type="button" class="admin-nav-badge-trigger">
+        <span class="admin-nav-badge-avatar">AD</span>
+        <span class="admin-nav-badge-label">Admin</span>
+        <svg class="userbar-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
+      <div class="admin-nav-badge-menu">
+        <a href="/admin/dashboard" class="userbar-menu-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Panel de admin
+        </a>
+        <div class="userbar-menu-divider"></div>
+        <a href="/admin/logout" class="userbar-menu-link logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Cerrar sesión de admin
+        </a>
+      </div>
+    </div>
+    {{end}}
+
+    {{if .LoggedIn}}
+    <div class="userbar" id="userbar">
+      <button type="button" class="userbar-trigger">
+        <span class="userbar-avatar">{{.UserInitials}}</span>
+        <span class="userbar-name">{{.UserName}}</span>
+        <svg class="userbar-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
+      <div class="userbar-menu">
+        <div class="userbar-menu-head">
+          <span class="userbar-avatar">{{.UserInitials}}</span>
+          <div class="userbar-menu-head-name">{{.UserName}}</div>
+        </div>
+        <a href="/dashboard" class="userbar-menu-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Mi cuenta
+        </a>
+        <a href="/mis-pedidos" class="userbar-menu-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          Mis pedidos
+        </a>
+        <a href="/mis-favoritos" class="userbar-menu-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+          Mis favoritos
+        </a>
+        <a href="/mis-citas" class="userbar-menu-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Mis citas
+        </a>
+        <a href="/mi-perfil" class="userbar-menu-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+          Mi perfil
+        </a>
+        <a href="/configuracion" class="userbar-menu-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          Configuración
+        </a>
+        <div class="userbar-menu-divider"></div>
+        <a href="/logout" class="userbar-menu-link logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Cerrar sesión
+        </a>
+      </div>
+    </div>
+    {{else if not .IsAdmin}}
+    <div class="head-auth">
+      <a href="/iniciar-sesion" class="head-auth-login" data-edit-id="navbar-btn-login" data-edit-text="true" data-edit-href="true" data-edit-label="Botón: Iniciar sesión">Iniciar sesión</a>
+      <a href="/registro" class="head-auth-register" data-edit-id="navbar-btn-register" data-edit-text="true" data-edit-href="true" data-edit-label="Botón: Registro">Registro</a>
+    </div>
+    {{end}}
+
+    <button class="hamburger" id="menuBtn" aria-label="Menú"><span></span><span></span><span></span></button>
+  </div>
+
+  <!-- menu completo, solo visible en movil (el desplegable) -->
+  <nav id="mainNav">
+    <a href="/" class="{{if eq .ActivePage "inicio"}}active{{end}}" data-edit-id="navbar-link-inicio" data-edit-text="true" data-edit-href="true">Inicio</a>
+    {{if not .OcultarNavTienda}}
+    <a href="/eccomerce" class="{{if eq .ActivePage "tienda"}}active{{end}}" data-edit-id="navbar-link-tienda" data-edit-text="true" data-edit-href="true">Tienda</a>
+    {{end}}
+    <a href="/blog" class="{{if eq .ActivePage "blog"}}active{{end}}" data-edit-id="navbar-link-blog" data-edit-text="true" data-edit-href="true">Blog</a>
+    <a href="/bolsa-de-trabajo" class="nav-sub-link{{if eq .ActivePage "bolsa-de-trabajo"}} active{{end}}">Bolsa de trabajo</a>
+    <a href="/facturacion" class="nav-sub-link{{if eq .ActivePage "facturacion"}} active{{end}}">Facturación</a>
+    <a href="/agendar" data-edit-id="navbar-link-agendar" data-edit-text="true" data-edit-href="true">Agendar</a>
+    <a href="/rastreo">Rastreo</a>
+    {{if .LoggedIn}}
+    <a href="/dashboard">Mi cuenta</a>
+    <a href="/mis-pedidos">Mis pedidos</a>
+    <a href="/mis-citas">Mis citas</a>
+    <a href="/logout">Cerrar sesión</a>
+    {{else}}
+    <a href="/iniciar-sesion" data-edit-id="navbar-btn-login" data-edit-text="true" data-edit-href="true">Iniciar sesión</a>
+    <a href="/registro" data-edit-id="navbar-btn-register" data-edit-text="true" data-edit-href="true">Registro</a>
+    {{end}}
+  </nav>
+</header>
+</div>
+{{end}}

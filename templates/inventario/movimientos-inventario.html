@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movimientos — Inventario · {{marca}}</title>
+<link rel="icon" href="/marca/logo-panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+{{if eq .Panel "admin"}}
+<link rel="stylesheet" href="/static/css/admin/userbar.css">
+<link rel="stylesheet" href="/static/css/admin/sidebar.css">
+{{else}}
+<link rel="stylesheet" href="/static/css/receptionist/userbar-receptionist.css">
+<link rel="stylesheet" href="/static/css/receptionist/sidebar-receptionist.css">
+{{end}}
+<link rel="stylesheet" href="/static/css/receptionist/citas-recepcion.css">
+<link rel="stylesheet" href="/static/css/inventario/inventario.css">
+<link rel="stylesheet" href="/static/css/inventario/wl-theme.css">
+</head>
+<body class="cuenta-body admin-body">
+
+{{if eq .Panel "admin"}}{{template "admin-userbar" .}}{{else}}{{template "inventario-userbar" .}}{{end}}
+
+<div class="cuenta-shell">
+  {{if eq .Panel "admin"}}{{template "admin-sidebar" .}}{{else}}{{template "inventario-sidebar" .}}{{end}}
+
+  <main class="cuenta-main admin-main inv-page" id="invMovimientos" data-inv-base="{{.InvBase}}" data-can-cost="{{if .CanCost}}1{{end}}" data-can-delete="{{if .CanDeleteMov}}1{{end}}">
+    <div class="admin-header">
+      <div>
+        <h1>Movimientos</h1>
+        <p>El kárdex: cada vez que cambia la existencia de un artículo queda aquí — ventas del Punto de venta, entradas, salidas, ajustes y altas — con quién lo hizo y cuándo.</p>
+      </div>
+
+    </div>
+
+    <div class="inv-stats is-3">
+      <div class="inv-stat"><small>Movimientos</small><strong id="stMovs">0</strong></div>
+      <div class="inv-stat is-in"><small>Entraron</small><strong id="stIn">0</strong></div>
+      <div class="inv-stat is-out"><small>Salieron</small><strong id="stOut">0</strong></div>
+    </div>
+
+    <section class="admin-panel inv-count-panel">
+      <div class="inv-kx-art" id="kxArt" hidden></div>
+      <div class="inv-count-tools">
+        <div class="inv-pick" id="pick">
+          <div class="search-box">
+            <div class="search-box-glow"></div>
+            <div class="search-box-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="mvSearch" placeholder="Buscar artículo, comentario o usuario…" autocomplete="off" spellcheck="false">
+            </div>
+          </div>
+          <div class="inv-pick-results" id="pickResults" role="listbox"></div>
+        </div>
+      </div>
+      <div class="inv-chips" id="mvTipo" role="group" aria-label="Tipo de movimiento">
+        <button type="button" data-tipo="" class="is-on">Todos</button>
+        <button type="button" data-tipo="venta">Ventas</button>
+        <button type="button" data-tipo="entrada">Entradas</button>
+        <button type="button" data-tipo="salida">Salidas</button>
+        <button type="button" data-tipo="ajuste">Ajustes</button>
+        <button type="button" data-tipo="inicial">Altas</button>
+      </div>
+      <div class="inv-period" style="margin-top:12px">
+        <div class="inv-seg" id="perSeg">
+          <button type="button" data-p="hoy">Hoy</button>
+          <button type="button" data-p="7d">7 días</button>
+          <button type="button" data-p="30d" class="is-on">30 días</button>
+          <button type="button" data-p="mes">Este mes</button>
+          <button type="button" data-p="mespasado">Mes pasado</button>
+          <button type="button" data-p="todo">Todo</button>
+          <button type="button" data-p="rango">Rango</button>
+        </div>
+        <div class="inv-range" id="perRange" hidden>
+          <div class="inv-range-field"><span>Desde</span><div id="perDesde"></div></div>
+          <div class="inv-range-field"><span>Hasta</span><div id="perHasta"></div></div>
+        </div>
+      </div>
+
+      <div class="inv-sel-bar">
+        <p class="inv-caption" id="mvCaption">Cargando…</p>
+        <div class="inv-mv-export">
+          {{if .CanDeleteMov}}<button type="button" class="inv-btn-ghost inv-mv-del" id="mvDelSel" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg><span>Eliminar seleccionados</span></button>{{end}}
+          {{if .CanDeleteMov}}<button type="button" class="inv-btn-ghost" id="mvBorrBtn" title="Qué movimientos y tickets se borraron, quién y cuándo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Borrados</button>{{end}}
+          <button type="button" class="inv-btn-ghost" id="mvPdf" title="Reporte en PDF con los filtros de arriba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h2"/></svg>Reporte PDF</button>
+          <button type="button" class="inv-btn-ghost" id="mvXlsx" title="Los mismos movimientos en Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13l4 5M12 13l-4 5"/></svg>Excel</button>
+        </div>
+      </div>
+      <div class="inv-table-wrap">
+        <table class="inv-table is-kardex">
+          <thead>
+            <tr>
+              {{if .CanDeleteMov}}<th class="inv-mv-sel"><input type="checkbox" id="mvSelAll" aria-label="Seleccionar todos"></th>{{end}}
+              <th>Fecha</th>
+              <th>Artículo</th>
+              <th>Movimiento</th>
+              <th class="num">Cantidad</th>
+              <th class="num">Existencia</th>
+              <th>Usuario</th>
+              <th>Comentario</th>
+              {{if .CanDeleteMov}}<th class="inv-mv-act"><span class="sr-only">Eliminar</span></th>{{end}}
+            </tr>
+          </thead>
+          <tbody id="mvBody"></tbody>
+        </table>
+        <p class="inv-empty" id="mvEmpty" hidden></p>
+      </div>
+      <div class="inv-pager" id="mvPager" hidden>
+        <button type="button" class="inv-pager-btn" id="mvPgPrev" aria-label="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+        <span id="mvPgLabel">Página 1 de 1</span>
+        <button type="button" class="inv-pager-btn" id="mvPgNext" aria-label="Página siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+      </div>
+    </section>
+  </main>
+</div>
+
+{{if .CanDeleteMov}}
+<!-- ================= Modal: eliminar movimientos (solo admin) ================= -->
+<div class="admin-modal-overlay" id="mvDelModal">
+  <div class="admin-modal-card inv-confirm-card" role="dialog" aria-modal="true" aria-labelledby="mvDelTitle">
+    <div class="admin-modal-head">
+      <h3 id="mvDelTitle">Eliminar movimientos</h3>
+      <button type="button" class="admin-modal-close" data-close-modal aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <p class="inv-confirm-text" id="mvDelText"></p>
+      <p class="inv-mvdel-q">Al borrarlo, ¿qué pasa con las piezas del artículo?</p>
+      <div class="inv-mvdel-opts" role="radiogroup" aria-label="Qué pasa con la existencia">
+        <label class="inv-mvdel-opt">
+          <input type="radio" name="mvDelModo" value="revertir" checked>
+          <span class="inv-mvdel-dot"></span>
+          <span><strong>Borrar y deshacer lo que hizo</strong><small>Las piezas regresan a como estaban <b>antes</b> de ese movimiento. Úsalo si el movimiento fue un <b>error</b> (por ejemplo, diste de alta piezas que nunca llegaron).</small></span>
+        </label>
+        <label class="inv-mvdel-opt">
+          <input type="radio" name="mvDelModo" value="solo">
+          <span class="inv-mvdel-dot"></span>
+          <span><strong>Solo borrar el renglón</strong><small>Las piezas se quedan <b>como están hoy</b>; solo desaparece del historial. Úsalo si la existencia ya está bien y nada más quieres limpiar la lista.</small></span>
+        </label>
+      </div>
+      <div class="inv-mvdel-prev" id="mvDelPrev"></div>
+      <p class="inv-mv-del-warn" id="mvDelWarn" hidden></p>
+      <p class="staff-error" id="mvDelError"></p>
+      <div class="staff-form-actions">
+        <button type="button" class="btn small" data-close-modal>Cancelar</button>
+        <button type="button" class="btn solid small inv-btn-danger" id="mvDelOk">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Modal: movimientos borrados (solo admin) ================= -->
+<div class="admin-modal-overlay" id="mvBorrModal">
+  <div class="admin-modal-card inv-borr-card" role="dialog" aria-modal="true" aria-labelledby="mvBorrTitle">
+    <div class="admin-modal-head">
+      <h3 id="mvBorrTitle">Movimientos borrados</h3>
+      <button type="button" class="admin-modal-close" data-close-modal aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <p class="inv-hint">Cada vez que se borran movimientos (aquí) o un ticket de prueba (en Ventas) queda registrado quién lo hizo, cuándo, qué se quitó y si se deshizo la existencia.</p>
+      <div class="inv-borr-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="mvBorrQ" placeholder="Buscar por clave, artículo o quién lo borró…" autocomplete="off">
+      </div>
+      <div class="inv-borr-list" id="mvBorrList"></div>
+    </div>
+  </div>
+</div>
+{{end}}
+
+<script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+{{if eq .Panel "admin"}}
+<script src="/static/js/admin/sidebar.js"></script>
+<script src="/static/js/admin/userbar.js"></script>
+{{else}}
+<script src="/static/js/receptionist/sidebar-receptionist.js"></script>
+<script src="/static/js/receptionist/userbar-receptionist.js"></script>
+{{end}}
+<script src="/static/js/inventario/inventario-comun.js"></script>
+<script src="/static/js/inventario/movimientos.js"></script>
+</body>
+</html>

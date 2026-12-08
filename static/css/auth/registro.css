@@ -1,0 +1,140 @@
+/* =========================================================
+   LÍNEA BLANCA · Iniciar sesión / Crear cuenta
+   Formulario a la izquierda y panel de beneficios a la derecha.
+   Requiere partials/site.css.
+   ========================================================= */
+.auth-shell{ padding:20px 20px 40px; }
+.auth-grid{
+  max-width:1240px; margin:0 auto;
+  display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, .9fr); gap:16px; align-items:stretch;
+}
+
+/* ---------- Tarjeta del formulario ---------- */
+.auth-card-wrap{ display:flex; justify-content:center; padding:48px 24px; }
+.auth-card{ width:100%; max-width:460px; }
+.auth-card-head h1{ font-size:clamp(34px, 4vw, 48px); font-weight:800; letter-spacing:-.045em; line-height:1; }
+.auth-card-head p{ margin-top:12px; font-size:15px; color:var(--grey); line-height:1.55; }
+
+.social-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:32px; }
+.social-btn{
+  height:52px; border-radius:16px; display:flex; align-items:center; justify-content:center; gap:10px;
+  border:1.5px solid var(--line); background:#fff; font-size:14px; font-weight:600;
+  transition:border-color .2s, transform .2s;
+}
+.social-btn:hover{ border-color:var(--ink); }
+.social-btn svg{ width:18px; height:18px; }
+.divider{ display:flex; align-items:center; gap:14px; margin:24px 0; font-size:12.5px; font-weight:600; color:var(--muted); }
+.divider::before, .divider::after{ content:""; flex:1; height:1px; background:var(--line); }
+
+form#loginForm, form#registerForm{ display:grid; gap:16px; }
+.field-label{ display:block; margin-bottom:8px; font-size:13px; font-weight:600; }
+.field{ position:relative; }
+.field-icon{ position:absolute; left:18px; top:26px; transform:translateY(-50%); width:18px; height:18px; color:var(--muted); pointer-events:none; }
+.field input{
+  width:100%; height:52px; padding:0 18px 0 48px; border-radius:16px;
+  border:1.5px solid transparent; background:var(--paper); font-size:14.5px; font-weight:500; outline:none;
+  transition:border-color .2s, background .2s, box-shadow .2s;
+}
+.field input.has-toggle{ padding-right:52px; }
+.field input:focus{ border-color:var(--ink); background:#fff; box-shadow:0 0 0 4px rgba(0,0,0,.05); }
+.field input[type="date"]{ padding-right:16px; }
+.field-toggle{ position:absolute; right:8px; top:26px; transform:translateY(-50%); width:38px; height:38px; border-radius:50%; display:grid; place-items:center; color:var(--grey); }
+.field-toggle:hover{ background:#fff; color:var(--ink); }
+.field-toggle svg{ width:18px; height:18px; }
+.field-error{ display:none; margin-top:6px; font-size:12.5px; color:#c0392b; }
+.field.invalid input{ border-color:#e5484d; background:#fff5f5; }
+.field.invalid .field-error{ display:block; }
+.field-hint{ margin-top:6px; font-size:12.5px; color:var(--grey); }
+.field-row-2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.field-prefix{ position:absolute; left:48px; top:26px; transform:translateY(-50%); font-size:14.5px; font-weight:600; color:var(--grey); }
+
+.pw-strength{ display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:10px; }
+.pw-strength span{ height:5px; border-radius:3px; background:var(--line); transition:background .3s; }
+.pw-strength-label{ margin-top:6px; font-size:12.5px; color:var(--grey); }
+
+.form-meta-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.auth-check{ display:flex; align-items:flex-start; gap:10px; font-size:13.5px; line-height:1.5; color:var(--grey); cursor:pointer; }
+.auth-check input{ width:18px; height:18px; margin-top:2px; flex-shrink:0; accent-color:var(--ink); }
+.link-inline{ font-size:13.5px; font-weight:600; color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
+.auth-submit{ width:100%; height:56px; margin-top:6px; font-size:15px; }
+.auth-switch{ margin-top:22px; text-align:center; font-size:14px; color:var(--grey); }
+.auth-switch a{ font-weight:700; color:var(--ink); }
+
+/* ---------- Panel de beneficios ---------- */
+.auth-aside{
+  position:relative; overflow:hidden; display:flex; flex-direction:column; gap:28px;
+  padding:40px; border-radius:var(--r-xl); background:#111; color:#fff; min-height:620px;
+}
+.auth-aside::before{
+  content:""; position:absolute; width:560px; height:560px; right:-220px; top:-200px; border-radius:50%;
+  background:radial-gradient(closest-side, rgba(47,91,255,.45), transparent 70%);
+}
+.auth-aside::after{
+  content:""; position:absolute; width:300px; height:300px; left:-80px; bottom:-120px; border-radius:50%;
+  border:52px solid rgba(255,255,255,.05);
+}
+.auth-aside > *{ position:relative; z-index:1; }
+.auth-brand{ display:inline-flex; align-items:center; gap:12px; }
+.auth-brand img{ width:42px; height:42px; border-radius:13px; background:#fff; padding:4px; object-fit:contain; }
+.auth-brand b{ font-size:17px; font-weight:700; }
+.auth-aside-body{ margin-top:auto; }
+.auth-aside h2{ font-size:clamp(34px, 3.8vw, 52px); font-weight:800; letter-spacing:-.045em; line-height:1; }
+.auth-aside-body p{ margin-top:16px; max-width:400px; font-size:15px; line-height:1.6; color:rgba(255,255,255,.65); }
+.auth-perks{ list-style:none; display:grid; gap:10px; }
+.auth-perks li{ display:flex; align-items:center; gap:14px; padding:10px 18px 10px 10px; border-radius:999px; background:rgba(255,255,255,.07); }
+.auth-perks .wl-ring > span{ background:rgba(255,255,255,.1); }
+.auth-perks b{ display:block; font-size:14px; font-weight:600; }
+.auth-perks small{ font-size:12.5px; color:rgba(255,255,255,.55); }
+
+/* ---------- Modal del código ---------- */
+.auth-modal-overlay{
+  position:fixed; inset:0; z-index:300; display:grid; place-items:center; padding:20px;
+  background:rgba(10,10,10,.42); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  opacity:0; pointer-events:none; transition:opacity .3s var(--ease);
+}
+.auth-modal-overlay.open{ opacity:1; pointer-events:auto; }
+.auth-modal-card{
+  position:relative; width:100%; max-width:420px; padding:36px 30px 28px; text-align:center;
+  background:#fff; border-radius:var(--r-lg); box-shadow:var(--shadow-lg);
+}
+.auth-modal-close{ position:absolute; top:14px; right:14px; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; background:var(--paper); }
+.auth-modal-close svg{ width:16px; height:16px; }
+.auth-modal-card h3{ font-size:22px; font-weight:700; letter-spacing:-.02em; }
+.auth-modal-card p{ margin-top:8px; font-size:14px; color:var(--grey); line-height:1.55; }
+.auth-code-row{ display:flex; justify-content:center; gap:10px; margin-top:22px; }
+.auth-code-digit{
+  width:58px; height:66px; border-radius:18px; border:1.5px solid transparent; background:var(--paper);
+  text-align:center; font-size:26px; font-weight:700; outline:none;
+}
+.auth-code-digit:focus{ border-color:var(--ink); background:#fff; }
+.auth-modal-error{ min-height:18px; margin-top:12px !important; color:#c0392b !important; font-size:13px !important; }
+.auth-code-resend{ margin-top:14px; font-size:13.5px; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+
+/* ---------- Aviso ---------- */
+.auth-toast{
+  position:fixed; left:50%; bottom:28px; z-index:400; display:flex; align-items:center; gap:10px;
+  padding:12px 20px; border-radius:999px; background:var(--ink); color:#fff; font-size:13.5px; font-weight:600;
+  transform:translate(-50%, 20px); opacity:0; pointer-events:none; transition:opacity .3s, transform .3s var(--ease);
+}
+.auth-toast svg{ width:16px; height:16px; }
+.auth-toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+/* ---------- Responsivo ---------- */
+@media (max-width:960px){
+  .auth-grid{ grid-template-columns:1fr; }
+  .auth-aside{ min-height:0; order:-1; padding:28px; gap:18px; }
+  .auth-aside-body{ margin-top:0; }
+  .auth-perks{ display:none; }
+}
+@media (max-width:560px){
+  .auth-shell{ padding:10px 10px 28px; }
+  .auth-aside{ border-radius:28px; }
+  .auth-card-wrap{ padding:28px 8px; }
+  .field-row-2{ grid-template-columns:1fr; }
+  .social-row{ grid-template-columns:1fr; }
+  .auth-code-digit{ width:52px; height:60px; }
+}
+
+/* Celular con lada +52 */
+.field-phone-lada{ position:absolute; left:18px; top:26px; transform:translateY(-50%); font-size:14.5px; font-weight:700; color:var(--ink); }
+.field-phone input{ padding-left:60px; }

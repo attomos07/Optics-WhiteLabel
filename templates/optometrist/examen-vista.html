@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen de la vista — Optometría · {{marca}}</title>
+<link rel="icon" href="/marca/logo-panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/optometrist/userbar-optometrist.css">
+<link rel="stylesheet" href="/static/css/optometrist/sidebar-optometrist.css">
+<link rel="stylesheet" href="/static/css/optometrist/examen-vista.css">
+<link rel="stylesheet" href="/static/css/optometrist/examen-render.css">
+<link rel="stylesheet" href="/static/css/optometrist/examen-modal.css">
+<link rel="stylesheet" href="/static/css/optometrist/av-select.css">
+<link rel="stylesheet" href="/static/css/optometrist/av-pager.css">
+<link rel="stylesheet" href="/static/css/optometrist/wl-theme.css">
+</head>
+<body class="cuenta-body">
+
+{{template "optometrist-userbar" .}}
+
+<div class="cuenta-shell">
+  {{template "optometrist-sidebar" .}}
+
+  <main class="cuenta-main">
+    <div class="cuenta-header admin-header-row">
+      <div>
+        <h1>Examen de la vista</h1>
+        <p>El trabajo del día: tus citas de hoy, los exámenes que se van haciendo y cuántos llevan.</p>
+      </div>
+      <a href="/optometrist/examen-vista/nuevo" class="btn thin" id="newExamBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Nuevo examen</a>
+    </div>
+
+    <!-- Contadores (se calculan con la lista de exámenes) -->
+    <div class="ev-stats" id="evStats">
+      <div class="ev-stat"><span class="ev-stat-label">Hoy</span><strong class="ev-stat-value" id="statToday">—</strong><span class="ev-stat-sub" id="statTodaySub">exámenes</span></div>
+      <div class="ev-stat"><span class="ev-stat-label">Esta semana</span><strong class="ev-stat-value" id="statWeek">—</strong><span class="ev-stat-sub" id="statWeekSub">exámenes</span></div>
+      <div class="ev-stat"><span class="ev-stat-label">Este mes</span><strong class="ev-stat-value" id="statMonth">—</strong><span class="ev-stat-sub" id="statMonthSub">exámenes</span></div>
+      <div class="ev-stat ev-stat--gar"><span class="ev-stat-label">Garantías · este mes</span><strong class="ev-stat-value" id="statGar">—</strong><span class="ev-stat-sub" id="statGarSub">garantías</span></div>
+      <div class="ev-stat ev-stat--split">
+        <span class="ev-stat-label">Este mes · origen</span>
+        <div class="ev-split">
+          <div><strong id="statConCita">—</strong><span>con cita</span></div>
+          <div><strong id="statSinCita">—</strong><span>sin cita</span></div>
+        </div>
+        <div class="ev-split-bar" aria-hidden="true"><span id="statSplitBar"></span></div>
+      </div>
+      <div class="ev-stat ev-stat--staff">
+        <span class="ev-stat-label">Este mes · por optometrista <span class="ev-staff-legend"><i class="ev-dot-exam"></i>exámenes <i class="ev-dot-gar"></i>garantías</span></span>
+        <ul class="ev-staff-list" id="statStaff"><li class="ev-staff-empty">—</li></ul>
+      </div>
+    </div>
+
+    <!-- Citas de hoy -->
+    <section class="panel ev-today" id="todayPanel">
+      <div class="panel-head">
+        <div>
+          <h2>Citas de hoy</h2>
+          <p id="todayCount">Cargando…</p>
+        </div>
+        <div class="ev-today-legend" aria-hidden="true">
+          <span class="appt-chip is-pending">Pendiente</span>
+          <span class="appt-chip is-now">En consulta</span>
+          <span class="appt-chip is-arrived">Asistió</span>
+          <span class="appt-chip is-done">Terminado</span>
+        </div>
+      </div>
+      <div class="ev-today-list" id="todayList"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Exámenes recientes</h2>
+          <p id="examCount">Cargando…</p>
+        </div>
+        <div class="view-switch" id="examViewSwitch">
+          <span class="view-switch-glow" id="examViewGlow"></span>
+          <button type="button" class="view-switch-btn active" data-view="tabla">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            Tabla
+          </button>
+          <button type="button" class="view-switch-btn" data-view="grid">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            Grid
+          </button>
+        </div>
+      </div>
+
+      <div class="exam-search-row">
+        <div class="search-box">
+          <div class="search-box-glow"></div>
+          <div class="search-box-inner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="examSearch" placeholder="Buscar por nombre o apellido...">
+          </div>
+        </div>
+        <div class="ev-filters">
+          <label class="ev-select">
+            <span>Periodo</span>
+            <select id="examPeriod" data-av-select>
+              <option value="all">Todo</option>
+              <option value="today">Hoy</option>
+              <option value="week">Esta semana</option>
+              <option value="month">Este mes</option>
+            </select>
+          </label>
+          <label class="ev-select">
+            <span>Optometrista</span>
+            <select id="examStaff" data-av-select><option value="">Todos</option></select>
+          </label>
+        </div>
+      </div>
+
+      <div id="examTableView">
+        <div class="table-wrap">
+          <table class="exam-table is-exams">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Apellido</th>
+                <th>Fecha</th>
+                <th>Realizó</th>
+                <th>Origen</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="examList"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="examGridView" class="exam-grid" hidden></div>
+      <div id="examPager"></div>
+
+      <div class="empty-state" id="examEmpty" style="display:none;">
+        Todavía no hay exámenes de la vista registrados.
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Confirmar "Asistió" / "No asistió" (se refleja en Recepción) -->
+<div class="admin-modal-overlay" id="attConfirmOverlay">
+  <div class="admin-modal-card admin-modal-card--sm att-confirm-card" role="dialog" aria-modal="true" aria-labelledby="attConfirmTitle">
+    <div class="admin-modal-head">
+      <h3 id="attConfirmTitle">Marcar asistencia</h3>
+      <button type="button" class="admin-modal-close" data-att-close aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <div class="att-confirm-who">
+        <span class="att-confirm-ico" id="attConfirmIco" aria-hidden="true"></span>
+        <div><strong id="attConfirmName"></strong><small id="attConfirmWhen"></small></div>
+      </div>
+      <ul class="att-confirm-list" id="attConfirmList"></ul>
+      <div class="admin-confirm-actions">
+        <button type="button" class="btn thin" data-att-close>Cancelar</button>
+        <button type="button" class="btn solid thin" id="attConfirmOk">Confirmar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-modal-overlay" id="deleteExamModalOverlay">
+  <div class="admin-modal-card admin-modal-card--sm">
+    <div class="admin-modal-head">
+      <h3>Eliminar examen</h3>
+      <button type="button" class="admin-modal-close" id="deleteExamModalClose" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <p class="admin-confirm-text">¿Eliminar el examen de <strong id="deleteExamName"></strong>? Esta acción no se puede deshacer.</p>
+      <div class="admin-confirm-actions">
+        <button type="button" class="btn thin" id="deleteExamCancel">Cancelar</button>
+        <button type="button" class="btn solid thin danger" id="deleteExamConfirm">Eliminar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+<script src="/static/js/optometrist/sidebar-optometrist.js"></script>
+<script src="/static/js/optometrist/userbar-optometrist.js"></script>
+<script src="/static/js/optometrist/av-select.js"></script>
+<script src="/static/js/optometrist/av-pager.js"></script>
+<script src="/static/js/optometrist/examen-render.js"></script>
+<script src="/static/js/optometrist/examen-modal.js"></script>
+<script src="/static/js/optometrist/examen-vista.js"></script>
+</body>
+</html>

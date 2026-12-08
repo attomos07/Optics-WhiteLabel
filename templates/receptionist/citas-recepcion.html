@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Citas — Recepción · {{marca}}</title>
+<link rel="icon" href="/marca/logo-panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/receptionist/userbar-receptionist.css">
+<link rel="stylesheet" href="/static/css/receptionist/sidebar-receptionist.css">
+<link rel="stylesheet" href="/static/css/receptionist/citas-recepcion.css">
+<link rel="stylesheet" href="/static/css/receptionist/wl-theme.css">
+</head>
+<body class="cuenta-body admin-body">
+
+{{template "receptionist-userbar" .}}
+
+<div class="cuenta-shell">
+  {{template "receptionist-sidebar" .}}
+
+  <main class="cuenta-main admin-main">
+    <div class="admin-header">
+      <div>
+        <h1>Citas</h1>
+        <p>Citas agendadas por clientes desde el sitio público.</p>
+      </div>
+      <button type="button" class="btn small ce-export-btn" id="ceExportBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>
+        Exportar PDF
+      </button>
+    </div>
+
+    <!-- Periodo: filtra indicadores y tabla por el día de la cita -->
+    <div class="cf-bar" id="citasFiltro">
+      <span class="cf-label">Periodo</span>
+      <div class="cf-seg" role="tablist" aria-label="Periodo">
+        <span class="cf-seg-glow" aria-hidden="true"></span>
+        <button type="button" data-period="todas" class="is-on">Todas</button>
+        <button type="button" data-period="hoy">Hoy</button>
+        <button type="button" data-period="semana">Esta semana</button>
+        <button type="button" data-period="mes">Este mes</button>
+        <button type="button" data-period="mespasado">Mes pasado</button>
+        <button type="button" data-period="rango">Rango</button>
+      </div>
+      <div class="cf-range" hidden>
+        <div class="cf-range-field">
+          <span>Desde</span>
+          <div class="cb-datepicker cf-dp" id="cfDesdePicker" data-input="cfDesde">
+            <button type="button" class="cb-datepicker-trigger" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              <span class="cb-datepicker-value">dd/mm/aaaa</span>
+              <svg class="cf-dp-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="cb-datepicker-menu">
+              <div class="cb-datepicker-nav">
+                <button type="button" data-nav="-1" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                <span class="cf-dp-month">—</span>
+                <button type="button" data-nav="1" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+              </div>
+              <div class="cb-datepicker-weekdays"><span>do</span><span>lu</span><span>ma</span><span>mi</span><span>ju</span><span>vi</span><span>sá</span></div>
+              <div class="cb-datepicker-grid"></div>
+              <div class="cb-datepicker-actions"><button type="button" data-act="hoy">Hoy</button></div>
+            </div>
+          </div>
+          <input type="hidden" id="cfDesde">
+        </div>
+        <div class="cf-range-field">
+          <span>Hasta</span>
+          <div class="cb-datepicker cf-dp cf-dp--end" id="cfHastaPicker" data-input="cfHasta">
+            <button type="button" class="cb-datepicker-trigger" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              <span class="cb-datepicker-value">dd/mm/aaaa</span>
+              <svg class="cf-dp-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="cb-datepicker-menu">
+              <div class="cb-datepicker-nav">
+                <button type="button" data-nav="-1" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                <span class="cf-dp-month">—</span>
+                <button type="button" data-nav="1" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+              </div>
+              <div class="cb-datepicker-weekdays"><span>do</span><span>lu</span><span>ma</span><span>mi</span><span>ju</span><span>vi</span><span>sá</span></div>
+              <div class="cb-datepicker-grid"></div>
+              <div class="cb-datepicker-actions"><button type="button" data-act="hoy">Hoy</button></div>
+            </div>
+          </div>
+          <input type="hidden" id="cfHasta">
+        </div>
+      </div>
+      <span class="cf-caption" id="cfCaption"></span>
+    </div>
+
+    <div class="admin-stats">
+      <div class="stat-card-wrap" data-stat="">
+        <div class="admin-stat-card">
+          <div class="wl-ring" style="--c:#2f5bff"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span></div>
+          <div class="wl-stat-txt">
+            <div class="num" id="citasStatTotal">{{len .Citas}}</div>
+            <div class="label">Citas totales</div>
+          </div>
+        </div>
+      </div>
+      <div class="stat-card-wrap" data-stat="verificada">
+        <div class="admin-stat-card">
+          <div class="wl-ring" style="--c:#22c55e"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span></div>
+          <div class="wl-stat-txt">
+            <div class="num" id="citasStatVerificadas">0</div>
+            <div class="label" title="Citas confirmadas que todavía no llegan (por la web y por recepción)">Por atender</div>
+          </div>
+        </div>
+      </div>
+      <div class="stat-card-wrap" data-stat="cancelada">
+        <div class="admin-stat-card">
+          <div class="wl-ring" style="--c:#ff4d6d"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg></span></div>
+          <div class="wl-stat-txt">
+            <div class="num" id="citasStatCanceladas">0</div>
+            <div class="label">Canceladas</div>
+          </div>
+        </div>
+      </div>
+      <div class="stat-card-wrap" data-stat="asistio">
+        <div class="admin-stat-card">
+          <div class="wl-ring" style="--c:#06b6d4"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></span></div>
+          <div class="wl-stat-txt">
+            <div class="num stat-num-asistio" id="citasStatAsistio">0</div>
+            <div class="label">Asistieron</div>
+          </div>
+        </div>
+      </div>
+      <div class="stat-card-wrap" data-stat="no_asistio">
+        <div class="admin-stat-card">
+          <div class="wl-ring" style="--c:#8b5cf6"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M17 8l5 5M22 8l-5 5"/></svg></span></div>
+          <div class="wl-stat-txt">
+            <div class="num stat-num-noasistio" id="citasStatNoAsistio">0</div>
+            <div class="label">No asistieron</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tipo de cita (cómo llegó) — clic para filtrar la tabla -->
+    <div class="cf-tipos-head"><h3>Tipo de cita</h3><span>Toca uno (o un círculo de arriba) para filtrar la vista</span></div>
+    <div class="cf-tipos" id="citasTipos"></div>
+
+    <div class="admin-panel">
+      <div class="admin-panel-head admin-panel-head--stacked">
+        <div class="admin-panel-head-row">
+          <h2>Todas las citas</h2>
+          <div class="admin-panel-head-actions">
+            <button type="button" class="btn solid small" id="crearCitaBtn">+ Crear cita</button>
+            <button type="button" class="admin-icon-btn" id="citasFocusBtn" aria-label="Pantalla completa" title="Pantalla completa">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="admin-panel-head-row">
+          <div class="view-switch view-switch--3" id="citasViewSwitch">
+            <span class="view-switch-glow" id="citasViewGlow"></span>
+            <button type="button" class="view-switch-btn active" data-view="dia">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h4"/></svg>
+              Día
+            </button>
+            <button type="button" class="view-switch-btn" data-view="calendario">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              Calendario
+            </button>
+            <button type="button" class="view-switch-btn" data-view="tabla">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+              Tabla
+            </button>
+          </div>
+          <div class="search-box">
+            <div class="search-box-glow"></div>
+            <div class="search-box-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="citasSearch" placeholder="Buscar por nombre, día, hora o estado...">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="citasTableView" hidden>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Primer nombre</th>
+              <th>Segundo nombre</th>
+              <th>Primer apellido</th>
+              <th>Segundo apellido</th>
+              <th>Teléfono</th>
+              <th>Correo</th>
+              <th>Fecha de nacimiento</th>
+              <th>Día</th>
+              <th>Hora</th>
+              <th>Estado</th>
+              <th>Agendada el</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="citasTableBody">
+            {{range .Citas}}
+            <tr data-id="{{.ID}}" data-status="{{.Status}}" data-date="{{.Date.Format "2006-01-02"}}" data-time="{{.Time}}" data-nombre="{{.Nombre}} {{.Apellido}}" data-nombre-solo="{{.Nombre}}" data-apellido="{{.Apellido}}" data-celular="{{.Celular}}" data-correo="{{.Correo}}" data-fecha-nacimiento="{{.FechaNacimiento}}" data-cuestionario="{{.Cuestionario}}" data-cancel-reason="{{.CancelReason}}" data-origen="{{.Origen}}">
+              <td>{{.ID}}</td>
+              <td class="cita-cliente{{if not .PrimerNombre}} is-empty{{end}}">{{with .PrimerNombre}}{{.}}{{else}}—{{end}}</td>
+              <td class="cita-cliente{{if not .SegundoNombre}} is-empty{{end}}">{{with .SegundoNombre}}{{.}}{{else}}—{{end}}</td>
+              <td class="cita-cliente{{if not .PrimerApellido}} is-empty{{end}}">{{with .PrimerApellido}}{{.}}{{else}}—{{end}}</td>
+              <td class="cita-cliente{{if not .SegundoApellido}} is-empty{{end}}">{{with .SegundoApellido}}{{.}}{{else}}—{{end}}</td>
+              <td>{{.Celular}}</td>
+              <td{{if not .Correo}} class="is-empty"{{end}}>{{if .Correo}}{{.Correo}}{{else}}—{{end}}</td>
+              <td{{if not .FechaNacimiento}} class="is-empty"{{end}}>{{if .FechaNacimiento}}{{.FechaNacimiento}}{{else}}—{{end}}</td>
+              <td class="cita-dia">{{fechaEs .Date}}</td>
+              <td>{{.Time}}</td>
+              <td>{{if eq .Status "verificada"}}{{if eq .Origen "recepcion"}}<span class="admin-badge verificada recepcion" title="La agendó recepción desde el panel">Por recepción</span>{{else}}<span class="admin-badge verificada" title="El cliente hizo la cita él solo desde la página web">Por la web</span>{{end}}{{else}}{{if eq .Origen "recepcion"}}<span class="admin-badge verificada recepcion cita-origen-badge" title="La agendó recepción desde el panel">Por recepción</span>{{else}}<span class="admin-badge verificada cita-origen-badge" title="El cliente hizo la cita él solo desde la página web">Por la web</span>{{end}}<span class="admin-badge {{.Status}}"{{if .CancelReason}} title="Motivo: {{.CancelReason}}"{{end}}>{{if eq .Status "asistio"}}Asistió{{else if eq .Status "no_asistio"}}No asistió{{else if eq .Status "cancelada"}}Cancelada{{else if eq .Status "pendiente"}}Pendiente{{else}}{{.Status}}{{end}}</span>{{end}}</td>
+              <td>{{fechaEs .CreatedAt}}</td>
+              <td>
+                <div class="row-menu" data-menu-id="{{.ID}}">
+                  <button type="button" class="row-menu-btn" data-action="toggle-menu" data-id="{{.ID}}" aria-label="Más acciones" aria-haspopup="true" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+                  </button>
+                  <div class="row-menu-dropdown">
+                    <button type="button" class="row-menu-item" data-action="cliente" data-id="{{.ID}}">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> Ver cliente
+                    </button>
+                    <button type="button" class="row-menu-item" data-action="editar" data-id="{{.ID}}">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> Editar
+                    </button>
+                    <button type="button" class="row-menu-item" data-action="reagendar" data-id="{{.ID}}">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M10 15h5m-2-2 2 2-2 2"/></svg> Reagendar
+                    </button>
+                    <div class="row-menu-sep"></div>
+                    <button type="button" class="row-menu-item" data-action="cancel" data-id="{{.ID}}">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg> Cancelar
+                    </button>
+                    <div class="row-menu-sep"></div>
+                    <button type="button" class="row-menu-item" data-action="asistio" data-id="{{.ID}}">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Asistió
+                    </button>
+                    <button type="button" class="row-menu-item" data-action="no_asistio" data-id="{{.ID}}">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg> No asistió
+                    </button>
+                    <div class="row-menu-sep"></div>
+                    <button type="button" class="row-menu-item delete" data-action="delete" data-id="{{.ID}}">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg> Eliminar
+                    </button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+        {{if .DBError}}
+        <div class="admin-empty" style="display:block;">{{.DBError}}</div>
+        {{else if not .Citas}}
+        <div class="admin-empty" id="citasEmpty" style="display:block;">
+          Todavía no hay citas registradas.<br>
+          Agenda una desde la sección "Agenda tu cita" del sitio público y aparecerá aquí automáticamente.
+        </div>
+        {{end}}
+      </div>
+
+      <div class="admin-panel-foot">
+        <span class="admin-panel-foot-count" id="citasFootCount">Mostrando 0 de 0 citas</span>
+        <div class="pagination">
+          <button type="button" class="page-arrow" id="citasPagPrev" aria-label="Página anterior" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <span class="page-current" id="citasPagCurrent">Página 1</span>
+          <button type="button" class="page-arrow" id="citasPagNext" aria-label="Página siguiente" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+        <span class="admin-panel-foot-spacer"></span>
+      </div>
+      </div><!-- /citasTableView -->
+
+      <div id="citasDayView" class="day-view">
+        <div class="cal-toolbar">
+          <div class="cal-toolbar-nav">
+            <button type="button" class="page-arrow" id="dayViewPrev" aria-label="Día anterior">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <button type="button" class="page-arrow" id="dayViewNext" aria-label="Día siguiente">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            <h3 class="cal-month-label day-view-label" id="dayViewLabel">—</h3>
+            <span class="day-view-today" id="dayViewTodayTag" hidden>Hoy</span>
+          </div>
+          <div class="day-view-toolbar-right">
+            <span class="day-view-count" id="dayViewCount"></span>
+            <button type="button" class="btn thin" id="dayViewTodayBtn">Hoy</button>
+          </div>
+        </div>
+        <div class="day-view-summary" id="dayViewSummary"></div>
+        <div class="day-view-list" id="dayViewList"></div>
+      </div>
+
+      <div id="citasCalendarView" class="cal-view" hidden>
+        <div class="cal-toolbar">
+          <div class="cal-toolbar-nav">
+            <button type="button" class="page-arrow" id="calPrev" aria-label="Mes anterior">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <button type="button" class="page-arrow" id="calNext" aria-label="Mes siguiente">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            <h3 class="cal-month-label" id="calMonthLabel">—</h3>
+          </div>
+          <div class="cal-toolbar-right">
+            {{/* Revisiones: muestra a quién le toca volver (3 meses, 6 meses
+                 o 1 año después de su última cita, según lo que se eligió
+                 al marcar "Asistió"; si no compró, no aparece). */}}
+            <label class="cal-remind-toggle" title="Ver a quién le toca su próxima revisión">
+              <input type="checkbox" id="calRemindToggle">
+              <span class="cal-remind-track"></span>
+              <span class="cal-remind-text">Revisiones</span>
+              <span class="cal-remind-count" id="calRemindCount" hidden></span>
+            </label>
+            <button type="button" class="btn thin" id="calTodayBtn">Hoy</button>
+          </div>
+        </div>
+        <p class="cal-remind-bar" id="calRemindBar" hidden></p>
+        <div class="cal-weekdays">
+          <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">
+          <span title="El cliente hizo la cita él solo desde la página web"><i class="cal-dot verificada"></i> Por la web</span>
+          <span title="La agendó recepción desde el panel"><i class="cal-dot recepcion"></i> Por recepción</span>
+          <span><i class="cal-dot cancelada"></i> Cancelada</span>
+          <span><i class="cal-dot asistio"></i> Asistió</span>
+          <span><i class="cal-dot no_asistio"></i> No asistió</span>
+        </div>
+        <div class="cal-legend cal-legend--tags" id="calTagLegend"></div>
+        <div class="cal-legend cal-legend--remind" hidden>
+          <span><i class="cal-dot remind"></i> Le toca su revisión</span>
+          <span><i class="cal-dot remind-overdue"></i> Ya pasó la fecha y no ha agendado</span>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="admin-modal-overlay" id="deleteCitaModalOverlay">
+  <div class="admin-modal-card admin-modal-card--sm">
+    <div class="admin-modal-head">
+      <h3>Eliminar cita</h3>
+      <button type="button" class="admin-modal-close" id="deleteCitaModalClose" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <p class="admin-confirm-text">¿Eliminar la cita <strong id="deleteCitaWhen"></strong>? Esta acción no se puede deshacer.</p>
+      <div class="admin-confirm-actions">
+        <button type="button" class="btn small" id="deleteCitaCancel">Cancelar</button>
+        <button type="button" class="btn small danger" id="deleteCitaConfirm">Eliminar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Asistió: ¿compró? → cada cuánto le toca su próxima revisión -->
+<div class="admin-modal-overlay" id="asistioModalOverlay">
+  <div class="admin-modal-card asistio-card" role="dialog" aria-modal="true" aria-labelledby="asistioTitle">
+    <div class="admin-modal-head">
+      <h3 id="asistioTitle">Asistió a su cita</h3>
+      <button type="button" class="admin-modal-close" id="asistioClose" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <p class="asistio-who"><strong id="asistioWho"></strong><span id="asistioWhen"></span></p>
+
+      <p class="asistio-note" id="asistioChequeoNote" hidden>
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.2 0 3.6 1.2 5.3 3.1 1.7-1.9 3.1-3.1 5.3-3.1 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21Z"/></svg>
+        <span>Es un <strong>chequeo</strong>: ya compró antes, solo elige cuándo le toca su próxima revisión.</span>
+      </p>
+
+      <div class="asistio-step" id="asistioComproStep">
+        <span class="asistio-label">¿Compró algo?</span>
+        <div class="asistio-choice" id="asistioCompro">
+          <button type="button" class="asistio-opt is-yes" data-compro="1" aria-pressed="false">
+            <span class="asistio-opt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
+            <strong>Sí compró</strong>
+            <small>Se le programa su revisión</small>
+          </button>
+          <button type="button" class="asistio-opt is-no" data-compro="0" aria-pressed="false">
+            <span class="asistio-opt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg></span>
+            <strong>No compró</strong>
+            <small>No se le programa revisión</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="asistio-step asistio-meses-wrap" id="asistioMesesWrap" hidden>
+        <span class="asistio-label">Próxima revisión</span>
+        <div class="asistio-meses" id="asistioMeses" role="radiogroup" aria-label="Próxima revisión">
+          <button type="button" data-meses="3" role="radio" aria-checked="false">3 meses</button>
+          <button type="button" data-meses="6" role="radio" aria-checked="false">6 meses</button>
+          <button type="button" data-meses="12" role="radio" aria-checked="true" class="is-on">1 año</button>
+        </div>
+        <p class="asistio-due" id="asistioDue"></p>
+      </div>
+
+      <p class="staff-error" id="asistioError"></p>
+      <div class="admin-confirm-actions">
+        <button type="button" class="btn small" id="asistioCancel">Cancelar</button>
+        <button type="button" class="btn small solid" id="asistioSave" disabled>Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-modal-overlay" id="cancelCitaModalOverlay">
+  <div class="admin-modal-card admin-modal-card--sm">
+    <div class="admin-modal-head">
+      <h3>Cancelar cita</h3>
+      <button type="button" class="admin-modal-close" id="cancelCitaModalClose" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <div class="cancel-cita-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
+      </div>
+      <p class="admin-confirm-text">¿Estás seguro de que quieres cancelar la cita de <strong id="cancelCitaWho"></strong>?</p>
+      <p class="cancel-cita-when" id="cancelCitaWhen"></p>
+      <div class="admin-confirm-actions">
+        <button type="button" class="btn small" id="cancelCitaBack">No, volver</button>
+        <button type="button" class="btn small danger" id="cancelCitaConfirm">Sí, cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-modal-overlay" id="calEventModalOverlay">
+  <div class="admin-modal-card cal-event-modal">
+    <div class="admin-modal-head">
+      <h3>Cita <span id="calEventId"></span></h3>
+      <button type="button" class="admin-modal-close" id="calEventModalClose" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      {{/* Datos de la cita en renglones (los llena citas-recepcion.js). */}}
+      <div class="cev-info">
+        <div class="cev-row cev-row--who">
+          <span class="cev-avatar" id="calEventAvatar"></span>
+          <div class="cev-txt"><small>Paciente</small><strong id="calEventNombre">—</strong></div>
+          <span class="admin-badge" id="calEventStatus"></span>
+        </div>
+        <div class="cev-row">
+          <span class="cev-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+          <div class="cev-txt"><small>Día</small><strong id="calEventDia">—</strong></div>
+        </div>
+        <div class="cev-row">
+          <span class="cev-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
+          <div class="cev-txt"><small>Hora</small><strong id="calEventHora">—</strong></div>
+        </div>
+        <div class="cev-row" id="calEventTelRow">
+          <span class="cev-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span>
+          <div class="cev-txt"><small>Celular</small><strong id="calEventTel">—</strong></div>
+        </div>
+      </div>
+      <span id="calEventWhen" hidden></span>
+      <p class="cal-event-reason" id="calEventReason" hidden></p>
+      {{/* Si asistió: si compró y cuándo le toca su revisión (lo llena citas-recepcion.js). */}}
+      <div class="cal-event-seg" id="calEventSeg" hidden>
+        <span id="calEventSegText"></span>
+        <button type="button" class="cal-event-seg-btn" id="calEventSegBtn">Cambiar</button>
+      </div>
+
+      {{/* Etiqueta de la cita: cómo llegó (vino sin cita, chequeo,
+           teléfono, WhatsApp). La llena citas-recepcion.js. */}}
+      <div class="cita-tag-pick">
+        <span class="cita-tag-pick-label">¿Cómo llegó?</span>
+        <div class="cita-tag-options" id="calEventTags"></div>
+      </div>
+
+      <div class="cal-event-actions">
+        <button type="button" class="cal-action cal-action-cliente" data-action="cliente" id="calEventCliente">
+          <span class="cal-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+          Ver cliente
+        </button>
+        <button type="button" class="cal-action cal-action-edit" data-action="editar" id="calEventEditar">
+          <span class="cal-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+          Editar cita
+        </button>
+        <button type="button" class="cal-action cal-action-reagendar" data-action="reagendar" id="calEventReagendar">
+          <span class="cal-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M10 15h5m-2-2 2 2-2 2"/></svg></span>
+          Reagendar
+        </button>
+        <button type="button" class="cal-action cal-action-cancel" data-action="cancel" id="calEventCancel">
+          <span class="cal-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg></span>
+          Cancelar cita
+        </button>
+        <button type="button" class="cal-action cal-action-asistio" data-action="asistio" id="calEventAsistio">
+          <span class="cal-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+          Marcar asistió
+        </button>
+        <button type="button" class="cal-action cal-action-noasistio" data-action="no_asistio" id="calEventNoAsistio">
+          <span class="cal-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg></span>
+          Marcar no asistió
+        </button>
+        <button type="button" class="cal-action cal-action-delete" data-action="delete" id="calEventDelete">
+          <span class="cal-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg></span>
+          Eliminar cita
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-modal-overlay" id="dayEventsModalOverlay">
+  <div class="admin-modal-card">
+    <div class="admin-modal-head">
+      <h3 id="dayEventsModalTitle">Citas del día</h3>
+      <button type="button" class="admin-modal-close" id="dayEventsModalClose" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <div class="day-events-list" id="dayEventsList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Revisiones: a quién le toca volver -->
+<div class="admin-modal-overlay" id="remindModalOverlay">
+  <div class="admin-modal-card cal-event-modal remind-modal">
+    <div class="admin-modal-head">
+      <h3>Próxima revisión</h3>
+      <button type="button" class="admin-modal-close" id="remindModalClose" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <div class="remind-who">
+        <span class="remind-avatar" id="remindAvatar"></span>
+        <div>
+          <strong id="remindName"></strong>
+          <small id="remindVisits"></small>
+        </div>
+      </div>
+      <span class="remind-when-badge" id="remindBadge"></span>
+      <dl class="remind-facts">
+        <div><dt>Le toca</dt><dd id="remindDue"></dd></div>
+        <div><dt>Última cita</dt><dd id="remindLast"></dd></div>
+        <div><dt>Celular</dt><dd id="remindPhone"></dd></div>
+        <div id="remindMailRow"><dt>Correo</dt><dd id="remindMail"></dd></div>
+      </dl>
+      <div class="cal-event-actions">
+        <button type="button" class="cal-action cal-action-asistio" id="remindAgendar">
+          <span class="cal-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/></svg></span>
+          Agendar su cita
+        </button>
+        <a class="cal-action cal-action-cliente" id="remindCall" href="#">
+          <span class="cal-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span>
+          Llamar
+        </a>
+        <button type="button" class="cal-action cal-action-cliente" id="remindCliente">
+          <span class="cal-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+          Ver datos de su última cita
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-modal-overlay" id="crearCitaModalOverlay">
+  <div class="admin-modal-card crear-cita-card">
+    <div class="admin-modal-head">
+      <h3 id="crearCitaTitle">Crear cita</h3>
+      <button type="button" class="admin-modal-close" id="crearCitaModalClose" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <form id="crearCitaForm" class="staff-form" novalidate>
+        {{/* Editar / Reagendar: dónde está la cita ahora (lo llena citas-recepcion.js). */}}
+        <div class="crear-cita-current" id="crearCitaCurrent" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <div>
+            <span id="crearCitaCurrentWho"></span>
+            <strong id="crearCitaCurrentWhen"></strong>
+          </div>
+          <p class="crear-cita-current-note" id="crearCitaCurrentNote" hidden></p>
+        </div>
+        <div class="crear-cita-tipo">
+          <span class="crear-cita-tipo-label">Tipo de cita <em>(opcional)</em></span>
+          <div class="cita-tag-options" id="crearCitaTags"></div>
+          <p class="crear-cita-tipo-hint" id="crearCitaTagHint" hidden>Vino sin cita: se registra hoy. Elige la hora a la que llegó; puede ser una que ya pasó o una ocupada.</p>
+        </div>
+
+        <div class="form-section-title"><span class="form-section-num">1</span>Fecha y hora</div>
+        <div class="staff-form-row">
+          <label class="staff-field">
+            <span>Día</span>
+            <div class="cb-datepicker" id="crearCitaDatePicker">
+              <button type="button" class="cb-datepicker-trigger" id="crearCitaDateBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span class="cb-datepicker-value" id="crearCitaDateLabel">dd/mm/aaaa</span>
+                <svg class="time-picker-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="cb-datepicker-menu" id="crearCitaDateMenu">
+                <div class="cb-datepicker-nav">
+                  <button type="button" id="crearCitaDatePrev" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                  <span id="crearCitaDateMonthLabel">—</span>
+                  <button type="button" id="crearCitaDateNext" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                </div>
+                <div class="cb-datepicker-weekdays"><span>do</span><span>lu</span><span>ma</span><span>mi</span><span>ju</span><span>vi</span><span>sá</span></div>
+                <div class="cb-datepicker-grid" id="crearCitaDateGrid"></div>
+                <div class="cb-datepicker-actions">
+                  <button type="button" id="crearCitaDateToday">Hoy</button>
+                </div>
+              </div>
+            </div>
+            <input type="hidden" id="crearCitaDate" name="date" required>
+          </label>
+          <label class="staff-field">
+            <span>Hora</span>
+            <div class="time-picker" id="crearCitaTimePicker">
+              <button type="button" class="time-picker-trigger" id="crearCitaTimeBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+                <span class="time-picker-value" id="crearCitaTimeLabel">—</span>
+                <svg class="time-picker-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="time-picker-menu" id="crearCitaTimeMenu"></div>
+            </div>
+            <input type="hidden" id="crearCitaTime" name="time" required>
+          </label>
+        </div>
+        <div class="crear-cita-extra" id="crearCitaExtra">
+        <div class="form-section-title"><span class="form-section-num">2</span>Datos del cliente</div>
+        <div class="staff-form-row">
+          <label class="staff-field">
+            <span>Nombre</span>
+            <input type="text" id="crearCitaNombre" name="nombre" required>
+          </label>
+          <label class="staff-field">
+            <span>Apellido</span>
+            <input type="text" id="crearCitaApellido" name="apellido" required>
+          </label>
+        </div>
+        <label class="staff-field">
+          <span>Celular</span>
+          <div class="staff-phone-row">
+            <div class="staff-lada-select" id="crearCitaLadaWrap">
+              <button type="button" class="staff-lada-btn" id="crearCitaLadaBtn">
+                <span id="crearCitaLadaLabel">+52</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="admin-role-select-menu staff-lada-menu" id="crearCitaLadaMenu">
+                <button type="button" class="admin-role-option active" data-lada="+52">+52 México</button>
+                <button type="button" class="admin-role-option" data-lada="+1">+1 EE. UU. / Canadá</button>
+              </div>
+            </div>
+            <input type="tel" id="crearCitaCelular" name="celular" inputmode="numeric" maxlength="10" placeholder="6621234567" required>
+          </div>
+        </label>
+        <label class="staff-field">
+          <span>Correo (opcional)</span>
+          <input type="email" id="crearCitaCorreo" name="correo">
+        </label>
+        <label class="staff-field">
+          <span>Fecha de nacimiento (opcional)</span>
+          <div class="cb-datepicker" id="crearCitaNacimientoPicker">
+            {{/* Se puede escribir la fecha (dd/mm/aaaa) o elegirla en el calendario. */}}
+            <div class="cb-datepicker-trigger cb-dp-typed" id="crearCitaNacimientoBtn">
+              <button type="button" class="cb-dp-cal" id="crearCitaNacimientoCal" aria-label="Abrir calendario" title="Elegir en el calendario">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              </button>
+              <input type="text" class="cb-dp-input" id="crearCitaNacimientoLabel" placeholder="dd/mm/aaaa" inputmode="numeric" maxlength="10" autocomplete="off" aria-label="Fecha de nacimiento (dd/mm/aaaa)">
+              <svg class="time-picker-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <div class="cb-datepicker-menu" id="crearCitaNacimientoMenu">
+              <div class="cb-datepicker-nav">
+                <button type="button" id="crearCitaNacimientoPrev" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                <div class="cb-datepicker-yearpicker time-picker" id="crearCitaNacimientoYearWrap">
+                  <button type="button" class="cb-datepicker-navlabel" id="crearCitaNacimientoMonthYearBtn">—</button>
+                  <div class="time-picker-menu cb-datepicker-yearmenu" id="crearCitaNacimientoYearMenu"></div>
+                </div>
+                <button type="button" id="crearCitaNacimientoNext" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+              </div>
+              <div class="cb-datepicker-weekdays"><span>do</span><span>lu</span><span>ma</span><span>mi</span><span>ju</span><span>vi</span><span>sá</span></div>
+              <div class="cb-datepicker-grid" id="crearCitaNacimientoGrid"></div>
+              <div class="cb-datepicker-actions">
+                <button type="button" id="crearCitaNacimientoClear">Borrar</button>
+              </div>
+            </div>
+          </div>
+          <input type="hidden" id="crearCitaNacimiento" name="fecha_nacimiento">
+        </label>
+        <div class="form-section-title"><span class="form-section-num">3</span>¿Cómo nos conoció? <small>opcional</small></div>
+        <div class="staff-field">
+          <span>¿Cómo se enteró de nosotros?</span>
+          <div class="qchips" data-quest="como_se_entero">
+            <label class="qchip"><input type="radio" name="como_se_entero" value="facebook"><span>Facebook</span></label>
+            <label class="qchip"><input type="radio" name="como_se_entero" value="instagram"><span>Instagram</span></label>
+            <label class="qchip"><input type="radio" name="como_se_entero" value="television"><span>Televisión</span></label>
+            <label class="qchip"><input type="radio" name="como_se_entero" value="tiktok"><span>TikTok</span></label>
+            <label class="qchip"><input type="radio" name="como_se_entero" value="sitio_web"><span>Sitio web</span></label>
+            <label class="qchip"><input type="radio" name="como_se_entero" value="google_maps"><span>Google Maps</span></label>
+            <label class="qchip"><input type="radio" name="como_se_entero" value="familiares"><span>Familiares</span></label>
+            <label class="qchip"><input type="radio" name="como_se_entero" value="amigos"><span>Amigos</span></label>
+            <label class="qchip"><input type="radio" name="como_se_entero" value="recomendado"><span>Me recomendaron</span></label>
+            <label class="qchip"><input type="radio" name="como_se_entero" value="casualidad"><span>Pasé por casualidad</span></label>
+            <label class="qchip"><input type="radio" name="como_se_entero" value="recurrente"><span>Cliente recurrente</span></label>
+            <label class="qchip"><input type="radio" name="como_se_entero" value="por_empresa"><span>Por empresa</span></label>
+          </div>
+        </div>
+        </div>
+        <p class="staff-error" id="crearCitaError"></p>
+        <div class="staff-form-actions">
+          <button type="button" class="btn small" id="crearCitaCancel">Cancelar</button>
+          <button type="submit" class="btn small solid" id="crearCitaSubmit">Crear cita</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="admin-modal-overlay" id="clienteDetalleModalOverlay">
+  <div class="admin-modal-card">
+    <div class="admin-modal-head">
+      <h3>Datos del cliente</h3>
+      <button type="button" class="admin-modal-close" id="clienteDetalleModalClose" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <div class="cliente-detalle-grid">
+        <div class="cliente-detalle-row"><span>Nombre completo</span><strong id="clienteDetalleNombre"></strong></div>
+        <div class="cliente-detalle-row"><span>Celular</span><strong id="clienteDetalleCelular"></strong></div>
+        <div class="cliente-detalle-row"><span>Correo</span><strong id="clienteDetalleCorreo"></strong></div>
+        <div class="cliente-detalle-row"><span>Fecha de nacimiento</span><strong id="clienteDetalleNacimiento"></strong></div>
+        <div class="cliente-detalle-sep"></div>
+        <div class="cliente-detalle-row">
+          <span>Cuestionario inicial</span>
+          <div class="cliente-quest-list" id="clienteDetalleCuestionario"></div>
+          <strong id="clienteDetalleCuestionarioEmpty" class="is-empty">No llenó el cuestionario (cita creada desde recepción, o de antes de que existiera).</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Exportar reporte de citas en PDF -->
+<div class="admin-modal-overlay" id="ceExportModal">
+  <div class="admin-modal-card ce-export-card" role="dialog" aria-modal="true" aria-labelledby="ceExportTitle">
+    <div class="admin-modal-head">
+      <h3 id="ceExportTitle">Exportar reporte de citas</h3>
+      <button type="button" class="admin-modal-close" id="ceExportClose" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <p class="ce-export-hint">Un PDF con las estadísticas del periodo: cuántas citas hubo, cuántos asistieron, cómo llegaron, cómo nos conocieron, qué día de la semana compran más y menos, con gráfica de barras y de líneas.</p>
+      <div class="cf-seg ce-export-seg" id="ceExpTipo" role="tablist" aria-label="Periodo del reporte">
+        <span class="cf-seg-glow" aria-hidden="true"></span>
+        <button type="button" data-tipo="dia" class="is-on">Día</button>
+        <button type="button" data-tipo="semana">Semana</button>
+        <button type="button" data-tipo="mes">Mes</button>
+        <button type="button" data-tipo="actual">Periodo filtrado</button>
+      </div>
+      <div class="ce-export-pick">
+        <label data-for="dia"><span>Día</span><input type="date" id="ceExpDia"></label>
+        <label data-for="semana" hidden><span>Cualquier día de la semana</span><input type="date" id="ceExpSemana"></label>
+        <label data-for="mes" hidden><span>Mes</span><input type="month" id="ceExpMes"></label>
+        <p data-for="actual" hidden class="ce-export-actual" id="ceExpActual"></p>
+      </div>
+      <p class="ce-export-range" id="ceExpRange"></p>
+      <p class="staff-error" id="ceExpError"></p>
+      <div class="staff-form-actions">
+        <button type="button" class="btn small" id="ceExpCancel">Cancelar</button>
+        <button type="button" class="btn solid small" id="ceExpGo">Descargar PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+<script src="/static/js/receptionist/sidebar-receptionist.js"></script>
+<script src="/static/js/receptionist/userbar-receptionist.js"></script>
+<script src="/static/js/receptionist/cal-agenda.js"></script>
+<script src="/static/js/receptionist/citas-recepcion.js"></script>
+<script src="/static/js/receptionist/av-date.js"></script>
+<script>
+  // Calendarios animados del reporte
+  AvDate.enhance(document.getElementById('ceExpDia'));
+  AvDate.enhance(document.getElementById('ceExpSemana'));
+  AvDate.enhance(document.getElementById('ceExpMes'));
+</script>
+<script src="/static/js/receptionist/citas-export.js"></script>
+</body>
+</html>

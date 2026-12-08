@@ -1,0 +1,54 @@
+{{define "employee-userbar"}}
+<script>window.MARCA = {{marca}};</script>
+<script src="/static/js/staff-tab.js" data-acct="{{.StaffKey}}"></script>
+<script>(function(){try{if(localStorage.getItem('avanteTheme')==='dark')document.body.classList.add('dark');}catch(e){}})();</script>
+<div class="header-outer">
+<header class="userbar-row">
+  {{/* Campanita de avisos del admin + conexión en tiempo real.
+       Sus estilos y su JS viven en userbar-employee.css y
+       userbar-employee.js (los mismos que ya carga cada página). */}}
+  <div class="staff-bell" id="staffBell" data-me="{{.StaffKey}}">
+    <button type="button" class="staff-bell-btn" id="staffBellBtn" aria-label="Avisos" aria-haspopup="true" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="staff-bell-count" id="staffBellCount" hidden>0</span>
+    </button>
+    <div class="staff-bell-menu" id="staffBellMenu" role="dialog" aria-label="Avisos">
+      <div class="staff-bell-head">
+        <strong>Avisos</strong>
+        <button type="button" class="staff-bell-readall" id="staffBellReadAll">Marcar todos como leídos</button>
+      </div>
+      <div class="staff-bell-list" id="staffBellList">
+        <p class="staff-bell-empty">Cargando…</p>
+      </div>
+      <a href="/employee/comunicacion" class="staff-bell-all">Ver todos los avisos</a>
+    </div>
+  </div>
+  <div class="staff-toast-stack" id="staffToastStack" aria-live="polite"></div>
+  {{/* Bitácora: registra páginas, clics y búsquedas para el admin
+       (/admin/bitacora). Aquí para que aplique a todas las páginas. */}}
+  <script defer src="/static/js/employee/bitacora-employee.js"></script>
+  <div class="userbar" id="userbar">
+    <button type="button" class="userbar-trigger">
+      <span class="userbar-avatar">{{.StaffInitials}}</span>
+      <span class="userbar-name">{{.StaffName}}</span>
+      {{if .StaffSucursal}}<span class="userbar-suc" title="Sucursal {{.StaffSucursal}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>{{.StaffSucursal}}</span>{{end}}
+      <svg class="userbar-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    </button>
+    <div class="userbar-menu">
+      <div class="userbar-menu-head">
+        <span class="userbar-avatar">{{.StaffInitials}}</span>
+        <div>
+          <div class="name">{{.StaffName}}</div>
+          <div class="email">{{.StaffRole}}</div>
+          <div class="email">{{.StaffEmail}}</div>
+          {{if .StaffSucursal}}<div class="userbar-sucursal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Sucursal {{.StaffSucursal}}</div>{{end}}
+        </div>
+      </div>
+        <a href="/employee/comunicacion" class="userbar-menu-link{{if eq .ActivePage "employee-comunicacion"}} active{{end}}"><i data-feather="message-circle"></i>Comunicación</a>
+      <div class="userbar-menu-divider"></div>
+      <a href="/admin/logout" class="userbar-menu-link logout"><i data-feather="log-out"></i>Cerrar sesión</a>
+    </div>
+  </div>
+</header>
+</div>
+{{end}}

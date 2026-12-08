@@ -1,0 +1,301 @@
+/* ===========================================================
+   Admin — Comunicación (avisos + grupos)
+   Se apoya en base-de-datos.css (tokens, .panel, tabla,
+   .filter-pill, modales, .btn). Aquí solo lo propio.
+   =========================================================== */
+
+@keyframes comPop{ 0%{ transform:scale(.92); } 60%{ transform:scale(1.05); } 100%{ transform:scale(1); } }
+@keyframes comIn{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
+.com-view.is-pop, .com-field.is-pop{ animation:comIn .32s var(--ease) both; }
+
+/* ---------- Segmentos con pastilla deslizante (pestañas y rol) ---------- */
+.com-seg{
+  position:relative; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:4px; padding:4px;
+  border-radius:100px; background:var(--blue-50);
+}
+.com-seg button{
+  position:relative; z-index:1; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  padding:9px 16px; border-radius:100px; font-size:12.5px; font-weight:700; color:var(--grey); white-space:nowrap;
+  transition:color .3s var(--ease), transform .2s var(--ease);
+}
+.com-seg button svg{ width:15px; height:15px; flex-shrink:0; transition:transform .3s cubic-bezier(.22,1.4,.36,1); }
+.com-seg button:hover{ color:var(--blue-600); }
+.com-seg button:hover svg{ transform:scale(1.12); }
+.com-seg button.is-on{ color:#fff; }
+.com-seg button:active{ transform:scale(.95); }
+.com-seg button.is-pop{ animation:comPop .42s cubic-bezier(.22,1.4,.36,1); }
+.com-seg-glow{
+  position:absolute; left:0; top:0; z-index:0; border-radius:100px; background:var(--blue-600); opacity:0;
+  box-shadow:0 6px 16px -4px rgba(0,0,0,.45); pointer-events:none;
+  transition:transform .42s cubic-bezier(.22,1.25,.36,1), width .42s cubic-bezier(.22,1.25,.36,1), height .42s cubic-bezier(.22,1.25,.36,1), opacity .2s var(--ease);
+}
+.com-tabs{ min-width:320px; }
+.com-tabs button{ padding:10px 18px; font-size:13px; }
+body.dark .com-seg{ background:rgba(255,255,255,.06); }
+.com-view[hidden]{ display:none; }
+.com-view{ display:flex; flex-direction:column; gap:22px; }
+
+/* ---------- Formulario ---------- */
+.com-form{ display:flex; flex-direction:column; gap:16px; }
+.com-compose .com-form{ padding:20px 24px 24px; }
+.com-field{ display:flex; flex-direction:column; gap:7px; position:relative; }
+.com-field > span{ font-size:12px; font-weight:600; color:var(--ink); }
+.com-field > span em{ font-style:normal; font-weight:400; color:var(--grey); }
+.com-field[hidden]{ display:none; }
+.com-field input{
+  border:1.5px solid var(--line); border-radius:12px;
+  padding:11px 14px; font-family:var(--sans); font-size:13.5px; color:var(--ink);
+  background:var(--white); outline:none; resize:vertical;
+  transition:border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.com-field input:focus{ border-color:var(--blue-300); box-shadow:0 0 0 4px var(--blue-50); }
+.com-counter{ align-self:flex-end; font-size:11px; color:var(--grey); transition:color .2s var(--ease); }
+.com-counter.is-over{ color:#e5484d; font-weight:700; }
+
+/* Mensaje con formato (mismo editor que las vacantes) */
+.com-rich{ border:1.5px solid var(--line); border-radius:12px; background:var(--white); overflow:hidden; transition:border-color .2s var(--ease), box-shadow .2s var(--ease); }
+.com-rich:focus-within{ border-color:var(--blue-300); box-shadow:0 0 0 4px var(--blue-50); }
+.com-rich-bar{ display:flex; align-items:center; gap:2px; padding:6px; border-bottom:1px solid var(--line); background:var(--blue-50); flex-wrap:wrap; }
+.com-rich-bar button{
+  width:34px; height:32px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+  font-size:14px; color:var(--grey); transition:background .2s var(--ease), color .2s var(--ease), transform .15s var(--ease);
+}
+.com-rich-bar button svg{ width:17px; height:17px; }
+.com-rich-bar button:hover{ background:var(--white); color:var(--ink); }
+.com-rich-bar button:active{ transform:scale(.92); }
+.com-rich-bar button.is-on{ background:var(--blue-600); color:#fff; }
+.com-rich-bar button.is-pop{ animation:comPop .36s cubic-bezier(.22,1.4,.36,1); }
+.com-rich-sep{ width:1px; height:20px; background:var(--line); margin:0 4px; }
+.com-rich-area{
+  position:relative; min-height:110px; max-height:300px; overflow:auto; padding:11px 14px; outline:none;
+  font-size:13.5px; line-height:1.6; color:var(--ink); scrollbar-width:thin; word-break:break-word;
+}
+.com-rich-area.is-empty::before{ content:attr(data-placeholder); color:var(--grey); opacity:.7; pointer-events:none; position:absolute; }
+.com-rich-area p{ margin:0 0 6px; }
+.com-rich-area ul, .com-rich-area ol{ margin:0 0 6px; padding-left:22px; }
+.com-rich-area ul{ list-style:disc; }
+.com-rich-area ol{ list-style:decimal; }
+.com-rich-area li{ margin:2px 0; }
+.com-rich-area li::marker{ color:var(--blue-600); }
+body.dark .com-rich{ background:rgba(255,255,255,.03); }
+body.dark .com-rich-bar{ background:rgba(255,255,255,.05); }
+body.dark .com-rich-bar button:hover{ background:rgba(255,255,255,.08); }
+
+/* Audiencia: 3 tarjetas-botón; la elegida la marca un recuadro que se desliza */
+.com-field--aud{ gap:12px; margin-top:4px; }
+.com-audience{ position:relative; display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
+.com-audience-opt{
+  position:relative; z-index:1;
+  display:flex; align-items:center; gap:10px;
+  padding:13px 14px; border-radius:14px; border:1.5px solid var(--line);
+  background:transparent; font-size:13px; font-weight:600; color:var(--grey); text-align:left;
+  transition:border-color .25s var(--ease), color .25s var(--ease), transform .2s var(--ease);
+}
+.com-audience-opt svg{ width:18px; height:18px; flex-shrink:0; transition:transform .3s cubic-bezier(.22,1.4,.36,1); }
+.com-audience-opt:hover{ border-color:var(--blue-300); color:var(--ink); }
+.com-audience-opt:hover svg{ transform:scale(1.12); }
+.com-audience-opt:active{ transform:scale(.97); }
+.com-audience-opt.active{ border-color:transparent; color:var(--blue-700); }
+.com-audience-opt.is-pop{ animation:comPop .42s cubic-bezier(.22,1.4,.36,1); }
+.com-audience-opt.is-pop svg{ transform:scale(1.15) rotate(-6deg); }
+.com-aud-glow{
+  position:absolute; left:0; top:0; z-index:0; border-radius:14px; opacity:0; pointer-events:none;
+  border:1.5px solid var(--blue-600); background:var(--blue-50);
+  box-shadow:0 8px 20px -8px rgba(0,0,0,.4);
+  transition:transform .42s cubic-bezier(.22,1.25,.36,1), width .42s cubic-bezier(.22,1.25,.36,1), height .42s cubic-bezier(.22,1.25,.36,1), opacity .2s var(--ease);
+}
+body.dark .com-audience-opt.active{ color:#fff; }
+body.dark .com-aud-glow{ background:rgba(255,255,255,.18); }
+@media (max-width:640px){ .com-audience{ grid-template-columns:1fr; gap:12px; } }
+
+.com-role-pills{ max-width:420px; }
+.com-role-pills button{ padding:9px 10px; }
+
+.com-reach{ font-size:12.5px; color:var(--grey); margin-top:4px; }
+.com-reach strong{ color:var(--ink); }
+.com-form-actions{ display:flex; justify-content:flex-end; gap:10px; }
+.com-form-actions .btn svg{ width:14px; height:14px; }
+.com-compose .com-form-actions .btn{ padding:12px 28px; }
+
+/* ---------- Selector de personas (checklist con buscador) ---------- */
+.com-picker{
+  border:1.5px solid var(--line); border-radius:14px; overflow:hidden;
+  background:var(--white);
+}
+.com-picker-top{
+  display:flex; align-items:center; gap:10px;
+  padding:10px 12px; border-bottom:1px solid var(--line);
+}
+.com-picker-top svg{ width:15px; height:15px; color:var(--blue-600); flex-shrink:0; }
+.com-picker-top input{
+  flex:1; min-width:0; border:none; outline:none; background:none;
+  font-family:var(--sans); font-size:13px; color:var(--ink);
+}
+.com-picker-count{ font-size:11.5px; font-weight:700; color:var(--blue-700); white-space:nowrap; }
+.com-picker-list{
+  max-height:260px; overflow-y:auto; padding:6px;
+  scrollbar-width:thin; scrollbar-color:var(--line) transparent;
+}
+.com-picker-list::-webkit-scrollbar{ width:6px; }
+.com-picker-list::-webkit-scrollbar-thumb{ background:var(--line); border-radius:100px; }
+.com-picker-group{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 8px 4px; font-size:10.5px; font-weight:700; letter-spacing:.06em;
+  text-transform:uppercase; color:var(--grey);
+}
+.com-picker-group button{
+  font-size:11px; font-weight:700; letter-spacing:0; text-transform:none; color:var(--blue-600);
+  padding:2px 6px; border-radius:6px;
+}
+.com-picker-group button:hover{ background:var(--blue-50); }
+.com-picker-item{
+  display:flex; align-items:center; gap:11px; padding:8px; border-radius:10px; cursor:pointer;
+  transition:background .16s var(--ease);
+}
+.com-picker-item:hover{ background:var(--blue-50); }
+.com-picker-item input{ position:absolute; opacity:0; pointer-events:none; }
+.com-check{
+  width:20px; height:20px; border-radius:6px; flex-shrink:0;
+  border:1.5px solid var(--line); background:var(--white);
+  display:flex; align-items:center; justify-content:center; color:transparent;
+  transition:background .16s var(--ease), border-color .16s var(--ease), color .16s var(--ease);
+}
+.com-check svg{ width:13px; height:13px; }
+.com-picker-item input:checked + .com-check{ background:var(--blue-600); border-color:var(--blue-600); color:var(--on-accent); }
+.com-picker-item input:focus-visible + .com-check{ box-shadow:0 0 0 3px var(--blue-100); }
+.com-picker-item .userbar-avatar{ width:30px; height:30px; font-size:11px; }
+.com-picker-name{ font-size:13px; font-weight:600; color:var(--ink); }
+.com-picker-email{ font-size:11px; color:var(--grey); }
+.com-picker-empty{ padding:20px; text-align:center; font-size:12.5px; color:var(--grey); }
+
+/* ---------- Tablas ---------- */
+.com-table-wrap{
+  overflow-x:auto; overflow-y:hidden;
+  scrollbar-width:thin; scrollbar-color:var(--line) transparent;
+}
+.com-table-wrap::-webkit-scrollbar{ height:6px; }
+.com-table-wrap::-webkit-scrollbar-track{ background:transparent; }
+.com-table-wrap::-webkit-scrollbar-thumb{ background:var(--line); border-radius:100px; }
+.com-table-wrap.is-menu{ overflow:visible; }
+table.com-table{ min-width:720px; }
+.com-aviso-title{ font-weight:700; color:var(--ink); }
+.com-aviso-body{
+  font-size:12px; color:var(--grey); margin-top:2px; max-width:340px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.com-audience-badge{
+  display:inline-flex; align-items:center; font-size:10.5px; font-weight:700;
+  letter-spacing:.03em; text-transform:uppercase; padding:5px 11px; border-radius:100px;
+  background:var(--blue-100); color:var(--blue-700); white-space:nowrap;
+}
+.com-audience-badge.role-receptionist{ background:#F3E8FF; color:#7a2fbf; }
+.com-audience-badge.role-optometrist{ background:#E3F3FF; color:#0f6fa8; }
+.com-audience-badge.role-employee{ background:#E6F6EC; color:#1f7a3d; }
+.com-audience-badge.selected{ background:var(--line); color:var(--ink); }
+body.dark .com-audience-badge{ background:var(--blue-600); color:var(--on-accent); }
+
+.com-progress{ display:flex; align-items:center; gap:10px; min-width:130px; }
+.com-progress-bar{ flex:1; height:6px; border-radius:100px; background:var(--line); overflow:hidden; }
+.com-progress-bar span{ display:block; height:100%; border-radius:100px; background:#1f9d55; }
+.com-progress-text{ font-size:12px; font-weight:600; color:var(--ink); white-space:nowrap; }
+
+.com-members{ display:flex; align-items:center; }
+.com-members .userbar-avatar{
+  width:28px; height:28px; font-size:10.5px; border:2px solid var(--white); margin-left:-7px;
+}
+.com-members .userbar-avatar:first-child{ margin-left:0; }
+.com-members-more{ font-size:11.5px; font-weight:700; color:var(--grey); margin-left:8px; }
+
+/* Columna del menú de 3 puntos */
+.com-table th:last-child{ width:1%; text-align:right; }
+.com-table td.com-act{ width:1%; text-align:right; }
+.com-table .row-menu-dropdown{ min-width:200px; }
+.com-table .row-menu.is-up .row-menu-dropdown{ top:auto; bottom:calc(100% + 8px); transform-origin:bottom right; }
+.com-empty{ text-align:center; padding:44px 24px 52px; font-size:13px; color:var(--grey); line-height:1.7; }
+.com-empty[hidden]{ display:none; }
+.com-new-btn svg{ width:14px; height:14px; }
+
+/* ---------- Modales ---------- */
+.com-modal-card{ max-width:480px; }
+.com-readers{ display:flex; flex-direction:column; gap:4px; }
+.com-reader{
+  display:flex; align-items:center; gap:11px; padding:9px 4px;
+  border-bottom:1px solid var(--line);
+}
+.com-reader:last-child{ border-bottom:none; }
+.com-reader .userbar-avatar{ width:30px; height:30px; font-size:11px; }
+.com-reader-name{ flex:1; min-width:0; font-size:13px; font-weight:600; color:var(--ink); }
+.com-reader-role{ display:block; font-size:11px; font-weight:400; color:var(--grey); }
+.com-reader-status{ font-size:11.5px; font-weight:700; white-space:nowrap; }
+.com-reader-status.read{ color:#1f7a3d; }
+.com-reader-status.pending{ color:var(--grey); }
+
+/* =========================================================
+   CELULAR (≤620px): mismo orden que las demás secciones
+   - Pestañas Avisos / Grupos en dos mitades.
+   - "Enviar aviso" y "Nuevo grupo" a todo el ancho.
+   - Avisos enviados y grupos como tarjetas.
+   ========================================================= */
+@media (max-width:620px){
+  html, body.cuenta-body{ overflow-x:clip; }
+  .com-tabs{ width:100%; min-width:0; }
+  .com-tabs button{ min-height:42px; padding:10px 8px; }
+  .com-role-pills{ max-width:none; }
+  .com-role-pills button{ min-height:40px; padding:9px 4px; font-size:12px; }
+  .com-form{ gap:18px; }
+  .com-field--aud{ gap:14px; margin-top:6px; }
+  .com-audience-opt{ padding:14px 16px; }
+  .com-reach{ margin-top:2px; }
+  .com-rich-area{ font-size:16px; }
+  .com-form-actions{ flex-direction:column; align-items:stretch; }
+  .com-form-actions .btn{ width:100%; justify-content:center; min-height:46px; }
+  #viewGrupos .panel-head{ flex-direction:column; align-items:stretch; gap:14px; }
+  .com-new-btn{ width:100%; justify-content:center; min-height:46px; }
+  .com-field input{ font-size:16px; }
+
+  .com-table-wrap{ overflow:visible; }
+  table.com-table{ min-width:0; }
+
+  /* Aviso:  título ........................ ⋯
+             mensaje (2 renglones)
+             PARA (etiqueta) ........ 29 sep 2026, 15:22
+             ─────────────────────────────────
+             LEÍDO  ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬  2 / 3        */
+  #avisosSentBody tr{
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"title act" "para fecha" "leido leido";
+    align-items:center; column-gap:12px; row-gap:12px; padding:18px 18px 16px;
+  }
+  #avisosSentBody td:nth-child(1){ grid-area:title; grid-column:1 / -1; align-self:start; padding-top:4px !important; }
+  #avisosSentBody .com-aviso-title{ padding-right:48px; }
+  #avisosSentBody td:nth-child(2){ grid-area:para; min-width:0; }
+  #avisosSentBody td:nth-child(3){ grid-area:fecha; justify-self:end; font-size:11.5px; font-weight:600; color:var(--grey); white-space:nowrap; }
+  #avisosSentBody td:nth-child(4){
+    grid-area:leido; display:flex !important; align-items:center; gap:12px;
+    padding-top:12px !important; border-top:1px dashed var(--line) !important;
+  }
+  #avisosSentBody td:nth-child(4)::before{
+    content:"Leído"; font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--grey);
+  }
+  #avisosSentBody td:nth-child(5){ grid-area:act; align-self:start; justify-self:end; margin:-4px -4px 0 0; position:relative; z-index:2; }
+  #avisosSentBody .com-aviso-title{ font-size:15px; line-height:1.35; }
+  #avisosSentBody .com-aviso-body{ max-width:none; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; margin-top:5px; font-size:12.5px; line-height:1.5; }
+  #avisosSentBody .com-progress{ flex:1; min-width:0; }
+  #avisosSentBody .com-progress-bar{ height:7px; }
+  #avisosSentBody .com-audience-badge{ max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+
+  /* Grupo:  nombre ........................ ⋯
+             integrantes
+             creado */
+  #gruposBody tr{
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"name act" "mem mem" "fecha fecha";
+    align-items:center; column-gap:12px; row-gap:12px;
+  }
+  #gruposBody td:nth-child(1){ grid-area:name; }
+  #gruposBody td:nth-child(2){ grid-area:mem; }
+  #gruposBody td:nth-child(3){ grid-area:fecha; font-size:12px; color:var(--grey); }
+  #gruposBody td:nth-child(3)::before{ content:"Creado: "; }
+  #gruposBody td:nth-child(4){ grid-area:act; justify-self:end; }
+  .com-table td.com-act{ width:auto; }
+}

@@ -1,0 +1,232 @@
+/* =========================================================
+   Probador virtual — línea blanca
+   Visor oscuro redondeado + panel de controles en tarjetas.
+   Base y tokens: /static/css/partials/site.css
+   ========================================================= */
+
+.btn.solid:disabled{ background:var(--soft); color:var(--muted); cursor:not-allowed; transform:none; box-shadow:none; }
+.btn svg{ width:18px; height:18px; fill:currentColor; }
+
+/* ---------- encabezado + tabs ---------- */
+.pv-top{ max-width:var(--wrap); margin:0 auto; padding:118px 28px 0; display:grid; gap:24px; }
+.pv-intro{ display:grid; gap:12px; max-width:720px; justify-items:start; }
+.pv-title{ font-size:clamp(36px, 5.2vw, 64px); font-weight:800; letter-spacing:-.045em; line-height:1; color:var(--ink); }
+.pv-title span{ color:var(--muted); }
+.pv-lead{ font-size:16px; line-height:1.6; color:var(--grey); }
+.pv-top-bar{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+
+.pv-tabs{ position:relative; display:inline-grid; grid-template-columns:1fr 1fr; padding:5px; border-radius:999px; background:var(--paper); }
+.pv-tab{
+  position:relative; z-index:1; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  height:42px; padding:0 20px; border:0; background:none; border-radius:999px; cursor:pointer;
+  font:700 13px var(--font); color:var(--grey); white-space:nowrap; transition:color .25s var(--ease);
+}
+.pv-tab svg{ width:16px; height:16px; }
+.pv-tab:hover{ color:var(--ink); }
+.pv-tab.activo{ color:#fff; }
+.pv-tabs-glow{
+  position:absolute; top:5px; bottom:5px; left:5px; width:calc(50% - 5px); border-radius:999px;
+  background:var(--ink); box-shadow:0 8px 20px -8px rgba(0,0,0,.5); transition:transform .4s cubic-bezier(.34,1.4,.64,1);
+}
+.pv-tabs[data-vista="camara"] .pv-tabs-glow{ transform:translateX(100%); }
+.tryon-producto-chip{ display:inline-block; padding:9px 16px; border-radius:999px; background:#eef2ff; color:var(--c-blue); font-size:13px; font-weight:600; }
+.tryon-producto-chip a{ color:var(--c-blue); text-decoration:underline; }
+
+/* ---------- layout ---------- */
+.probador{
+  display:grid; grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr); gap:24px;
+  max-width:var(--wrap); margin:0 auto; padding:24px 28px 96px; align-items:start;
+}
+
+/* ---------- visor ---------- */
+.visor{
+  position:relative; aspect-ratio:4/3; border-radius:var(--r-xl); overflow:hidden; background:#0d0d0d;
+  box-shadow:var(--shadow-lg);
+}
+.visor::after{
+  content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
+}
+.visor video{ display:none; }
+.visor canvas{ width:100%; height:100%; display:block; object-fit:cover; }
+.estado{
+  position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+  padding:28px; text-align:center; color:#fff;
+  background:
+    radial-gradient(60% 60% at 50% 40%, rgba(47,91,255,.28), transparent 70%),
+    #0d0d0d;
+  transition:opacity .3s var(--ease);
+}
+.estado.oculto{ opacity:0; pointer-events:none; }
+.estado .icono-cam{
+  position:relative; width:72px; height:72px; border-radius:50%; display:grid; place-items:center; background:#fff;
+}
+.estado .icono-cam::before{
+  content:''; position:absolute; inset:-8px; border-radius:50%;
+  background:conic-gradient(from 0deg, var(--c-blue), var(--c-violet), var(--c-cyan), var(--c-blue));
+  -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+          mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  animation:girar 4s linear infinite;
+}
+.estado .icono-cam svg{ width:28px; height:28px; fill:var(--ink); }
+.estado h2{ font-size:22px; font-weight:800; letter-spacing:-.02em; }
+.estado p{ font-size:14px; line-height:1.6; color:rgba(255,255,255,.7); max-width:40ch; }
+.estado .girando{ width:32px; height:32px; border-radius:50%; border:3px solid rgba(255,255,255,.2); border-top-color:#fff; animation:girar 1s linear infinite; }
+@keyframes girar{ to{ transform:rotate(360deg); } }
+.btn-permiso{
+  height:50px; padding:0 28px; border:0; border-radius:999px; background:#fff; color:var(--ink);
+  font:700 14px var(--font); cursor:pointer; transition:transform .2s var(--ease), box-shadow .2s;
+}
+.btn-permiso:hover{ transform:translateY(-2px); box-shadow:0 14px 30px -12px rgba(255,255,255,.5); }
+.btn-permiso:focus-visible, .estilo:focus-visible, .color:focus-visible, .mica:focus-visible, .tamano input:focus-visible{ outline:3px solid var(--c-blue); outline-offset:2px; }
+.aviso-cara{
+  position:absolute; z-index:3; left:50%; bottom:18px; transform:translateX(-50%);
+  padding:10px 18px; border-radius:999px; background:rgba(255,255,255,.92); color:var(--ink);
+  font-size:13px; font-weight:600; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .3s var(--ease);
+}
+.aviso-cara.visible{ opacity:1; }
+
+/* ---------- panel ---------- */
+.panel{ display:flex; flex-direction:column; gap:12px; }
+.grupo{ padding:18px; border-radius:var(--r-lg); background:var(--paper); transition:opacity .2s var(--ease); }
+.grupo.is-off{ opacity:.4; pointer-events:none; }
+.grupo h3{ display:flex; align-items:baseline; gap:8px; margin-bottom:12px; font-size:15px; font-weight:800; letter-spacing:-.01em; color:var(--ink); }
+.grupo h3 small{ font-size:12px; font-weight:500; color:var(--muted); }
+
+.estilos{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+.estilo{
+  display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px 8px 10px; border-radius:var(--r-sm);
+  border:1.5px solid transparent; background:#fff; cursor:pointer; transition:border-color .2s, transform .2s var(--ease);
+}
+.estilo:hover{ transform:translateY(-2px); }
+.estilo svg{ width:72px; height:28px; }
+.estilo svg .trazo{ stroke:var(--ink); stroke-width:5; fill:none; }
+.estilo img{ width:84px; height:30px; object-fit:contain; }
+.estilo.con-imagen img{ filter:drop-shadow(0 3px 5px rgba(0,0,0,.15)); }
+.estilo span{ font-size:12px; font-weight:600; color:var(--grey); }
+.estilo.activo{ border-color:var(--ink); }
+.estilo.activo span{ color:var(--ink); }
+
+.colores{ display:flex; gap:10px; flex-wrap:wrap; }
+.color{
+  width:38px; height:38px; border-radius:50%; cursor:pointer; border:3px solid var(--paper);
+  box-shadow:0 0 0 1.5px var(--line); transition:box-shadow .2s, transform .15s var(--ease);
+}
+.color:hover{ transform:scale(1.08); }
+.color.activo{ box-shadow:0 0 0 2.5px var(--ink); }
+
+.micas{ display:flex; padding:4px; gap:4px; border-radius:999px; background:#fff; }
+.mica{
+  flex:1; height:38px; border:0; border-radius:999px; background:transparent; cursor:pointer;
+  font:600 13px var(--font); color:var(--grey); transition:background .2s, color .2s;
+}
+.mica.activo{ background:var(--ink); color:#fff; }
+
+.tamano{ display:flex; align-items:center; gap:12px; }
+.tamano input[type=range]{ flex:1; accent-color:var(--ink); height:6px; }
+.tamano span{ min-width:48px; padding:4px 8px; border-radius:999px; background:#fff; text-align:center; font-size:12px; font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; }
+
+.nota-imagen{ padding:10px 14px; border-radius:var(--r-sm); background:#eef2ff; color:var(--c-blue); font-size:12px; font-weight:600; line-height:1.45; }
+.nota-foto{ margin-top:10px; }
+
+.armazones{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; max-height:380px; overflow:auto; padding:2px; }
+.armazon{
+  display:flex; flex-direction:column; align-items:stretch; gap:3px; padding:8px 8px 10px; text-align:left;
+  border:1.5px solid transparent; border-radius:var(--r-sm); background:#fff; cursor:pointer;
+  transition:border-color .2s, transform .2s var(--ease); animation:armazonIn .3s var(--ease) both;
+}
+.armazon:hover{ transform:translateY(-2px); }
+.armazon.activo{ border-color:var(--ink); }
+.armazon-foto{ display:block; aspect-ratio:4/3; margin-bottom:4px; border-radius:10px; overflow:hidden; background:var(--paper); }
+.armazon-foto img{ width:100%; height:100%; object-fit:cover; }
+.armazon-nombre{ font-size:13px; font-weight:700; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.armazon-sub{ display:flex; align-items:center; gap:5px; font-size:11px; font-weight:600; color:var(--grey); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.armazon-sub i{ width:10px; height:10px; flex:none; border-radius:50%; box-shadow:0 0 0 1px var(--line); }
+.armazon-precio{ font-size:12px; font-weight:700; color:var(--ink); }
+.armazones-vacio, .filtro-vacio{ grid-column:1/-1; font-size:13px; line-height:1.5; color:var(--grey); }
+.armazones-vacio button{ border:0; background:none; padding:0; font:700 13px var(--font); color:var(--ink); text-decoration:underline; cursor:pointer; }
+@keyframes armazonIn{ from{ opacity:0; transform:translateY(4px); } to{ opacity:1; transform:none; } }
+
+.acciones{ display:flex; flex-direction:column; gap:12px; padding:18px; border-radius:var(--r-lg); background:var(--ink); }
+.btn-foto{ width:100%; height:52px; background:#fff !important; color:var(--ink) !important; }
+.btn-foto:disabled{ background:rgba(255,255,255,.12) !important; color:rgba(255,255,255,.5) !important; }
+.nota-panel{ font-size:13px; line-height:1.55; text-align:center; color:rgba(255,255,255,.65); }
+.nota-panel a{ color:#fff; font-weight:700; text-decoration:underline; }
+
+/* ---------- vista cámara completa ---------- */
+.pv-cam-bar{ display:none; }
+body.modo-camara{ overflow:hidden; }
+body.modo-camara .probador{ position:fixed; inset:0; z-index:3000; max-width:none; margin:0; padding:0; display:block; background:#000; animation:pvCamIn .35s var(--ease); }
+@keyframes pvCamIn{ from{ opacity:0; transform:scale(1.02); } to{ opacity:1; transform:none; } }
+body.modo-camara .visor{ position:absolute; inset:0; aspect-ratio:auto; border-radius:0; box-shadow:none; }
+body.modo-camara .visor canvas{ object-fit:cover; }
+body.modo-camara .pv-cam-bar{ display:flex; align-items:center; gap:10px; position:absolute; top:16px; left:16px; right:16px; z-index:5; }
+.pv-cam-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; height:44px; min-width:44px; padding:0 16px;
+  border-radius:999px; border:1px solid rgba(255,255,255,.2); background:rgba(0,0,0,.45); color:#fff;
+  font:700 13px var(--font); cursor:pointer; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  transition:background .2s, transform .25s cubic-bezier(.34,1.56,.64,1);
+}
+.pv-cam-btn svg{ width:18px; height:18px; }
+.pv-cam-btn:hover{ background:rgba(0,0,0,.7); }
+.pv-cam-btn:active{ transform:scale(.94); }
+.pv-cam-foto{ width:56px; height:56px; padding:0; background:#fff; color:var(--ink); border-color:rgba(255,255,255,.6); }
+.pv-cam-foto:hover{ background:#f1f1ef; }
+.pv-cam-foto svg{ width:22px; height:22px; fill:var(--ink); }
+.pv-cam-foto:disabled{ opacity:.45; pointer-events:none; }
+.pv-cam-nombre{ flex:1; min-width:0; text-align:center; color:#fff; font-size:13px; font-weight:700; text-shadow:0 1px 6px rgba(0,0,0,.6); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+body.modo-camara .aviso-cara{ bottom:auto; top:76px; }
+
+body.modo-camara .panel{
+  position:absolute; z-index:4; top:80px; right:16px; bottom:16px; width:350px; overflow-y:auto; padding:12px; gap:8px;
+  background:rgba(18,18,18,.6); border:1px solid rgba(255,255,255,.14); border-radius:var(--r-lg);
+  backdrop-filter:blur(16px) saturate(140%); -webkit-backdrop-filter:blur(16px) saturate(140%);
+  animation:pvPanelIn .45s cubic-bezier(.22,1,.36,1) both; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.25) transparent;
+}
+@keyframes pvPanelIn{ from{ opacity:0; transform:translateX(24px); } to{ opacity:1; transform:none; } }
+body.modo-camara .panel .acciones{ display:none; }
+body.modo-camara .grupo{ background:rgba(255,255,255,.06); padding:14px; }
+body.modo-camara .grupo h3{ color:#fff; }
+body.modo-camara .grupo h3 small{ color:rgba(255,255,255,.6); }
+body.modo-camara .estilo, body.modo-camara .armazon, body.modo-camara .micas{ background:rgba(255,255,255,.08); }
+body.modo-camara .estilo span, body.modo-camara .mica, body.modo-camara .armazon-sub{ color:rgba(255,255,255,.75); }
+body.modo-camara .estilo svg .trazo{ stroke:#fff; }
+body.modo-camara .estilo.activo, body.modo-camara .armazon.activo{ border-color:#fff; background:rgba(255,255,255,.16); }
+body.modo-camara .estilo.activo span, body.modo-camara .armazon-nombre{ color:#fff; }
+body.modo-camara .mica.activo{ background:#fff; color:var(--ink); }
+body.modo-camara .armazon-precio{ color:rgba(255,255,255,.85); }
+body.modo-camara .color{ border-color:rgba(18,18,18,.8); }
+body.modo-camara .color.activo{ box-shadow:0 0 0 2.5px #fff; }
+body.modo-camara .nota-imagen{ background:rgba(255,255,255,.1); color:#fff; }
+body.modo-camara .tamano span{ background:rgba(255,255,255,.12); color:#fff; }
+body.modo-camara .tamano input[type=range]{ accent-color:#fff; }
+body.modo-camara .armazones-vacio, body.modo-camara .filtro-vacio{ color:rgba(255,255,255,.75); }
+body.modo-camara .armazones-vacio button{ color:#fff; }
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .probador{ grid-template-columns:1fr; }
+}
+@media (max-width:620px){
+  .pv-top{ padding:100px 18px 0; gap:18px; }
+  .pv-tabs{ width:100%; }
+  .pv-tab{ padding:0 10px; font-size:12.5px; }
+  .probador{ padding:16px 18px 72px; gap:14px; }
+  .visor{ aspect-ratio:3/4; border-radius:var(--r-lg); }
+  .grupo{ padding:16px; }
+}
+@media (max-width:760px){
+  body.modo-camara .panel{
+    top:auto; left:0; right:0; bottom:0; width:auto; max-height:42vh;
+    border-radius:var(--r-lg) var(--r-lg) 0 0; padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+    animation-name:pvSheetIn;
+  }
+  @keyframes pvSheetIn{ from{ opacity:0; transform:translateY(30px); } to{ opacity:1; transform:none; } }
+  body.modo-camara .estilos{ display:flex; overflow-x:auto; gap:8px; padding-bottom:4px; }
+  body.modo-camara .estilo{ flex:0 0 112px; }
+  body.modo-camara .armazones{ display:flex; overflow-x:auto; max-height:none; }
+  body.modo-camara .armazon{ flex:0 0 140px; width:140px; min-width:0; }
+  body.modo-camara .pv-cam-btn span{ display:none; }
+  body.modo-camara .pv-cam-salir{ padding:0; width:44px; }
+}
+@media (prefers-reduced-motion:reduce){ .estado .icono-cam::before{ animation:none; } }

@@ -1,0 +1,764 @@
+/* ===========================================================
+   Admin — Optometría — Examen de la vista
+   Autocontenido, mismo patrón que pedidos.css / productos.css:
+   trae sus propios tokens + shell + panel, no depende de que
+   otro archivo se haya cargado antes.
+   =========================================================== */
+
+:root{
+  --blue-900:#000000;
+  --blue-700:#000000;
+  --blue-600:#1f1f1f;
+  --blue-500:#3a3a3a;
+  --blue-300:#cfcfcf;
+  --blue-100:#eeeeee;
+  --blue-50:#f5f5f5;
+  --white:#FFFFFF;
+  --ink:#0A0E38;
+  --grey:#6670A6;
+  --line:#e5e5e5;
+  --on-accent:#FFFFFF;
+  --serif:'Fraunces', serif;
+  --sans:'Public Sans', sans-serif;
+  --ease:cubic-bezier(.16,.84,.44,1);
+
+  --radius-lg:26px;
+  --radius-md:18px;
+  --radius-sm:14px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.06);
+  --shadow-md: 0 14px 30px -16px rgba(0,0,0,.18);
+  --shadow-lg: 0 26px 48px -18px rgba(0,0,0,.28);
+}
+
+/* ---------- Modo oscuro ---------- */
+body.dark{
+  --white:#161616;
+  --ink:#FFFFFF;
+  --grey:#9A9A9A;
+  --line:#2B2B2B;
+  --blue-50:rgba(0,0,0,.14);
+  --blue-100:rgba(0,0,0,.24);
+}
+body.dark.cuenta-body{
+  background:#0A0A0A;
+  background-image:radial-gradient(circle at 100% 0%, rgba(0,0,0,.10), transparent 45%);
+}
+body.dark{ transition:background-color .3s var(--ease); }
+
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--sans);
+  color:var(--ink);
+  background:var(--white);
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%; display:block;}
+a{color:inherit; text-decoration:none;}
+button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
+ul{list-style:none;}
+input,select,textarea{font-family:inherit;}
+::selection{background:var(--blue-600); color:var(--on-accent);}
+
+body.cuenta-body{
+  background:#ffffff;
+  background-image:radial-gradient(circle at 100% 0%, rgba(0,0,0,.05), transparent 45%);
+  min-height:100vh;
+}
+
+.btn{
+  padding:15px 34px;
+  font-size:12px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase;
+  border:1px solid var(--ink);
+  border-radius:30px;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  white-space:nowrap;
+  transition:background .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease), transform .2s var(--ease);
+}
+.btn svg{ width:14px; height:14px; flex-shrink:0; }
+.btn:hover{ transform:translateY(-2px); }
+.btn.solid{ background:var(--blue-600); border-color:var(--blue-600); color:var(--on-accent); }
+.btn.solid:hover{ background:var(--blue-700); border-color:var(--blue-700); }
+.btn:not(.solid):hover{ background:var(--ink); color:var(--white); }
+.btn.thin{ padding:10px 20px; font-size:11px; letter-spacing:.8px; }
+.btn.danger{ border-color:#e2554a; color:#e2554a; }
+.btn.danger:hover{ background:#e2554a; border-color:#e2554a; color:#fff; }
+.btn.solid.danger{ background:#e2554a; border-color:#e2554a; color:#fff; }
+.btn.solid.danger:hover{ background:#c0392b; border-color:#c0392b; }
+.btn:disabled{ opacity:.5; cursor:default; pointer-events:none; }
+
+/* =========================================================
+   CUENTA SHELL — sidebar + contenido
+   ========================================================= */
+.cuenta-shell{
+  max-width:1180px; margin:0 auto;
+  padding:36px 24px 90px;
+  display:flex; align-items:flex-start; gap:32px;
+}
+@media (max-width:900px){ .cuenta-shell{ flex-direction:column; padding:28px 18px 70px; gap:22px; } }
+
+.cuenta-main{ flex:1; min-width:0; }
+
+.cuenta-header{ margin-bottom:28px; }
+.cuenta-header h1{
+  font-family:var(--serif); font-weight:500; font-size:32px; letter-spacing:-.01em; color:var(--ink);
+}
+.cuenta-header p{ font-size:14px; color:var(--grey); margin-top:7px; max-width:560px; line-height:1.55; }
+@media (max-width:520px){ .cuenta-header h1{ font-size:26px; } }
+
+.admin-header-row{
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px;
+}
+
+/* ---------- Panel ---------- */
+.panel{
+  background:var(--white); border:1.5px solid var(--line); border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-md);
+}
+.panel-head{
+  display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between;
+  padding:20px 24px; border-bottom:1px solid var(--line);
+}
+.panel-head h2{ font-family:var(--sans); font-weight:700; font-size:15.5px; }
+.panel-head p{ font-size:12px; color:var(--grey); margin-top:3px; }
+
+.panel-toolbar{
+  display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;
+  padding:16px 24px; border-bottom:1px solid var(--line); background:transparent;
+}
+.search-box{ position:relative; flex:1; min-width:200px; max-width:340px; border-radius:16px; }
+@property --search-angle{ syntax:'<angle>'; inherits:false; initial-value:0deg; }
+.search-box-glow{
+  position:absolute; inset:0; border-radius:16px;
+  background:conic-gradient(from var(--search-angle,0deg), var(--blue-600), var(--blue-300), #ffffff, var(--blue-500), var(--blue-600));
+  animation:searchBorderSpin 3.2s linear infinite;
+}
+@keyframes searchBorderSpin{ to{ --search-angle:360deg; } }
+.search-box-inner{
+  position:relative; z-index:1; margin:2px; display:flex; align-items:center; gap:10px;
+  background:var(--white); border-radius:14px; padding:10px 14px;
+}
+.search-box-inner svg{ width:15px; height:15px; color:var(--blue-600); flex-shrink:0; }
+.search-box-inner input{
+  border:none; outline:none; flex:1; min-width:0; font-family:var(--sans); font-size:13px; color:var(--ink); background:none;
+}
+.search-box-inner input::placeholder{ color:var(--grey); }
+.search-box-inner input:disabled{ opacity:.6; }
+
+/* ---------- Estado vacío ---------- */
+.empty-state{
+  padding:50px 24px; text-align:center; color:var(--grey); font-size:13px; line-height:1.6;
+  border-top:1px solid var(--line);
+}
+
+.tpl-status{ font-size:12px; color:var(--grey); min-height:16px; margin-bottom:14px; }
+.tpl-status.ok{ color:#1f7a3d; }
+.tpl-status.error{ color:#c0392b; }
+
+.tpl-list{ display:flex; flex-direction:column; gap:8px; }
+.tpl-list-item{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:12px 14px; border-radius:12px; border:1px solid var(--line);
+  font-size:13px; font-weight:600; color:var(--ink);
+  transition:background .18s var(--ease), border-color .18s var(--ease);
+}
+.tpl-list-item:hover{ background:var(--blue-50); border-color:var(--blue-300); }
+
+/* ---------- Tarjeta: próxima cita ---------- */
+.next-appt-body{ display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:20px 24px; }
+.next-appt-label{ font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--blue-600); }
+.next-appt-name{ font-family:var(--serif); font-weight:600; font-size:18px; color:var(--ink); margin-top:4px; }
+.next-appt-date{ font-size:12.5px; color:var(--grey); margin-top:2px; }
+
+/* ---------- Tabla de exámenes ---------- */
+.table-wrap{ overflow:visible; }
+.exam-table{ width:100%; border-collapse:collapse; }
+.exam-table th{
+  text-align:left; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--grey);
+  font-weight:700; padding:12px 24px; border-bottom:1px solid var(--line); white-space:nowrap;
+}
+.exam-table td{ padding:12px 24px; border-bottom:1px solid var(--line); font-size:13px; color:var(--ink); white-space:nowrap; }
+.exam-table tbody tr:last-child td{ border-bottom:none; }
+.exam-table tbody tr:hover{ background:var(--blue-50); }
+.exam-table-link{ font-weight:600; color:var(--ink); }
+.exam-table-link:hover{ color:var(--blue-600); }
+.exam-table-date{ color:var(--grey); }
+.exam-table-actions{ width:1%; text-align:right; }
+
+.row-menu{ position:relative; flex-shrink:0; display:inline-flex; }
+.row-menu-btn{
+  width:32px; height:32px; border-radius:50%; border:1px solid var(--line);
+  background:var(--white); color:var(--grey);
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  transition:background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
+}
+.row-menu-btn svg{ width:16px; height:16px; }
+.row-menu-btn:hover, .row-menu.is-open .row-menu-btn{ background:var(--blue-50); color:var(--blue-600); border-color:var(--blue-300); }
+
+.row-menu-dropdown{
+  position:absolute; top:calc(100% + 8px); right:0; z-index:20; width:220px;
+  background:var(--white); border:1px solid var(--line); border-radius:14px;
+  box-shadow:var(--shadow-lg); padding:6px;
+  opacity:0; transform:translateY(-6px) scale(.97); transform-origin:top right;
+  pointer-events:none;
+  transition:opacity .18s var(--ease), transform .18s var(--ease);
+}
+.row-menu.is-open .row-menu-dropdown{ opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
+.row-menu-item{
+  display:flex; align-items:center; gap:10px; width:100%;
+  padding:9px 10px; border-radius:10px; font-size:12.5px; font-weight:600; color:var(--ink);
+  transition:background .15s var(--ease);
+}
+.row-menu-item svg{ width:15px; height:15px; color:var(--grey); flex-shrink:0; }
+.row-menu-item:hover{ background:var(--blue-50); }
+.row-menu-item:disabled{ color:var(--grey); cursor:default; }
+.row-menu-item:disabled:hover{ background:none; }
+.row-menu-item--danger{ color:#c0392b; }
+.row-menu-item--danger svg{ color:#c0392b; }
+.row-menu-item--danger:hover{ background:#fdecea; }
+.row-menu-soon{
+  margin-left:auto; font-size:9px; font-weight:700; letter-spacing:.03em; text-transform:uppercase;
+  color:var(--grey); background:var(--blue-50); padding:2px 6px; border-radius:100px; flex-shrink:0;
+}
+.row-menu-sep{ height:1px; background:var(--line); margin:6px 4px; }
+
+/* ---------- Toggle Tabla / Grid ---------- */
+.view-switch{
+  position:relative; display:flex; background:var(--blue-50); border-radius:100px; padding:4px; gap:2px; flex-shrink:0;
+}
+.view-switch-glow{
+  position:absolute; top:4px; left:4px; height:calc(100% - 8px); width:calc(50% - 4px);
+  background:var(--blue-600); border-radius:100px; transition:transform .3s var(--ease); z-index:0;
+}
+.view-switch.on-grid .view-switch-glow{ transform:translateX(100%); }
+.view-switch-btn{
+  position:relative; z-index:1; display:flex; align-items:center; gap:6px;
+  padding:8px 16px; font-size:12px; font-weight:700; color:var(--grey);
+  border-radius:100px; transition:color .2s var(--ease); white-space:nowrap;
+}
+.view-switch-btn svg{ width:14px; height:14px; }
+.view-switch-btn.active{ color:var(--on-accent); }
+
+/* ---------- Barra de búsqueda (mismo patrón que citas/base-de-datos) ---------- */
+.exam-search-row{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:16px 24px; border-bottom:1px solid var(--line); }
+.search-box{ position:relative; flex:1; min-width:200px; max-width:340px; border-radius:16px; }
+@property --search-angle{ syntax:'<angle>'; inherits:false; initial-value:0deg; }
+.search-box-glow{
+  position:absolute; inset:0; border-radius:16px;
+  background:conic-gradient(from var(--search-angle,0deg), var(--blue-600), var(--blue-300), #ffffff, var(--blue-500), var(--blue-600));
+  animation:searchBorderSpin 3.2s linear infinite;
+}
+@keyframes searchBorderSpin{ to{ --search-angle:360deg; } }
+.search-box-inner{
+  position:relative; z-index:1; margin:2px; display:flex; align-items:center; gap:10px;
+  background:var(--white); border-radius:14px; padding:10px 14px;
+}
+.search-box-inner svg{ width:15px; height:15px; color:var(--blue-600); flex-shrink:0; }
+.search-box-inner input{
+  border:none; outline:none; flex:1; min-width:0; font-family:var(--sans); font-size:13px; color:var(--ink); background:none;
+}
+.search-box-inner input::placeholder{ color:var(--grey); }
+
+/* ---------- Grid de exámenes ---------- */
+.exam-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:16px; padding:20px 24px; }
+.exam-grid[hidden]{ display:none; }
+.exam-card{
+  position:relative; background:var(--white); border-radius:18px; border:1.5px solid var(--line);
+  padding:14px; display:flex; flex-direction:column; text-align:center;
+  transition:box-shadow .25s var(--ease), transform .25s var(--ease), border-color .25s var(--ease);
+}
+.exam-card:hover{ box-shadow:var(--shadow-md); transform:translateY(-3px); border-color:var(--blue-300); }
+.exam-card-preview{
+  width:100%; aspect-ratio:3/4; border-radius:12px; background:var(--blue-50); color:var(--blue-500);
+  display:flex; align-items:center; justify-content:center; margin-bottom:10px;
+}
+.exam-card-preview svg{ width:36%; height:36%; }
+.exam-card-menu{ position:absolute; top:8px; right:8px; }
+.exam-card-name{ font-family:var(--serif); font-weight:600; font-size:14px; color:var(--ink); }
+.exam-card-date{ font-size:11.5px; color:var(--grey); margin-top:3px; }
+/* ---------- Modal de confirmación (eliminar examen) ---------- */
+.admin-modal-overlay{
+  position:fixed; inset:0; z-index:200; background:rgba(10,14,56,.45);
+  display:flex; align-items:center; justify-content:center; padding:20px;
+  overflow-y:auto;
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .3s var(--ease), visibility 0s linear .3s;
+}
+.admin-modal-overlay.open{
+  opacity:1; visibility:visible; pointer-events:auto;
+  transition:opacity .3s var(--ease), visibility 0s linear;
+}
+.admin-modal-card{
+  background:var(--white); border:1px solid var(--line); border-radius:var(--radius-lg);
+  width:100%; max-width:420px; margin:auto;
+  box-shadow:var(--shadow-lg);
+  transform:translateY(16px) scale(.97); transition:transform .3s var(--ease);
+}
+.admin-modal-overlay.open .admin-modal-card{ transform:translateY(0) scale(1); }
+.admin-modal-card--sm{ max-width:340px; }
+.admin-modal-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 22px; border-bottom:1px solid var(--line);
+}
+.admin-modal-head h3{ font-family:var(--sans); font-weight:700; font-size:15.5px; color:var(--ink); }
+.admin-modal-close{
+  width:30px; height:30px; border-radius:50%; border:1px solid var(--line);
+  display:flex; align-items:center; justify-content:center; color:var(--grey); background:var(--white);
+  transition:background .2s var(--ease), color .2s var(--ease), transform .25s var(--ease);
+}
+.admin-modal-close svg{ width:15px; height:15px; }
+.admin-modal-close:hover{ background:var(--blue-50); color:var(--blue-600); transform:rotate(90deg); }
+.admin-modal-body{ padding:20px 22px 22px; }
+.admin-confirm-text{ font-size:13.5px; color:var(--ink); line-height:1.6; }
+.admin-confirm-text strong{ font-weight:700; }
+.admin-confirm-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:20px; }
+/* ===========================================================
+   Examen de la vista — el trabajo del día
+   =========================================================== */
+
+/* ---------- Contadores ---------- */
+.ev-stats{
+  display:grid; grid-template-columns:repeat(4, minmax(0,1fr));
+  gap:14px; margin-bottom:22px;
+}
+/* 2ª fila: origen + por optometrista (con garantías) */
+.ev-stat--split{ grid-column:span 1; }
+.ev-stat--staff{ grid-column:span 3; }
+.ev-stat{
+  background:var(--white); border:1.5px solid var(--line); border-radius:var(--radius-md);
+  box-shadow:var(--shadow-sm); padding:16px 18px; display:flex; flex-direction:column; gap:4px; min-width:0;
+}
+.ev-stat-label{ font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--grey); }
+.ev-stat-value{ font-family:var(--serif); font-weight:600; font-size:30px; line-height:1.1; color:var(--ink); font-variant-numeric:tabular-nums; }
+.ev-stat-sub{ font-size:11.5px; color:var(--grey); }
+.ev-split{ display:flex; gap:18px; margin-top:4px; }
+.ev-split div{ display:flex; flex-direction:column; }
+.ev-split strong{ font-family:var(--serif); font-weight:600; font-size:22px; color:var(--ink); font-variant-numeric:tabular-nums; }
+.ev-split span{ font-size:11.5px; color:var(--grey); }
+.ev-split-bar{ height:6px; border-radius:100px; background:var(--line); overflow:hidden; margin-top:8px; }
+.ev-split-bar span{ display:block; height:100%; width:0; background:var(--blue-600); border-radius:100px; transition:width .4s var(--ease); }
+.ev-staff-list{ display:flex; flex-direction:column; gap:7px; margin-top:6px; }
+.ev-staff-list li{ display:grid; grid-template-columns:minmax(0,1fr) minmax(70px,1.2fr) 26px 30px; align-items:center; gap:8px; font-size:12px; color:var(--ink); }
+/* Garantías: en ámbar para distinguirlas de los exámenes */
+.ev-stat--gar .ev-stat-value{ color:#b46a00; }
+.ev-staff-gar{
+  font-style:normal; font-weight:700; font-size:11px; text-align:center; font-variant-numeric:tabular-nums;
+  color:#9a5b00; background:#fff3dc; border-radius:100px; padding:1px 0;
+}
+.ev-staff-gar.is-zero{ color:var(--grey); background:var(--blue-50); font-weight:600; }
+.ev-staff-legend{ display:inline-flex; align-items:center; gap:5px; margin-left:8px; font-weight:600; text-transform:none; letter-spacing:0; color:var(--grey); }
+.ev-staff-legend i{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-left:4px; }
+.ev-dot-exam{ background:var(--blue-600); }
+.ev-dot-gar{ background:#f0a020; }
+body.dark .ev-stat--gar .ev-stat-value{ color:#f2c26b; }
+body.dark .ev-staff-gar{ color:#f2c26b; background:rgba(154,91,0,.25); }
+.ev-staff-name{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; }
+.ev-staff-bar{ height:6px; border-radius:100px; background:var(--line); overflow:hidden; }
+.ev-staff-bar span{ display:block; height:100%; background:var(--blue-600); border-radius:100px; }
+.ev-staff-list strong{ text-align:right; font-variant-numeric:tabular-nums; }
+.ev-staff-list .ev-staff-empty{ display:block; color:var(--grey); font-size:12px; }
+@media (max-width:1180px){
+  .ev-stats{ grid-template-columns:repeat(4, minmax(0,1fr)); }
+  .ev-stat--split{ grid-column:span 2; }
+  .ev-stat--staff{ grid-column:span 2; }
+}
+@media (max-width:900px){
+  .ev-stats{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .ev-stat--split, .ev-stat--staff{ grid-column:1 / -1; }
+}
+@media (max-width:620px){
+  .ev-stats{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+  .ev-stat{ padding:13px 12px; }
+  .ev-stat--split, .ev-stat--staff{ grid-column:1 / -1; }
+  .ev-stat-value{ font-size:26px; }
+}
+
+/* ---------- Citas de hoy ---------- */
+.ev-today{ margin-bottom:22px; }
+.ev-today-legend{ display:flex; gap:6px; flex-wrap:wrap; }
+.ev-today-list{ display:flex; flex-direction:column; }
+.ev-today-empty{ padding:26px 24px; text-align:center; color:var(--grey); font-size:13px; }
+.today-appt{
+  display:grid; grid-template-columns:86px minmax(0,1fr) auto auto auto; align-items:center; gap:14px;
+  padding:13px 24px; border-bottom:1px solid var(--line); transition:background .15s var(--ease);
+}
+.today-appt:last-child{ border-bottom:none; }
+/* La última cita sigue la curva del panel (fondo y raya de "En consulta") */
+.ev-today-list > .today-appt:last-child{ border-radius:0 0 calc(var(--radius-lg) - 1.5px) calc(var(--radius-lg) - 1.5px); }
+.today-appt:hover{ background:var(--blue-50); }
+.today-appt.is-now{ background:var(--blue-50); box-shadow:inset 3px 0 0 var(--blue-600); }
+.today-appt.is-done .today-appt-name, .today-appt.is-done .today-appt-time{ color:var(--grey); }
+.today-appt-time{ font-size:13px; font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.today-appt-name{ font-size:13.5px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.today-appt-meta{ font-size:11.5px; color:var(--grey); margin-top:2px; }
+.today-appt-btn{ white-space:nowrap; }
+.appt-chip{
+  display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
+  font-size:10.5px; font-weight:700; letter-spacing:.03em; text-transform:uppercase;
+  padding:4px 10px; border-radius:100px; color:var(--grey); background:var(--blue-50);
+}
+.appt-chip:before{ content:''; width:6px; height:6px; border-radius:50%; background:currentColor; }
+.appt-chip.is-pending{ color:var(--grey); background:var(--blue-50); }
+.appt-chip.is-now{ color:var(--blue-700); background:var(--blue-100); }
+.appt-chip.is-done{ color:#1f7a3d; background:#e6f6ec; }
+.appt-chip.is-missed{ color:#9a5b00; background:#fff3dc; }
+.appt-chip.is-noshow{ color:#b03a2e; background:#fdecea; }
+.appt-chip.is-arrived{ color:#0f6e6e; background:#e3f6f4; }
+body.dark .appt-chip.is-arrived{ color:#7fdcd2; background:rgba(15,110,110,.25); }
+/* ¿Asistió? — dos botones juntos */
+.appt-att{ display:inline-flex; padding:3px; gap:3px; border-radius:100px; background:var(--blue-50); border:1px solid var(--line); }
+.appt-att button{
+  border:none; background:none; cursor:pointer; white-space:nowrap;
+  font-family:inherit; font-size:11.5px; font-weight:700; color:var(--grey);
+  padding:5px 11px; border-radius:100px; transition:background .15s var(--ease), color .15s var(--ease);
+}
+.appt-att button:hover:not(:disabled){ color:var(--ink); }
+.appt-att button:disabled{ opacity:.6; cursor:default; }
+.appt-att button[data-att="asistio"].is-on{ background:#1f7a3d; color:#fff; }
+.appt-att button[data-att="no_asistio"].is-on{ background:#b03a2e; color:#fff; }
+body.dark .appt-chip.is-now{ color:#aab2ff; }
+body.dark .appt-chip.is-done{ color:#7fd89b; background:rgba(31,122,61,.22); }
+body.dark .appt-chip.is-missed{ color:#f2c26b; background:rgba(154,91,0,.25); }
+body.dark .appt-chip.is-noshow{ color:#f19a90; background:rgba(176,58,46,.25); }
+@media (max-width:620px){
+  .today-appt{ grid-template-columns:70px minmax(0,1fr); padding:12px 18px; row-gap:8px; }
+  .today-appt .appt-chip{ grid-column:2; justify-self:start; }
+  .today-appt .appt-att{ grid-column:1 / -1; justify-self:start; }
+  .today-appt-btn{ grid-column:1 / -1; justify-content:center; }
+  .ev-today-legend{ display:none; }
+}
+
+/* ---------- Filtros de la lista ---------- */
+.ev-filters{ display:flex; gap:10px; flex-wrap:wrap; margin-left:auto; }
+.ev-select{ display:flex; flex-direction:column; gap:4px; font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--grey); }
+.ev-select select{
+  appearance:none; -webkit-appearance:none; min-width:150px;
+  border:1.5px solid var(--line); border-radius:12px; padding:9px 34px 9px 12px;
+  font-size:13px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--ink);
+  background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236670A6' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 11px center / 13px;
+  cursor:pointer; transition:border-color .2s var(--ease);
+}
+.ev-select select:focus{ outline:none; border-color:var(--blue-300); }
+@media (max-width:620px){ .ev-filters{ margin-left:0; width:100%; } .ev-select{ flex:1; } .ev-select select{ min-width:0; width:100%; } }
+
+.exam-table-by{ color:var(--grey); }
+.exam-table-none{ padding:28px 24px !important; text-align:center; color:var(--grey); white-space:normal !important; }
+.exam-grid .exam-table-none{ grid-column:1 / -1; padding:20px; }
+.origin-tag{
+  display:inline-block; font-size:10px; font-weight:700; letter-spacing:.03em; text-transform:uppercase;
+  padding:3px 8px; border-radius:100px; color:var(--grey); background:var(--blue-50);
+}
+.origin-tag.is-cita{ color:var(--blue-700); background:var(--blue-100); }
+body.dark .origin-tag.is-cita{ color:#aab2ff; }
+@media (max-width:760px){ .exam-table th:nth-child(4), .exam-table td:nth-child(4), .exam-table th:nth-child(5), .exam-table td:nth-child(5){ display:none; } }
+@media (max-width:520px){
+  .exam-table th, .exam-table td{ padding:11px 10px; }
+  .exam-table th:first-child, .exam-table td:first-child{ padding-left:18px; }
+  .exam-table td.exam-table-date{ white-space:normal; }
+}
+/* ---------- Contadores con la luz LED animada (igual que los
+   círculos de recepción: borde con degradado que gira) ---------- */
+@property --stat-angle{ syntax:'<angle>'; inherits:false; initial-value:0deg; }
+@keyframes statBorderSpin{ to{ --stat-angle:360deg; } }
+.ev-stat{
+  border:2px solid transparent;
+  background:
+    linear-gradient(var(--white), var(--white)) padding-box,
+    conic-gradient(from var(--stat-angle,0deg), var(--blue-600), var(--blue-300), #ffffff, var(--blue-500,var(--blue-600)), var(--blue-600)) border-box;
+  animation:statBorderSpin 3.2s linear infinite;
+  transition:box-shadow .3s var(--ease), transform .3s var(--ease);
+}
+.ev-stat:hover{ box-shadow:var(--shadow-md); transform:translateY(-2px); }
+@media (prefers-reduced-motion:reduce){ .ev-stat{ animation:none; } }
+/* ===========================================================
+   Animaciones de botones (Nuevo examen, Realizar examen, Ver
+   examen…): se levantan, se hunden al dar clic y los azules
+   llevan un brillo que cruza.
+   =========================================================== */
+.btn{ position:relative; overflow:hidden; isolation:isolate; }
+.btn svg{ transition:transform .25s var(--ease); }
+.btn:hover{ box-shadow:0 12px 24px -14px rgba(0,0,0,.55); }
+.btn:hover svg{ transform:scale(1.15) rotate(90deg); }
+.btn:active{ transform:translateY(0) scale(.95); transition-duration:.08s; }
+.btn.solid::after{
+  content:''; position:absolute; top:0; bottom:0; left:-60%; width:45%; z-index:-1; pointer-events:none;
+  background:linear-gradient(105deg, transparent, rgba(255,255,255,.38), transparent);
+  transform:skewX(-18deg); transition:left .6s var(--ease);
+}
+.btn.solid:hover::after{ left:120%; }
+/* "Realizar examen" de la cita que toca ahorita: late suave para llamar la atención */
+.today-appt.is-now .today-appt-btn{ animation:apptPulse 2.2s var(--ease) infinite; }
+@keyframes apptPulse{
+  0%, 100%{ box-shadow:0 0 0 0 rgba(0,0,0,.35); }
+  50%{ box-shadow:0 0 0 7px rgba(0,0,0,0); }
+}
+.today-appt{ transition:background .2s var(--ease), transform .2s var(--ease); }
+.today-appt:hover{ transform:translateX(3px); }
+.today-appt-btn{ transition:transform .2s var(--ease), background .25s var(--ease), color .25s var(--ease), box-shadow .25s var(--ease); }
+.today-appt:hover .today-appt-btn:not(.solid){ background:var(--ink); color:var(--white); }
+
+/* Periodo / Optometrista con el dropdown animado */
+.ev-select .av-select{ min-width:160px; }
+@media (max-width:620px){ .ev-select .av-select{ min-width:0; } }
+@media (prefers-reduced-motion:reduce){
+  .today-appt.is-now .today-appt-btn{ animation:none; }
+  .btn.solid::after{ transition:none; }
+}
+/* =========================================================
+   CELULAR: botones del encabezado a todo lo ancho (Nuevo examen,
+   Cancelar / Atrás / Siguiente, Volver / Imprimir / PDF…)
+   ========================================================= */
+@media (max-width:620px){
+  .admin-header-row{ align-items:stretch; }
+  .admin-header-actions{ display:flex; flex-wrap:wrap; width:100%; gap:8px; }
+  .admin-header-actions .btn{ flex:1 1 auto; justify-content:center; text-align:center; padding-left:14px; padding-right:14px; }
+}
+/* =========================================================
+   Orden de laboratorio / Garantía — lista de hojas
+   ========================================================= */
+.ev-stats--doc{ grid-template-columns:repeat(3, minmax(0,1fr)) minmax(0,2fr); }
+.ev-stats--doc .ev-stat--staff{ grid-column:auto; }
+@media (max-width:1180px){
+  .ev-stats--doc{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+  .ev-stats--doc .ev-stat--staff{ grid-column:1 / -1; }
+}
+@media (max-width:620px){
+  .ev-stats--doc{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .ev-stats--doc .ev-stat:nth-child(3){ grid-column:1 / -1; }
+}
+.doc-open{ background:none; border:none; padding:0; font:inherit; cursor:pointer; text-align:left; }
+.doc-muted{ font-size:11.5px; color:var(--grey); margin-top:2px; }
+.doc-rx{ font-size:12.5px; color:var(--ink); font-variant-numeric:tabular-nums; }
+.doc-rx b{ font-weight:700; color:var(--blue-600); margin-right:2px; }
+.doc-tag{
+  display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
+  font-size:10.5px; font-weight:700; letter-spacing:.03em; text-transform:uppercase;
+  padding:4px 10px; border-radius:100px; color:var(--grey); background:var(--blue-50);
+}
+.doc-tag:before{ content:''; width:6px; height:6px; border-radius:50%; background:currentColor; }
+.doc-tag.is-gar{ color:#9a5b00; background:#fff3dc; }
+body.dark .doc-tag.is-gar{ color:#f2c26b; background:rgba(154,91,0,.25); }
+/* Columna propia para el Nº de la hoja (antes iba pegado al nombre) */
+.doc-table th.doc-col-folio, .doc-table td.doc-col-folio{ width:1%; padding-right:4px; text-align:left; }
+.doc-table td.doc-col-folio .doc-folio{ margin-right:0; }
+.doc-table td.doc-col-paciente{ white-space:normal; }
+@media (max-width:760px){
+  .doc-table th:nth-child(5), .doc-table td:nth-child(5){ display:none; }
+  /* el menú (⋯) siempre visible en las hojas */
+  .doc-table th:nth-child(6), .doc-table td:nth-child(6){ display:table-cell; }
+  .doc-table th:nth-child(4), .doc-table td:nth-child(4){ display:table-cell; }
+}
+@media (max-width:520px){
+  .doc-table th:nth-child(4), .doc-table td:nth-child(4){ display:none; }
+}
+.doc-folio{
+  display:inline-block; margin-right:8px; padding:2px 8px; border-radius:7px;
+  font-size:11px; font-weight:800; color:#c0392b; background:#fdecea; font-variant-numeric:tabular-nums; vertical-align:1px;
+}
+body.dark .doc-folio{ color:#f19a90; background:rgba(176,58,46,.22); }
+/* Convenio de la orden de laboratorio (Unison / empresa) */
+.doc-conv-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:4px 0 14px; }
+.doc-conv-title{ font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted, #6670A6); }
+.doc-conv-chips{ display:flex; gap:6px; flex-wrap:wrap; }
+.doc-conv-chips button{
+  border:1.5px solid var(--line, #e5e5e5); background:var(--white, #fff); color:var(--ink, #0A0E38); border-radius:100px; padding:7px 14px; cursor:pointer;
+  font-family:inherit; font-size:13px; font-weight:600; transition:background .2s ease, border-color .2s ease, color .2s ease, transform .15s ease;
+}
+.doc-conv-chips button:hover{ border-color:var(--accent-border, #cfcfcf); }
+.doc-conv-chips button:active{ transform:scale(.96); }
+.doc-conv-chips button.is-on{ background:var(--accent, var(--accent)); border-color:var(--accent, var(--accent)); color:#fff; animation:docConvPop .3s cubic-bezier(.22,1.4,.36,1); }
+@keyframes docConvPop{ 0%{ transform:scale(.9); } 100%{ transform:none; } }
+@media (prefers-reduced-motion:reduce){ .doc-conv-chips button.is-on{ animation:none; } }
+/* ---------- Aviso: el nombre corregido también cambia en recepción ---------- */
+.name-sync-card{ max-width:480px; }
+.name-sync-warn{ display:flex; gap:12px; align-items:flex-start; padding:12px 14px; border-radius:var(--radius-md); background:#fff7e6; border:1px solid #fde3a7; }
+.name-sync-warn svg{ width:20px; height:20px; flex:0 0 20px; color:#b45309; margin-top:1px; }
+.name-sync-warn p{ font-size:13.5px; line-height:1.55; color:var(--ink); }
+.name-sync-warn strong{ font-weight:700; }
+.name-sync-fields{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+.name-sync-fields label{ display:flex; flex-direction:column; gap:6px; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--grey); min-width:0; }
+.name-sync-fields input{ height:40px; padding:0 12px; border:1.5px solid var(--line); border-radius:10px; font:inherit; font-size:14px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--ink); background:var(--white); min-width:0; }
+.name-sync-fields input:focus{ outline:none; border-color:var(--blue-600); }
+.name-sync-hint{ margin-top:10px; font-size:12px; color:var(--grey); }
+body.dark .name-sync-warn{ background:rgba(245,158,11,.12); border-color:rgba(245,158,11,.35); }
+@media (max-width:520px){ .name-sync-fields{ grid-template-columns:1fr; } }
+/* =========================================================
+   Orden de laboratorio a dos pantallas: historia clínica al lado
+   ========================================================= */
+.hc-split-btn{ display:inline-flex; align-items:center; gap:7px; }
+.hc-split-btn svg{ width:15px; height:15px; }
+.hc-split-btn.is-on{ background:var(--blue-50); border-color:var(--blue-500); color:var(--blue-500); }
+body.has-hc-split .cuenta-shell{ align-items:flex-start; }
+.hc-split{
+  position:sticky; top:16px; flex:0 0 min(46%, 760px); align-self:flex-start;
+  height:calc(100vh - 32px); display:flex; flex-direction:column;
+  border:1.5px solid var(--line); border-radius:20px; overflow:hidden; background:var(--white);
+  box-shadow:0 18px 40px -24px rgba(20,10,60,.35);
+  animation:hcSplitIn .3s cubic-bezier(.22,1,.36,1) both;
+}
+.hc-split[hidden]{ display:none; }
+@keyframes hcSplitIn{ from{ opacity:0; transform:translateX(18px); } to{ opacity:1; transform:none; } }
+.hc-split-head{ display:flex; align-items:center; gap:12px; padding:10px 12px 10px 16px; border-bottom:1px solid var(--line); }
+.hc-split-head strong{ flex:1; font-size:14px; color:var(--ink); }
+.hc-split-head a{ font-size:12px; font-weight:700; color:var(--blue-500); text-decoration:none; white-space:nowrap; }
+.hc-split-head a:hover{ text-decoration:underline; }
+.hc-split-x{
+  width:30px; height:30px; border-radius:50%; border:1.5px solid var(--line); background:var(--white); cursor:pointer;
+  display:flex; align-items:center; justify-content:center; color:var(--grey);
+}
+.hc-split-x svg{ width:14px; height:14px; }
+.hc-split-x:hover{ color:var(--blue-500); border-color:var(--blue-500); }
+.hc-split iframe{ flex:1; width:100%; border:0; background:var(--blue-50); }
+@media (max-width:1099px){
+  .hc-split{ position:fixed; inset:12px; z-index:300; height:auto; flex:none; }
+}
+@media (prefers-reduced-motion: reduce){ .hc-split{ animation:none; } }
+
+/* Confirmar asistencia (lo que marca optometría lo ve recepción) */
+.att-confirm-card{ max-width:400px; }
+.att-confirm-who{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.att-confirm-who strong{ display:block; font-size:14px; color:var(--ink); }
+.att-confirm-who small{ display:block; font-size:12px; color:var(--grey); margin-top:2px; }
+.att-confirm-ico{
+  width:40px; height:40px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  animation:attIcoPop .45s cubic-bezier(.22,1.4,.36,1);
+}
+.att-confirm-ico svg{ width:19px; height:19px; }
+.att-confirm-ico.is-yes{ background:#e6f6ec; color:#1f7a3d; }
+.att-confirm-ico.is-no{ background:#fdecea; color:#b4231a; }
+body.dark .att-confirm-ico.is-yes{ background:rgba(46,204,113,.16); color:#6ee7a6; }
+body.dark .att-confirm-ico.is-no{ background:rgba(231,76,60,.18); color:#ff8b7d; }
+.att-confirm-list{ list-style:none; margin:0; padding:12px 14px; border-radius:14px; background:var(--blue-50); display:flex; flex-direction:column; gap:8px; }
+.att-confirm-list li{ position:relative; padding-left:16px; font-size:13px; line-height:1.5; color:var(--ink); }
+.att-confirm-list li::before{ content:''; position:absolute; left:2px; top:.55em; width:6px; height:6px; border-radius:50%; background:var(--blue-600); }
+.att-confirm-list b{ font-weight:700; }
+body.dark .att-confirm-list{ background:rgba(255,255,255,.14); }
+@keyframes attIcoPop{ 0%{ transform:scale(.6); opacity:0; } 60%{ transform:scale(1.1); opacity:1; } 100%{ transform:scale(1); } }
+@media (prefers-reduced-motion:reduce){ .att-confirm-ico{ animation:none; } }
+
+/* Nombre + apellido juntos en celular (en escritorio el apellido va en su columna) */
+.e-ape-m{ display:none; }
+/* "Próximamente" del menú (⋯) no empuja el ancho de la página */
+.row-menu-item{ min-width:0; }
+
+/* =========================================================
+   CELULAR — Examen de la vista: orden y espaciado
+   ========================================================= */
+@media (max-width:620px){
+  html, body.cuenta-body{ overflow-x:clip; }
+
+  /* Encabezado: botón a todo lo ancho */
+  .cuenta-main > .admin-header-row{ gap:18px; margin-bottom:24px; }
+  #newExamBtn{ width:100%; min-height:46px; }
+
+  .ev-stats{ gap:12px; margin-bottom:26px; }
+  .ev-stat{ padding:15px 14px; gap:6px; }
+
+  /* ---------- Citas de hoy: una tarjeta por cita ---------- */
+  .ev-today{ margin-bottom:26px; }
+  .ev-today .panel-head{ padding:20px 18px 16px; }
+  .today-appt{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"time chip" "body body" "att btn";
+    row-gap:12px; column-gap:10px; padding:18px 18px 20px;
+  }
+  .today-appt:hover{ transform:none; }
+  .today-appt-time{ grid-area:time; align-self:center; font-size:14px; }
+  .today-appt .appt-chip{ grid-area:chip; grid-column:auto; justify-self:end; align-self:center; }
+  .today-appt-body{ grid-area:body; min-width:0; }
+  .today-appt-name{ font-size:15px; white-space:normal; overflow:visible; line-height:1.3; }
+  .today-appt-meta{ font-size:12.5px; margin-top:4px; }
+  .today-appt .appt-att{ grid-area:att; grid-column:auto; justify-self:stretch; display:flex; }
+  .today-appt .appt-att button{ flex:1; min-height:38px; padding:0 6px; font-size:12px; }
+  .today-appt-btn{ grid-area:btn; grid-column:auto; min-height:46px; padding-left:10px; padding-right:10px; }
+  .today-appt > span:empty{ display:none; }
+  .today-appt.is-done .today-appt-btn{ grid-column:1 / -1; grid-row:3; }
+
+  /* ---------- Exámenes recientes ---------- */
+  .ev-today + .panel .panel-head{ padding:20px 18px 16px; row-gap:16px; }
+  .ev-today + .panel .view-switch{ width:100%; }
+  .ev-today + .panel .view-switch-btn{ flex:1; justify-content:center; padding:10px 16px; }
+  .exam-search-row{ flex-direction:column; align-items:stretch; gap:16px; padding:18px; }
+  .exam-search-row .search-box{ max-width:none; min-width:0; width:100%; }
+  .exam-search-row .search-box-inner{ padding:12px 14px; }
+  .exam-search-row .search-box-inner input{ font-size:14px; }
+  .ev-filters{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+  /* Tabla → filas tipo tarjeta */
+  .exam-table.is-exams thead{ display:none; }
+  .exam-table.is-exams, .exam-table.is-exams tbody{ display:block; }
+  .exam-table.is-exams tbody tr{
+    display:grid; grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-areas:"nom nom act" "date date act" "orig by act";
+    column-gap:10px; row-gap:6px; align-items:center;
+    padding:16px 18px; border-bottom:1px solid var(--line);
+  }
+  .exam-table.is-exams tbody tr:last-child{ border-bottom:none; }
+  .exam-table.is-exams td{ display:block; padding:0 !important; border:none; white-space:normal; min-width:0; }
+  .exam-table.is-exams td.e-nom{ grid-area:nom; font-size:14.5px; line-height:1.3; }
+  .exam-table.is-exams .e-ape-m{ display:inline; }
+  .exam-table.is-exams td.e-ape{ display:none; }
+  .exam-table.is-exams td.e-date{ grid-area:date; font-size:12.5px; color:var(--grey); }
+  .exam-table.is-exams td.e-orig{ grid-area:orig; display:block !important; }
+  .exam-table.is-exams td.e-by{ grid-area:by; display:block !important; font-size:12px; color:var(--grey); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .exam-table.is-exams td.e-act{ grid-area:act; width:auto; align-self:center; }
+  .exam-table.is-exams td.e-act .row-menu-btn{ width:38px; height:38px; }
+  .exam-table.is-exams td.exam-table-none{ grid-column:1 / -1; padding:28px 18px !important; }
+  .exam-table.is-exams tbody tr:has(> .exam-table-none){ display:block; }
+
+  .exam-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; padding:18px; }
+}
+/* =========================================================
+   CELULAR — Orden de laboratorio / Garantía: orden y espaciado
+   (misma lógica que Examen de la vista)
+   ========================================================= */
+@media (max-width:620px){
+  #newDocBtn{ width:100%; min-height:46px; }
+  .vp-panel{ margin-bottom:26px; }
+  .vp-panel .panel-head{ padding:20px 18px 16px; }
+  .vp-list{ gap:12px; padding:16px 18px 18px; }
+  .vp-item{ gap:14px; padding:16px; }
+  .vp-actions .btn{ min-height:44px; }
+
+  .ev-stats--doc + .panel .panel-head{ padding:20px 18px 16px; }
+  .ev-stats--doc + .panel .ev-filters .ev-select:nth-child(3):last-child{ grid-column:1 / -1; }
+
+  /* Tabla → filas tipo tarjeta:
+     [Nº] PACIENTE / teléfono .................. ⋯
+     fecha · hora ......................... por quien
+     graduación (u: Garantía / Reparación) */
+  .doc-table.is-docs thead{ display:none; }
+  .doc-table.is-docs, .doc-table.is-docs tbody{ display:block; }
+  .doc-table.is-docs tbody tr{
+    display:grid; grid-template-columns:auto minmax(0,1fr) auto auto;
+    grid-template-areas:"fol name name act" "date date by by" "third third third third";
+    column-gap:10px; row-gap:10px; align-items:center;
+    padding:18px 18px; border-bottom:1px solid var(--line);
+  }
+  .doc-table.is-docs tbody tr:last-child{ border-bottom:none; }
+  /* Sin Nº (garantías / reparaciones): el nombre ocupa ese lugar */
+  .doc-table.is-docs tbody tr:has(> td.d-fol > .doc-muted){ grid-template-areas:"name name name act" "date date by by" "third third third third"; }
+  .doc-table.is-docs td.d-fol:has(> .doc-muted){ display:none !important; }
+  .doc-table.is-docs td{ display:block !important; padding:0 !important; border:none; white-space:normal; min-width:0; width:auto !important; }
+  .doc-table.is-docs td.d-fol{ grid-area:fol; align-self:start; padding-top:1px !important; }
+  .doc-table.is-docs td.d-fol .doc-folio{ font-size:12px; padding:3px 9px; }
+  .doc-table.is-docs td.d-name{ grid-area:name; align-self:start; }
+  .doc-table.is-docs td.d-name .exam-table-link{ font-size:14.5px; font-weight:700; line-height:1.3; }
+  .doc-table.is-docs td.d-name .doc-muted{ font-size:12.5px; margin-top:4px; }
+  .doc-table.is-docs td.d-act{ grid-area:act; align-self:start; }
+  .doc-table.is-docs td.d-act .row-menu-btn{ width:38px; height:38px; }
+  .doc-table.is-docs td.d-date{ grid-area:date; display:flex !important; flex-wrap:wrap; align-items:baseline; gap:0; font-size:12.5px; color:var(--grey); }
+  .doc-table.is-docs td.d-date .doc-muted{ margin:0; font-size:12.5px; }
+  .doc-table.is-docs td.d-date .doc-muted::before{ content:'\00a0·\00a0'; }
+  .doc-table.is-docs td.d-by{ grid-area:by; justify-self:end; font-size:12.5px; color:var(--grey); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  .doc-table.is-docs td.d-by::before{ content:'por '; }
+  .doc-table.is-docs td.d-third{ grid-area:third; }
+  .doc-table.is-docs td.d-third .doc-rx{
+    display:block; padding:9px 12px; border-radius:12px; background:var(--blue-50);
+    font-size:12.5px; line-height:1.5;
+  }
+  .doc-table.is-docs td.d-third .doc-rx:has(> .doc-muted:only-child){ display:none; }
+  .doc-table.is-docs td.exam-table-none{ grid-column:1 / -1; padding:28px 18px !important; text-align:center; }
+  .doc-table.is-docs tbody tr:has(> .exam-table-none){ display:block; }
+}

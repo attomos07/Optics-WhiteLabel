@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tienda en línea — {{marca}}</title>
+<link rel="icon" href="/marca/logo-panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/partials/site.css">
+<link rel="stylesheet" href="/static/css/partials/navbar.css">
+<link rel="stylesheet" href="/static/css/partials/footer.css">
+<link rel="stylesheet" href="/static/css/ecommerce/ecommerce.css">
+</head>
+<body>
+{{$suc := index sucursales 0}}
+{{template "navbar" .}}
+
+<section class="shop-hero wl-wrap">
+  <div>
+    <span class="wl-kicker"><i style="background:var(--c-green)"></i>Tienda en línea</span>
+    <h1>Encuentra tus<br>próximos lentes.</h1>
+  </div>
+  <div class="shop-hero-side">
+    <p>Compra en línea y recoge en sucursal o recíbelos en casa. Si los quieres graduados, captura tu receta al elegirlos.</p>
+    <a href="/probador-virtual" class="btn ghost">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="13" r="4"/><circle cx="17.5" cy="13" r="4"/><path d="M10.5 13h3"/></svg>
+      Probador virtual</a>
+  </div>
+</section>
+
+<section class="shop-body wl-wrap">
+  <div class="shop-toolbar">
+    <label class="shop-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="dirSearchInput" placeholder="Buscar por modelo o marca" autocomplete="off">
+    </label>
+    <div class="shop-chips" id="shopQuick" role="tablist" aria-label="Filtro rápido">
+      <button type="button" class="is-on" data-quick="">Todo</button>
+      <button type="button" data-quick="nuevo">Nuevos</button>
+      <button type="button" data-quick="promo">Promociones</button>
+    </div>
+    <div class="shop-toolbar-end">
+      <button type="button" class="btn ghost small" id="dirFilterToggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
+        <span id="dirFilterToggleLabel">Filtros</span><b class="shop-filter-count" id="shopFilterCount" hidden></b>
+      </button>
+      <label class="shop-sort">
+        <span>Ordenar</span>
+        <select id="dirSortSelect">
+          <option value="rel">Más relevante</option>
+          <option value="new">Más nuevo</option>
+          <option value="asc">Precio: menor a mayor</option>
+          <option value="desc">Precio: mayor a menor</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="shop-layout" id="dirLayout">
+    <aside class="shop-filters" id="dirFilters" aria-label="Filtros">
+      <div class="shop-filters-head"><b>Filtros</b><button type="button" id="shopClear">Limpiar</button></div>
+      <div class="shop-filter" id="fBrand"><h4>Marca</h4><div class="shop-filter-opts"></div></div>
+      <div class="shop-filter" id="fStyle"><h4>Estilo</h4><div class="shop-filter-opts"></div></div>
+      <div class="shop-filter" id="fMaterial"><h4>Material</h4><div class="shop-filter-opts"></div></div>
+      <div class="shop-filter" id="fPrice"><h4>Precio</h4><div class="shop-filter-opts">
+        <label class="shop-check"><input type="radio" name="price" value="" checked><span>Cualquiera</span></label>
+        <label class="shop-check"><input type="radio" name="price" value="0-1000"><span>Hasta $1,000</span></label>
+        <label class="shop-check"><input type="radio" name="price" value="1000-2500"><span>$1,000 – $2,500</span></label>
+        <label class="shop-check"><input type="radio" name="price" value="2500-"><span>Más de $2,500</span></label>
+      </div></div>
+    </aside>
+
+    <div class="shop-results">
+      <p class="shop-count" id="shopCount"></p>
+      <div class="shop-grid" id="shopGrid"></div>
+      <div class="shop-empty" id="shopEmpty" hidden>
+        <b>No encontramos lentes con esos filtros.</b>
+        <p>Prueba con otra búsqueda o limpia los filtros.</p>
+        <button type="button" class="btn solid small" id="shopEmptyClear">Limpiar filtros</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+{{template "footer" .}}
+
+<div class="wl-toast" id="wlToast"></div>
+{{if $suc.WhatsAppDigits}}
+<a href="https://wa.me/{{$suc.WhatsAppDigits}}?text=Hola%2C%20me%20gustar%C3%ADa%20m%C3%A1s%20informaci%C3%B3n" class="whatsapp-float" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+  <span class="whatsapp-float-ring"></span><span class="whatsapp-float-ring delay"></span>
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.4 2 12c0 1.9.5 3.6 1.4 5.1L2 22l5.1-1.3A10 10 0 0 0 12 22c5.5 0 10-4.4 10-10S17.5 2 12 2Zm0 18.1c-1.6 0-3.2-.5-4.5-1.3l-.3-.2-3 .8.8-2.9-.2-.3A8.1 8.1 0 1 1 20.1 12 8.2 8.2 0 0 1 12 20.1Z"/><path d="M17.4 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.4-.1-.6.1-.2.3-.7.9-.8 1-.1.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.1.2-.3.3-.4.1-.2 0-.3 0-.5 0-.1-.6-1.5-.8-2-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.4Z"/></svg>
+  <span class="whatsapp-float-tip">Escríbenos por WhatsApp</span>
+</a>
+{{end}}
+
+<script type="application/json" id="avante-products-data">{{.ProductsJSON}}</script>
+<script src="/static/js/ecommerce/ecommerce.js"></script>
+<script src="/static/js/partials/footer.js"></script>
+<script src="/static/js/partials/navbar.js"></script>
+<script src="/static/js/partials/page-blink.js"></script>
+</body>
+</html>

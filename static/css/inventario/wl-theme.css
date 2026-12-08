@@ -1,0 +1,493 @@
+/* ===========================================================
+   LÍNEA BLANCA · Tema del panel (inventario)
+   Se carga al final de cada página de este rol y le pone el
+   diseño neutro (blanco, grises y negro, Plus Jakarta Sans,
+   píldoras y tarjetas redondeadas) sin tocar la lógica.
+   Las correcciones para celular de cada vista siguen en sus CSS;
+   aquí solo se ajusta lo visual para que convivan.
+   =========================================================== */
+
+:root, html body.cuenta-body{
+  --font:'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sans:var(--font);
+  --serif:var(--font);
+
+  --ink:#1f1f1f;
+  --muted:#5f5f5f;
+  --grey:#5f5f5f;
+  --line:#e5e5e5;
+  --bg:#ffffff;
+  --white:#ffffff;
+  --soft:#f5f5f5;
+  --pill:#232323;
+
+  --accent:#232323;
+  --accent-hover:#000000;
+  --accent-soft:#f5f5f5;
+  --accent-border:#cfcfcf;
+  --on-accent:#ffffff;
+
+  --blue-900:#000000;
+  --blue-700:#000000;
+  --blue-600:#232323;
+  --blue-500:#3a3a3a;
+  --blue-300:#cfcfcf;
+  --blue-100:#eeeeee;
+  --blue-50:#f5f5f5;
+
+  --radius-lg:24px;
+  --radius-md:20px;
+  --radius-sm:14px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.05);
+  --shadow-md:0 4px 16px rgba(0,0,0,.06);
+  --shadow-lg:0 18px 40px -18px rgba(0,0,0,.22);
+
+  /* Colores de estado (los mismos del diseño) */
+  --st-ok-bg:#dff3e4;   --st-ok:#1f7a3d;
+  --st-rec-bg:#f4e9dc;  --st-rec:#895129;
+  --st-no-bg:#fbe0e0;   --st-no:#a3231b;
+  --st-in-bg:#eaefff;   --st-in:#0015e0;
+  --st-off-bg:#eeeeee;  --st-off:#6b6b6b;
+  --st-wait-bg:#fdf1d6; --st-wait:#8a6a12;
+}
+
+html body.dark, html body.cuenta-body.dark{
+  --ink:#f4f4f4;
+  --muted:#a6a6a6;
+  --grey:#bdbdbd;
+  --line:#2b2b2b;
+  --bg:#111111;
+  --white:#171717;
+  --soft:#222222;
+  --accent:#3d3d3d;
+  --accent-hover:#4a4a4a;
+  --accent-soft:#222222;
+  --accent-border:#4a4a4a;
+  --blue-700:#4a4a4a;
+  --blue-600:#3d3d3d;
+  --blue-300:#4a4a4a;
+  --blue-100:#2a2a2a;
+  --blue-50:#222222;
+  --shadow-md:0 4px 16px rgba(0,0,0,.35);
+
+  --st-ok-bg:rgba(34,197,94,.16);  --st-ok:#6fe0a0;
+  --st-rec-bg:rgba(200,140,90,.18); --st-rec:#e3b48a;
+  --st-no-bg:rgba(231,76,60,.18);  --st-no:#ff8b7d;
+  --st-in-bg:rgba(90,120,255,.2);  --st-in:#b7c3ff;
+  --st-off-bg:rgba(255,255,255,.08); --st-off:#b9b9b9;
+  --st-wait-bg:rgba(255,193,7,.16); --st-wait:#ffcf5c;
+}
+
+/* ---------- Base ---------- */
+body.cuenta-body, body.admin-body{
+  font-family:var(--font) !important;
+  font-weight:500;
+  color:var(--ink);
+  background:var(--bg) !important;
+  background-image:none !important;
+  -webkit-font-smoothing:antialiased;
+}
+body.cuenta-body :is(input, select, textarea, button){ font-family:inherit; }
+body.cuenta-body :is(h1,h2,h3,h4){ font-family:var(--font); letter-spacing:-.01em; }
+
+/* ---------- Contenedor: en compu todo vive en un panel redondeado ---------- */
+@media (min-width:901px){
+  body .cuenta-shell{
+    max-width:1320px; margin:18px auto 32px; padding:20px;
+    gap:20px;
+    background:var(--white);
+    border:1px solid var(--line); border-radius:28px;
+    box-shadow:var(--shadow-md);
+  }
+  body.citas-focus-mode .cuenta-shell{ margin-top:20px; max-width:none; }
+}
+@media (min-width:901px) and (max-width:1380px){
+  body .cuenta-shell{ margin-left:20px; margin-right:20px; }
+}
+
+/* ---------- Sidebar → riel de íconos ---------- */
+@media (min-width:901px){
+  body .cuenta-sidebar{
+    top:96px; width:228px;
+    padding:14px 12px;
+    background:var(--white);
+    border:1px solid var(--line); border-radius:32px;
+    box-shadow:var(--shadow-md);
+    max-height:calc(100vh - 128px); max-height:calc(100dvh - 128px);
+  }
+  body .cuenta-sidebar.shrink{ width:72px; padding:14px 8px; }
+}
+body .cuenta-sidebar a.cuenta-brand{ border-bottom:0; padding:2px 4px 12px; margin:0 0 6px; }
+body .cuenta-sidebar .cuenta-brand-logo{ width:44px; height:40px; border-radius:14px; object-fit:contain; }
+body .cuenta-sidebar .cuenta-brand-text{ font-weight:700; font-size:15px; }
+body .cuenta-sidebar a.cuenta-brand:hover .cuenta-brand-text{ color:var(--ink); }
+
+body .cuenta-sidebar-toggle{
+  top:auto; bottom:64px;
+  background:var(--accent); color:#fff;
+  box-shadow:0 6px 14px -4px rgba(0,0,0,.35);
+}
+body .cuenta-sidebar-toggle:hover{ background:var(--accent-hover); }
+
+/* Tema claro / oscuro */
+body .cuenta-themeContainer{ background:var(--soft); border-radius:999px; margin-bottom:10px; }
+body .cuenta-themeLabel:before{ border-radius:999px; background:var(--white); }
+body .cuenta-themeLabel:not(.switched) .light,
+body .cuenta-themeLabel.switched .dark{ color:var(--ink); }
+body .cuenta-themeType{ font-weight:600; padding:8px; }
+body .cuenta-sidebar.shrink .cuenta-themeContainer{ padding:3px; }
+
+/* Links */
+body .cuenta-nav-link{
+  border-radius:999px; font-weight:500; font-size:13.5px; color:var(--ink);
+  padding:10px 14px;
+}
+body .cuenta-nav-link svg{ width:18px; height:18px; stroke-width:1.9; }
+body .cuenta-nav-blob{ background:var(--accent); border-radius:999px; box-shadow:none; }
+body .cuenta-nav-group .cuenta-nav-link.is-current,
+body .cuenta-nav-group .cuenta-nav-link.active{ color:#fff; }
+body .cuenta-nav-group--plain .cuenta-nav-link:hover{ background:var(--soft); }
+body .cuenta-nav-divider{ margin:8px 10px; }
+body .cuenta-nav-tooltip{ background:var(--accent); color:#fff; border-radius:12px; font-weight:500; }
+
+@media (min-width:901px){
+  body .cuenta-sidebar.shrink .cuenta-nav-group{ align-items:center; gap:6px; }
+  body .cuenta-sidebar.shrink .cuenta-nav-link{
+    width:40px; height:40px; padding:0; justify-content:center; border-radius:50%;
+  }
+  body .cuenta-sidebar.shrink .cuenta-nav-blob{
+    left:50%; right:auto; width:40px; margin-left:-20px; border-radius:50%;
+  }
+  body .cuenta-sidebar.shrink a.cuenta-brand{ padding:2px 0 10px; }
+  body .cuenta-sidebar.shrink .cuenta-brand-logo{ width:48px; height:40px; }
+  body .cuenta-sidebar.shrink .cuenta-nav-divider{ margin:8px 12px; }
+}
+body .cuenta-nav-badge{ background:#ff4d6d; color:#fff; }
+
+/* Celular: el menú que entra desde la izquierda */
+@media (max-width:900px){
+  body .cuenta-sidebar, body .cuenta-sidebar.shrink{ border-radius:0 28px 28px 0; background:var(--white); }
+  body .cuenta-nav-group .cuenta-nav-link.active{ background:var(--accent); color:#fff; }
+  body .cuenta-nav-group .cuenta-nav-link:not(.active):active{ background:var(--soft); }
+  body .mnav-toggle{ border-color:var(--line); box-shadow:var(--shadow-md); }
+}
+
+/* ---------- Encabezado de cada vista ---------- */
+body .cuenta-main .admin-header, body .cuenta-main .cuenta-header{ margin-bottom:22px; }
+body .cuenta-main .admin-header h1, body .cuenta-main .cuenta-header h1{
+  font-family:var(--font); font-size:26px; font-weight:700; letter-spacing:-.02em; color:var(--ink);
+}
+body .cuenta-main .admin-header p, body .cuenta-main .cuenta-header p{ font-size:12.5px; color:var(--muted); margin-top:4px; }
+
+/* ---------- Botones ---------- */
+body.cuenta-body .btn{
+  height:40px; padding:0 18px; border-radius:20px;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  border:0; background:var(--soft); color:var(--ink);
+  font-family:var(--font); font-size:13px; font-weight:500; letter-spacing:0; text-transform:none;
+  box-shadow:none;
+}
+body.cuenta-body .btn svg{ width:17px; height:17px; }
+body.cuenta-body .btn:hover{ background:#ececec; transform:none; box-shadow:none; }
+body.dark.cuenta-body .btn:hover{ background:#2c2c2c; }
+body.cuenta-body .btn.small, body.cuenta-body .btn.thin{ height:36px; padding:0 16px; font-size:12.5px; letter-spacing:0; }
+body.cuenta-body .btn.solid, body.cuenta-body .ce-export-btn{
+  background:var(--accent); color:#fff; border:0;
+}
+body.cuenta-body .btn.solid:hover, body.cuenta-body .ce-export-btn:hover{ background:var(--accent-hover); color:#fff; box-shadow:none; }
+body.cuenta-body .btn.danger{ background:var(--st-no-bg); color:var(--st-no); }
+body.cuenta-body .btn.danger:hover{ background:#a3231b; color:#fff; }
+body.cuenta-body .btn:disabled{ opacity:.45; cursor:not-allowed; }
+
+body.cuenta-body .admin-icon-btn, body.cuenta-body .page-arrow{
+  width:36px; height:36px; border-radius:50%; border:0;
+  background:var(--soft); color:var(--ink);
+  display:inline-grid; place-items:center;
+}
+body.cuenta-body .admin-icon-btn svg, body.cuenta-body .page-arrow svg{ width:17px; height:17px; }
+body.cuenta-body .admin-icon-btn:hover, body.cuenta-body .page-arrow:hover:not(:disabled){ background:var(--accent); color:#fff; transform:none; }
+
+/* ---------- Tarjetas ---------- */
+body.cuenta-body .admin-panel{
+  background:var(--white);
+  border:1px solid var(--line); border-radius:24px;
+  box-shadow:var(--shadow-md);
+}
+body.cuenta-body .admin-panel-head{ border-bottom:0; padding:18px 18px 4px; }
+body.cuenta-body .admin-panel-head h2{ font-family:var(--font); font-size:18px; font-weight:500; }
+
+/* ---------- Segmentados (periodo, vistas, pestañas) ---------- */
+body.cuenta-body :is(.cf-seg, .view-switch, .vt-seg, .cc-tabs, .vt-tabs, .seg-auto-glow){
+  background:var(--soft); border:0; border-radius:22px; padding:4px; box-shadow:none;
+}
+body.cuenta-body :is(.cf-seg, .vt-seg, .cc-tabs, .vt-tabs) > button,
+body.cuenta-body .view-switch-btn{
+  height:34px; border-radius:17px; padding:0 16px;
+  font-size:13px; font-weight:500; color:#444; letter-spacing:0; text-transform:none;
+}
+body.dark.cuenta-body :is(.cf-seg, .vt-seg, .cc-tabs, .vt-tabs) > button,
+body.dark.cuenta-body .view-switch-btn{ color:#cfcfcf; }
+body.cuenta-body :is(.cf-seg, .vt-seg, .cc-tabs, .vt-tabs) > button:hover{ color:var(--ink); }
+body.cuenta-body :is(.cf-seg, .vt-seg, .cc-tabs, .vt-tabs) > button:is(.is-on, .active),
+body.cuenta-body .view-switch-btn.active{ color:#fff !important; }
+body.cuenta-body :is(.cf-seg-glow, .view-switch-glow, .seg-glow){
+  background:var(--accent) !important; border-radius:17px !important; box-shadow:none !important;
+}
+body.cuenta-body .cf-seg:not(.has-glow) button.is-on{ background:var(--accent); box-shadow:none; }
+body.cuenta-body .cf-label{ font-size:13px; font-weight:500; letter-spacing:0; text-transform:none; color:var(--muted); }
+body.cuenta-body .cf-caption{ font-size:12px; font-weight:500; }
+
+/* ---------- Buscador ---------- */
+body.cuenta-body .search-box{ border-radius:20px; }
+body.cuenta-body .search-box-glow{ display:none; }
+body.cuenta-body .search-box-inner{
+  height:40px; border:1px solid #dcdcdc; border-radius:20px; background:var(--white);
+  padding:0 16px; gap:10px; box-shadow:none;
+}
+body.dark.cuenta-body .search-box-inner{ border-color:var(--line); }
+body.cuenta-body .search-box-inner:focus-within{ border-color:var(--ink); }
+body.cuenta-body .search-box-inner svg{ color:var(--muted); width:17px; height:17px; }
+body.cuenta-body .search-box-inner input{ font-size:13px; font-weight:500; }
+
+/* ---------- Campos de formulario ---------- */
+body.cuenta-body :is(input[type="text"], input[type="search"], input[type="tel"], input[type="email"], input[type="number"], input[type="date"], input[type="time"], input[type="password"], select, textarea):not(.search-box-inner input){
+  border-radius:14px; font-family:var(--font);
+}
+body.cuenta-body :is(input, select, textarea):focus{ outline:none; }
+body.cuenta-body :is(.staff-field, .form-field) :is(input, select, textarea):focus{ border-color:var(--ink) !important; box-shadow:0 0 0 3px rgba(0,0,0,.06) !important; }
+
+/* ---------- Insignias de estado ---------- */
+body.cuenta-body .admin-badge{
+  border-radius:14px; padding:4px 12px; font-size:11px; font-weight:500; letter-spacing:0; text-transform:none;
+}
+body.cuenta-body .admin-badge.verificada{ background:var(--st-ok-bg); color:var(--st-ok); }
+body.cuenta-body .admin-badge.verificada.recepcion{ background:var(--st-rec-bg); color:var(--st-rec); }
+body.cuenta-body .admin-badge.cancelada{ background:var(--st-no-bg); color:var(--st-no); }
+body.cuenta-body .admin-badge.asistio{ background:var(--st-in-bg); color:var(--st-in); }
+body.cuenta-body .admin-badge.no_asistio{ background:var(--st-off-bg); color:var(--st-off); }
+body.cuenta-body .admin-badge.pendiente{ background:var(--st-wait-bg); color:var(--st-wait); }
+
+/* ---------- Tablas ---------- */
+body.cuenta-body .admin-table th{
+  font-size:11.5px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--muted);
+  background:transparent; border-bottom:1px solid var(--line);
+}
+body.cuenta-body .admin-table td{ font-size:13px; border-bottom:1px solid var(--line); }
+body.cuenta-body .admin-table tbody tr:hover td{ background:var(--soft); }
+
+/* ---------- Menús y modales ---------- */
+body.cuenta-body :is(.row-menu-dropdown, .userbar-menu, .cb-datepicker-menu){
+  border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow-lg);
+}
+body.cuenta-body :is(.modal, .admin-modal, .staff-modal, .pos-modal) :is(.modal-card, .admin-modal-card, .staff-modal-card, .modal-content){
+  border-radius:24px;
+}
+
+/* =========================================================
+   CITAS
+   ========================================================= */
+
+/* Indicadores: píldora con anillo que gira */
+body.cuenta-body .admin-stats{
+  display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:14px; margin-bottom:26px;
+}
+body.cuenta-body .admin-stats .stat-card-wrap{
+  width:auto !important; height:auto; aspect-ratio:auto !important; border-radius:999px; padding:0;
+  background:none; position:relative; overflow:visible;
+}
+body.cuenta-body .admin-stats .stat-card-wrap::before,
+body.cuenta-body .admin-stats .stat-card-wrap::after{ display:none; }
+body.cuenta-body .admin-stats .admin-stat-card{
+  position:relative !important; inset:auto !important;
+  display:flex; flex-direction:row !important; align-items:center; justify-content:flex-start; gap:14px; text-align:left;
+  padding:12px 20px 12px 12px; border-radius:999px;
+  background:var(--white); border:1px solid var(--line); box-shadow:var(--shadow-md);
+  transition:transform .25s var(--ease, ease), border-color .2s;
+}
+body.cuenta-body .admin-stats .admin-stat-card:hover{ transform:translateY(-2px); box-shadow:var(--shadow-md); }
+body.cuenta-body .admin-stats .stat-card-wrap.is-on .admin-stat-card{ border-color:var(--ink); box-shadow:0 0 0 1px var(--ink), var(--shadow-md); }
+body.cuenta-body .admin-stats.has-active .stat-card-wrap[data-stat]:not(.is-on){ opacity:.5; }
+body.cuenta-body .admin-stat-card .num{
+  font-family:var(--font); font-size:28px; font-weight:700; line-height:1; color:var(--ink) !important;
+}
+body.cuenta-body .admin-stat-card .label{
+  font-size:13px; font-weight:500; color:var(--muted); margin-top:4px; max-width:none; line-height:1.25;
+}
+.wl-ring{ --c:#2f5bff; position:relative; flex:none; width:62px; height:62px; border-radius:50%; display:grid; place-items:center; }
+.wl-ring::before{
+  content:""; position:absolute; inset:0; border-radius:50%;
+  background:conic-gradient(from 0deg, transparent 0 55%, var(--c));
+  -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  mask:radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  animation:wlSpin 2.8s linear infinite;
+}
+.wl-ring > span{
+  position:relative; width:46px; height:46px; border-radius:50%;
+  background:color-mix(in srgb, var(--c) 14%, var(--white)); color:var(--c);
+  display:grid; place-items:center;
+}
+.wl-ring svg{ width:19px; height:19px; }
+.wl-stat-txt{ min-width:0; }
+@keyframes wlSpin{ to{ transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce){ .wl-ring::before{ animation:none; } }
+
+/* Tipo de cita */
+body.cuenta-body .cf-tipos-head{ align-items:baseline; gap:12px; margin:0 0 12px; }
+body.cuenta-body .cf-tipos-head h3{ font-size:16px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--ink); }
+body.cuenta-body .cf-tipos-head span{ font-size:12px; }
+body.cuenta-body .cf-tipos{ grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:14px; margin-bottom:26px; }
+body.cuenta-body .cf-tipo{
+  display:grid; grid-template-columns:36px minmax(0,1fr) auto; grid-template-areas:"ico lbl num" "bar bar bar";
+  align-items:center; column-gap:10px; row-gap:10px;
+  padding:16px 18px; min-height:0; text-align:left;
+  background:var(--white); border:1px solid var(--line); border-radius:24px; box-shadow:var(--shadow-md);
+}
+body.cuenta-body .cf-tipo:hover{ border-color:#cfcfcf; transform:translateY(-1px); }
+body.cuenta-body .cf-tipo-ico{
+  grid-area:ico; width:36px; height:36px; border-radius:50%;
+  background:var(--soft) !important; color:var(--ink) !important;
+  display:grid; place-items:center;
+}
+body.cuenta-body .cf-tipo-ico svg{ width:18px; height:18px; }
+body.cuenta-body .cf-tipo-txt{ display:contents; }
+body.cuenta-body .cf-tipo-txt small{ grid-area:lbl; font-size:13px; font-weight:500; color:var(--ink); white-space:normal; line-height:1.2; overflow:visible; }
+body.cuenta-body .cf-tipo-num{ grid-area:num; font-size:22px; font-weight:700; color:var(--ink); }
+body.cuenta-body .cf-tipo.is-zero .cf-tipo-num{ color:var(--muted); }
+body.cuenta-body .cf-tipo-pct{ display:none; }
+body.cuenta-body .cf-tipo-bar{
+  grid-area:bar; position:static; height:6px; border-radius:3px; background:var(--soft); overflow:hidden;
+}
+body.cuenta-body .cf-tipo-bar i{ background:var(--ink); border-radius:3px; }
+body.cuenta-body .cf-tipo.is-on{ border-color:var(--ink); box-shadow:0 0 0 1px var(--ink), var(--shadow-md); }
+
+/* Vista de día */
+body.cuenta-body .day-view-label{ font-family:var(--font); font-size:16px; font-weight:500; }
+body.cuenta-body .day-view-today{ background:var(--accent); color:#fff; border-radius:14px; padding:4px 12px; font-size:11px; font-weight:500; letter-spacing:0; }
+body.cuenta-body .day-view-count{ font-size:12px; font-weight:500; }
+body.cuenta-body .day-view-chip{
+  background:var(--soft); border:0; border-radius:16px; padding:6px 14px; font-size:12px; font-weight:500; color:var(--ink);
+}
+body.cuenta-body .day-view-list{ gap:10px; }
+body.cuenta-body .day-item{
+  background:var(--soft); border:0; border-radius:20px; padding:12px 16px; gap:14px;
+}
+body.cuenta-body .day-item:hover{ background:#efefef; transform:none; border:0; }
+body.dark.cuenta-body .day-item:hover{ background:#262626; }
+body.cuenta-body .day-item-time{
+  font-family:var(--font); font-size:15px; font-weight:600; color:var(--ink); min-width:56px;
+}
+body.cuenta-body .day-item-bar{ display:none; }
+body.cuenta-body .day-item-info strong{ font-size:14px; font-weight:500; }
+body.cuenta-body .day-item-info small{ font-size:12px; color:var(--muted); }
+body.cuenta-body .day-item-next{ background:var(--white); border-radius:50%; }
+
+/* Responsivo de los indicadores (respeta el acomodo de celular) */
+@media (max-width:1200px){
+  body.cuenta-body .admin-stats{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+}
+@media (max-width:720px){
+  body.cuenta-body .admin-stats{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+  body.cuenta-body .admin-stats .stat-card-wrap:first-child{ grid-column:1 / -1; }
+  body.cuenta-body .admin-stats .admin-stat-card{ padding:8px 14px 8px 8px; gap:10px; }
+  body.cuenta-body .wl-ring{ width:48px; height:48px; }
+  body.cuenta-body .wl-ring > span{ width:36px; height:36px; }
+  body.cuenta-body .wl-ring svg{ width:16px; height:16px; }
+  body.cuenta-body .admin-stat-card .num{ font-size:22px; }
+  body.cuenta-body .admin-stat-card .label{ font-size:11.5px; }
+  body.cuenta-body .cf-tipos{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+  body.cuenta-body .cf-tipo{ padding:12px 14px; border-radius:20px; }
+  body.cuenta-body .cf-tipo-txt small{ font-size:12.5px; }
+  body.cuenta-body .day-item{ border-radius:18px; }
+}
+
+/* ---------- Userbar (píldora con nombre y rol) ---------- */
+body .header-outer{ padding-top:18px; }
+body .userbar-row{ max-width:1320px; }
+@media (min-width:901px) and (max-width:1380px){ body .userbar-row{ padding-right:0; } }
+body .userbar-trigger{ background:var(--white); border:1px solid var(--line); box-shadow:var(--shadow-md); padding:6px 16px 6px 6px; gap:12px; }
+body .userbar-trigger:hover{ border-color:#cfcfcf; }
+
+/* El riel nunca se aplasta (vistas con columnas anchas como Punto de venta) */
+@media (min-width:901px){
+  body .cuenta-sidebar{ flex:0 0 auto; min-width:228px; }
+  body .cuenta-sidebar.shrink{ min-width:72px; }
+}
+
+body .cuenta-sidebar-toggle, body.dark .cuenta-sidebar-toggle{ background:var(--accent) !important; color:#fff !important; }
+
+/* ---------- Etiquetas: sin mayúsculas forzadas (como el diseño) ----------
+   El ticket de la vista previa (clases tk-*) se queda como está. */
+body.cuenta-body :is(label, th, small, span, h3, h4, h5, p, div, strong, b, em, button):not(.tk, [class^="tk-"], [class*=" tk-"], .tk *, .day-view-today){
+  text-transform:none;
+}
+body.cuenta-body :is(label > span, .staff-field > span, th, small, .form-section-title){ letter-spacing:0; }
+
+/* ---------- Resúmenes de Ventas e Historial clínico ---------- */
+body.cuenta-body :is(.vt-stat, .hc-stat){
+  background:var(--white); border:1px solid var(--line) !important; border-radius:24px;
+  box-shadow:var(--shadow-md); padding:16px 18px; text-align:left;
+}
+body.cuenta-body :is(.vt-stat, .hc-stat)::before, body.cuenta-body :is(.vt-stat, .hc-stat)::after{ display:none !important; }
+body.cuenta-body .vt-stat small, body.cuenta-body .hc-stat-label{ font-size:13px; font-weight:500; color:var(--muted); letter-spacing:0; }
+body.cuenta-body .vt-stat strong, body.cuenta-body .hc-stat-value{ font-family:var(--font); font-size:24px; font-weight:700; color:var(--ink); }
+body.cuenta-body .vt-stat.is-cash strong{ color:#1f7a3d; }
+body.cuenta-body .vt-stat.is-credit strong{ color:#a3231b; }
+body.cuenta-body .vt-stat.is-owes{ background:var(--st-wait-bg); border-color:transparent !important; }
+body.cuenta-body .vt-stat.is-owes strong{ color:var(--st-wait); }
+body.cuenta-body .hc-stat.is-active, body.cuenta-body .hc-stat.active, body.cuenta-body .hc-stat[aria-pressed="true"]{ border-color:var(--ink) !important; box-shadow:0 0 0 1px var(--ink), var(--shadow-md); }
+
+/* ---------- Tarjetas de cada vista (Consultas, Punto de venta, Ventas, Corte, Plantillas, Comunicación…) ---------- */
+body.cuenta-body :is(.csl-panel, .pos-products, .pos-cart, .vt-panel, .cc-panel, .tkp-card, .cm-panel, .hc-panel){
+  border-radius:24px;
+}
+body.cuenta-body .form-section-title{ font-size:15px; font-weight:600; color:var(--ink); }
+body.cuenta-body .form-section-num{ background:var(--accent); color:#fff; }
+
+/* =========================================================
+   ADMIN · Menú agrupado por área (acordeón)
+   ========================================================= */
+body .cuenta-nav-parent{ border-radius:999px; }
+body .cuenta-nav-parent .cuenta-nav-caret{ opacity:.6; }
+body .cuenta-nav-children-inner::before{ background:var(--line); }
+body .cuenta-nav-link.cuenta-nav-child{ border-radius:999px; font-size:13px; }
+body .cuenta-nav-sub.has-active:not(.is-open) > .cuenta-nav-parent::after{ background:var(--accent); }
+body .cuenta-nav-section{ font-size:11.5px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--muted); }
+
+@media (min-width:901px){
+  /* Riel: cada hijo es un círculo de 40px y una rayita separa las áreas */
+  body .cuenta-sidebar.shrink .cuenta-nav-sub{ align-items:center; gap:6px; }
+  body .cuenta-sidebar.shrink .cuenta-nav-children-inner{ align-items:center; gap:6px; }
+  body .cuenta-sidebar.shrink .cuenta-nav-link.cuenta-nav-child{
+    width:40px; height:40px; padding:0; justify-content:center; border-radius:50%;
+  }
+  body .cuenta-sidebar.shrink .cuenta-nav-link.cuenta-nav-child svg{ width:18px; height:18px; }
+  body .cuenta-sidebar.shrink .cuenta-nav-area::before{ width:20px; margin:6px auto 2px; }
+}
+
+/* ---------- Dashboard ---------- */
+body.cuenta-body :is(.db-card, .db-kpi, .db-mini){
+  border:1px solid var(--line); border-radius:24px; box-shadow:var(--shadow-md); background:var(--white);
+}
+body.cuenta-body .db-mini{ box-shadow:none; background:var(--soft); border-color:transparent; border-radius:18px; }
+
+/* Indicadores: sin los topes de ancho del diseño anterior (círculos) */
+body.cuenta-body .admin-stats .stat-card-wrap{ max-width:none !important; }
+body.cuenta-body .admin-stats .admin-stat-card .label{ max-width:none !important; }
+body.cuenta-body .admin-stats{ grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); }
+@media (max-width:720px){
+  body.cuenta-body .admin-stats{ grid-template-columns:repeat(2, minmax(0,1fr)) !important; }
+  body.cuenta-body .admin-stats .admin-stat-card .label{ font-size:11.5px !important; }
+  body.cuenta-body .admin-stats .admin-stat-card .num{ font-size:20px !important; }
+}
+
+/* sidebar.js del admin pone left/right a la burbuja según el enlace:
+   en el riel solo se le quita el centrado del tema. */
+@media (min-width:901px){
+  body .cuenta-sidebar.shrink .cuenta-nav-group:has(.cuenta-nav-area) .cuenta-nav-blob{ margin-left:0; width:auto; }
+}
+@media (max-width:720px){
+  body.cuenta-body .admin-stats{ justify-items:stretch !important; }
+  body.cuenta-body .admin-stats > .stat-card-wrap{ grid-column:auto !important; width:100% !important; }
+  /* Con cantidad impar, el primero (el total) va a lo ancho */
+  body.cuenta-body .admin-stats > .stat-card-wrap:first-child:nth-last-child(odd){ grid-column:1 / -1 !important; }
+}

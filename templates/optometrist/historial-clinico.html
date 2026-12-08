@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Historial clínico — Optometría · {{marca}}</title>
+<link rel="icon" href="/marca/logo-panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/optometrist/userbar-optometrist.css">
+<link rel="stylesheet" href="/static/css/optometrist/sidebar-optometrist.css">
+<link rel="stylesheet" href="/static/css/optometrist/historial-clinico.css">
+<script>if(/[?&]embed=1(&|$)/.test(location.search))document.documentElement.classList.add('hc-embed');</script>
+<link rel="stylesheet" href="/static/css/optometrist/examen-render.css">
+<link rel="stylesheet" href="/static/css/optometrist/examen-modal.css">
+<link rel="stylesheet" href="/static/css/optometrist/av-select.css">
+<link rel="stylesheet" href="/static/css/optometrist/wl-theme.css">
+</head>
+<body class="cuenta-body" data-role="{{.StaffRoleKey}}">
+
+{{template "optometrist-userbar" .}}
+
+<div class="cuenta-shell">
+  {{template "optometrist-sidebar" .}}
+
+{{template "historial-clinico-contenido" .}}
+
+<script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+<script src="/static/js/optometrist/sidebar-optometrist.js"></script>
+<script src="/static/js/optometrist/userbar-optometrist.js"></script>
+<script src="/static/js/optometrist/av-select.js"></script>
+<script src="/static/js/optometrist/examen-render.js"></script>
+<script src="/static/js/optometrist/examen-modal.js"></script>
+<script src="/static/js/optometrist/historial-clinico.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — {{marca}}</title>
+<link rel="icon" href="/marca/logo-panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/client/userbar.css">
+<link rel="stylesheet" href="/static/css/client/sidebar.css">
+<link rel="stylesheet" href="/static/css/client/dashboard.css">
+<link rel="stylesheet" href="/static/css/client/cuenta-movil.css">
+<link rel="stylesheet" href="/static/css/client/wl-theme.css">
+</head>
+<body class="cuenta-body">
+
+{{template "userbar" .}}
+
+<div class="cuenta-shell">
+  {{template "sidebar" .}}
+
+  <main class="cuenta-main">
+    {{/* Resumen con datos reales (dashboard.js): citas, pedidos y favoritos
+         de la cuenta. Mientras carga se ven "…". */}}
+    <div class="cuenta-header">
+      <h1 id="dbHello" data-name="{{.UserName}}">¡Hola de nuevo!</h1>
+      <p>Este es el resumen de tu cuenta en {{marca}}.</p>
+    </div>
+
+    {{/* Indicadores: los mismos círculos de Mis citas y Mis pedidos.
+         Cada uno lleva a su página. */}}
+    <div class="cuenta-stats db-stats">
+      <a href="/mis-citas" class="stat-card-wrap" aria-label="Ver mis citas"><div class="cuenta-stat-card"><div class="wl-ring" style="--c:#2f5bff"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8l4 4-4 4"/></svg></span></div><div class="wl-stat-txt"><div class="num" id="dbNextVal">…</div><div class="label" id="dbNextLbl">Próxima cita</div></div></div></a>
+      <a href="/mis-pedidos" class="stat-card-wrap" aria-label="Ver mis pedidos"><div class="cuenta-stat-card"><div class="wl-ring" style="--c:#22c55e"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg></span></div><div class="wl-stat-txt"><div class="num" id="dbOrdersVal">…</div><div class="label" id="dbOrdersLbl">Pedidos</div></div></div></a>
+      <a href="/mis-favoritos" class="stat-card-wrap" aria-label="Ver mis favoritos"><div class="cuenta-stat-card"><div class="wl-ring" style="--c:#ff4d6d"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></span></div><div class="wl-stat-txt"><div class="num" id="dbFavVal">…</div><div class="label" id="dbFavLbl">Favoritos</div></div></div></a>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Tus próximas citas</h2>
+          <p>Así va tu agenda con {{marca}}.</p>
+        </div>
+        <a href="/mis-citas#agendar" class="btn ghost sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Agendar cita</a>
+      </div>
+      <div class="mini-list" id="dbAppts"><p class="mini-empty">Cargando…</p></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Pedidos recientes</h2>
+          <p>Tus últimas compras en {{marca}}.</p>
+        </div>
+        <a href="/mis-pedidos" class="btn ghost sm">Ver todos</a>
+      </div>
+      <div class="mini-list" id="dbOrders"><p class="mini-empty">Cargando…</p></div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+<script src="/static/js/client/userbar.js"></script>
+<script src="/static/js/client/sidebar.js"></script>
+<script src="/static/js/client/dashboard.js"></script>
+</body>
+</html>

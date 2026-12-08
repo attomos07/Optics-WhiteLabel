@@ -1,0 +1,293 @@
+/* =========================================================
+   EMPLEADO USERBAR — copia exacta de userbar-receptionist.css,
+   más la campanita de avisos, los toasts y el globito del
+   link "Comunicación" en el sidebar.
+   ========================================================= */
+/* En modo oscuro el menú del perfil también abre/cierra suave
+   (antes esta regla reemplazaba la transición de opacidad/escala). */
+body.dark .userbar-menu{ transition:opacity .22s var(--ease), transform .22s var(--ease), background-color .3s var(--ease), border-color .3s var(--ease); }
+
+.header-outer{
+  position:sticky; top:0; z-index:80;
+  display:flex; justify-content:center;
+  padding:22px 24px 0;
+  background:transparent;
+}
+.userbar-row{
+  width:100%; max-width:1180px;
+  display:flex; justify-content:flex-end;
+}
+@media (max-width:720px){ .header-outer{ padding:16px 14px 0; } }
+
+.userbar{ position:relative; }
+.userbar-trigger{
+  display:flex; align-items:center; gap:9px;
+  padding:5px 14px 5px 5px;
+  border:1px solid var(--line); border-radius:999px;
+  transition:border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.userbar-trigger:hover{ border-color:var(--blue-300); box-shadow:0 6px 16px -8px rgba(0,0,0,.3); }
+.userbar-avatar{
+  width:32px; height:32px; border-radius:50%; flex-shrink:0;
+  background:var(--blue-600); color:var(--on-accent, #fff);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--sans); font-size:12.5px; font-weight:700;
+}
+.userbar-name{ font-size:13px; font-weight:600; white-space:nowrap; max-width:120px; overflow:hidden; text-overflow:ellipsis; }
+.userbar-caret{ width:14px; height:14px; color:var(--grey); transition:transform .25s var(--ease); flex-shrink:0; }
+.userbar.is-open .userbar-caret{ transform:rotate(180deg); }
+@media (max-width:1060px){ .userbar-name{ display:none; } .userbar-trigger{ padding:5px; } }
+
+.userbar-menu{
+  position:absolute; top:calc(100% + 12px); right:0; z-index:90;
+  width:250px;
+  background:var(--white); border:1px solid var(--line); border-radius:20px;
+  box-shadow:var(--shadow-lg);
+  padding:8px;
+  opacity:0; transform:translateY(-8px) scale(.96); transform-origin:top right;
+  pointer-events:none;
+  transition:opacity .22s var(--ease), transform .22s var(--ease);
+}
+.userbar.is-open .userbar-menu{ opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
+.userbar-menu-head{ display:flex; align-items:center; gap:11px; padding:10px 10px 14px; border-bottom:1px solid var(--line); margin-bottom:8px; }
+.userbar-menu-head .userbar-avatar{ width:38px; height:38px; font-size:14px; }
+.userbar-menu-head .name{ font-size:13.5px; font-weight:700; line-height:1.3; }
+.userbar-menu-head .email{ font-size:11.5px; color:var(--grey); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:160px; }
+.userbar-menu-link{
+  display:flex; align-items:center; gap:11px;
+  padding:10px 10px; border-radius:12px;
+  font-size:13px; font-weight:600; color:var(--ink);
+  transition:background .18s var(--ease), color .18s var(--ease);
+}
+.userbar-menu-link svg{ width:16px; height:16px; color:var(--grey); flex-shrink:0; transition:color .18s var(--ease); }
+.userbar-menu-link:hover{ background:var(--blue-50); color:var(--blue-700); }
+.userbar-menu-link:hover svg{ color:var(--blue-600); }
+.userbar-menu-link.active{ background:var(--blue-50); color:var(--blue-700); }
+.userbar-menu-link.active svg{ color:var(--blue-600); }
+.userbar-menu-divider{ height:1px; background:var(--line); margin:6px 4px; }
+.userbar-menu-link.logout{ color:#c0392b; }
+.userbar-menu-link.logout svg{ color:#c0392b; }
+.userbar-menu-link.logout:hover{ background:#fdecea; }
+
+/* =========================================================
+   Campanita de avisos + toasts + globito del link
+   "Comunicación" en el sidebar.
+   ========================================================= */
+
+/* La fila del userbar ahora tiene dos cosas (campanita + usuario). */
+.userbar-row{ align-items:center; gap:10px; }
+
+.staff-bell{ position:relative; }
+.staff-bell-btn{
+  position:relative;
+  width:42px; height:42px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  border:1px solid var(--line); background:var(--white); color:var(--ink);
+  cursor:pointer;
+  transition:border-color .2s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease);
+}
+.staff-bell-btn svg{ width:18px; height:18px; }
+.staff-bell-btn:hover{ border-color:var(--blue-300); box-shadow:0 6px 16px -8px rgba(0,0,0,.3); }
+.staff-bell.is-open .staff-bell-btn{ border-color:var(--blue-300); }
+.staff-bell.is-ringing .staff-bell-btn svg{ animation:staffBellRing .9s var(--ease); transform-origin:50% 10%; }
+@keyframes staffBellRing{
+  0%{ transform:rotate(0); } 15%{ transform:rotate(16deg); } 30%{ transform:rotate(-14deg); }
+  45%{ transform:rotate(10deg); } 60%{ transform:rotate(-6deg); } 75%{ transform:rotate(3deg); } 100%{ transform:rotate(0); }
+}
+
+.staff-bell-count{
+  position:absolute; top:-3px; right:-3px;
+  min-width:19px; height:19px; padding:0 5px; border-radius:100px;
+  background:#e2554a; color:#fff;
+  font-family:var(--sans); font-size:10.5px; font-weight:700; line-height:19px; text-align:center;
+  border:2px solid var(--white);
+}
+.staff-bell-count[hidden]{ display:none; }
+
+.staff-bell-menu{
+  position:absolute; top:calc(100% + 12px); right:0; z-index:95;
+  width:340px; max-width:calc(100vw - 28px);
+  background:var(--white); border:1px solid var(--line); border-radius:20px;
+  box-shadow:var(--shadow-lg);
+  display:flex; flex-direction:column;
+  opacity:0; transform:translateY(-8px) scale(.96); transform-origin:top right;
+  pointer-events:none;
+  transition:opacity .22s var(--ease), transform .22s var(--ease);
+}
+.staff-bell.is-open .staff-bell-menu{ opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
+@media (max-width:520px){ .staff-bell-menu{ right:-60px; } }
+
+.staff-bell-head{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:14px 16px 12px; border-bottom:1px solid var(--line);
+}
+.staff-bell-head strong{ font-family:var(--sans); font-size:14px; font-weight:700; color:var(--ink); }
+.staff-bell-readall{
+  font-family:var(--sans); font-size:11.5px; font-weight:600; color:var(--blue-600);
+  background:none; border:none; cursor:pointer; padding:4px 6px; border-radius:8px;
+}
+.staff-bell-readall:hover{ background:var(--blue-50); }
+.staff-bell-readall:disabled{ color:var(--grey); opacity:.6; cursor:default; background:none; }
+
+.staff-bell-list{
+  max-height:360px; overflow-y:auto; padding:6px;
+  scrollbar-width:thin; scrollbar-color:var(--line) transparent;
+}
+.staff-bell-list::-webkit-scrollbar{ width:6px; }
+.staff-bell-list::-webkit-scrollbar-thumb{ background:var(--line); border-radius:100px; }
+.staff-bell-empty{ padding:26px 12px; text-align:center; font-size:12.5px; color:var(--grey); }
+
+.staff-bell-item{
+  position:relative; display:flex; gap:10px; align-items:flex-start;
+  padding:11px 12px; border-radius:14px; cursor:pointer;
+  transition:background .16s var(--ease);
+}
+.staff-bell-item:hover{ background:var(--blue-50); }
+.staff-bell-dot{
+  width:8px; height:8px; border-radius:50%; margin-top:6px; flex-shrink:0;
+  background:transparent;
+}
+.staff-bell-item.is-unread .staff-bell-dot{ background:var(--blue-600); }
+.staff-bell-text{ flex:1; min-width:0; }
+.staff-bell-title{ font-family:var(--sans); font-size:13px; font-weight:600; color:var(--ink); line-height:1.35; }
+.staff-bell-item.is-unread .staff-bell-title{ font-weight:700; }
+.staff-bell-body{
+  font-size:12px; color:var(--grey); line-height:1.45; margin-top:3px;
+  display:-webkit-box; -webkit-line-clamp:2; line-clamp:2; line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  white-space:pre-line; word-break:break-word;
+}
+.staff-bell-item.is-expanded .staff-bell-body{ -webkit-line-clamp:unset; line-clamp:unset; line-clamp:unset; display:block; }
+.staff-bell-time{ font-size:10.5px; color:var(--grey); margin-top:5px; font-weight:600; }
+.staff-bell-mark{
+  width:26px; height:26px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  border:1px solid var(--line); background:var(--white); color:var(--grey);
+  cursor:pointer; opacity:0; transition:opacity .16s var(--ease), background .16s var(--ease), color .16s var(--ease);
+}
+.staff-bell-mark svg{ width:13px; height:13px; }
+.staff-bell-item.is-unread:hover .staff-bell-mark{ opacity:1; }
+.staff-bell-mark:hover{ background:var(--blue-600); color:var(--on-accent, #fff); border-color:var(--blue-600); }
+@media (hover:none){ .staff-bell-item.is-unread .staff-bell-mark{ opacity:1; } }
+
+.staff-bell-all{
+  display:block; text-align:center; padding:12px; border-top:1px solid var(--line);
+  font-family:var(--sans); font-size:12.5px; font-weight:700; color:var(--blue-600);
+  border-radius:0 0 20px 20px;
+}
+.staff-bell-all:hover{ background:var(--blue-50); }
+
+/* ---------- Toasts (aviso nuevo / mensaje nuevo) ---------- */
+.staff-toast-stack{
+  position:fixed; right:20px; bottom:20px; z-index:200;
+  display:flex; flex-direction:column; gap:10px; align-items:flex-end;
+  pointer-events:none;
+}
+.staff-toast{
+  pointer-events:auto;
+  width:320px; max-width:calc(100vw - 40px);
+  display:flex; gap:12px; align-items:flex-start;
+  padding:14px 16px; border-radius:18px;
+  background:var(--white); border:1px solid var(--line); box-shadow:var(--shadow-lg);
+  font-family:var(--sans); color:var(--ink); text-decoration:none;
+  animation:staffToastIn .35s var(--ease);
+}
+.staff-toast.is-leaving{ animation:staffToastOut .25s var(--ease) forwards; }
+@keyframes staffToastIn{ from{ opacity:0; transform:translateY(12px) scale(.97); } to{ opacity:1; transform:none; } }
+@keyframes staffToastOut{ to{ opacity:0; transform:translateY(8px) scale(.97); } }
+.staff-toast-icon{
+  width:34px; height:34px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--blue-600); color:var(--on-accent, #fff);
+  font-size:12px; font-weight:700;
+}
+.staff-toast-icon svg{ width:16px; height:16px; }
+.staff-toast-text{ flex:1; min-width:0; }
+.staff-toast-title{ font-size:13px; font-weight:700; line-height:1.3; }
+.staff-toast-body{
+  font-size:12px; color:var(--grey); margin-top:3px; line-height:1.4;
+  display:-webkit-box; -webkit-line-clamp:2; line-clamp:2; line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word;
+}
+@media (max-width:520px){ .staff-toast-stack{ right:14px; left:14px; bottom:14px; align-items:stretch; } .staff-toast{ width:auto; max-width:none; } }
+
+/* ---------- Globito de no leídos en el link "Chat" del sidebar ---------- */
+.cuenta-nav-badge{
+  margin-left:auto;
+  min-width:20px; height:20px; padding:0 6px; border-radius:100px;
+  background:#e2554a; color:#fff;
+  font-size:10.5px; font-weight:700; line-height:20px; text-align:center;
+}
+.cuenta-nav-badge[hidden]{ display:none; }
+.cuenta-sidebar.shrink .cuenta-nav-link span.cuenta-nav-badge{
+  position:absolute; top:3px; right:3px; margin:0;
+  width:auto; height:17px; min-width:17px; line-height:17px; font-size:9.5px; padding:0 4px;
+  overflow:visible; clip:auto;
+}
+
+/* Sucursal de la cuenta (Hermosillo / Nogales / Empalme) */
+.userbar-suc{
+  display:inline-flex; align-items:center; gap:4px; flex-shrink:0;
+  padding:3px 8px 3px 6px; border-radius:100px; background:var(--blue-50); color:var(--blue-600);
+  font-size:11px; font-weight:700; white-space:nowrap; line-height:1.2;
+}
+.userbar-suc svg{ width:11px; height:11px; }
+.userbar-sucursal{
+  display:inline-flex; align-items:center; gap:5px; margin-top:5px;
+  padding:3px 9px 3px 7px; border-radius:100px; background:var(--blue-50); color:var(--blue-600);
+  font-size:11px; font-weight:700; line-height:1.3; white-space:nowrap;
+}
+.userbar-sucursal svg{ width:12px; height:12px; flex-shrink:0; }
+body.dark .userbar-suc, body.dark .userbar-sucursal{ background:rgba(255,255,255,.16); color:#c7ccff; }
+@media (max-width:1060px){ .userbar-suc{ display:none; } }
+
+/* =========================================================
+   MENÚS DE 3 PUNTOS (tablas y tarjetas de todos los roles)
+   - El botón de los 3 puntos es redondo.
+   - Las opciones del menú tienen la misma animación que el menú
+     del usuario: al pasar el cursor se recorren un poco, el ícono
+     crece y aparece una rayita a la izquierda; al abrir, entran
+     una tras otra.
+   (Mismo bloque en userbar.css de admin, optometría, recepción y
+   empleado, porque cada rol carga solo el suyo.)
+   ========================================================= */
+body .row-menu-btn, body .doc-menu-btn, body .clr-item-more, body .clr-icon-btn[data-act="menu"]{
+  border-radius:50% !important;
+  transition:background .2s var(--ease, ease), color .2s var(--ease, ease), border-color .2s var(--ease, ease), box-shadow .2s var(--ease, ease), transform .25s cubic-bezier(.22,1.4,.36,1);
+}
+.row-menu-btn svg, .doc-menu-btn svg, .clr-item-more svg, .clr-icon-btn[data-act="menu"] svg{ transition:transform .3s cubic-bezier(.22,1.4,.36,1); }
+.row-menu-btn:hover svg, .doc-menu-btn:hover svg, .clr-item-more:hover svg, .clr-icon-btn[data-act="menu"]:hover svg{ transform:scale(1.15); }
+.row-menu.is-open .row-menu-btn svg, .doc-menu.is-open .doc-menu-btn svg{ transform:rotate(90deg); }
+.row-menu-btn:active, .doc-menu-btn:active, .clr-item-more:active, .clr-icon-btn[data-act="menu"]:active{ transform:scale(.9); }
+
+body .row-menu-item, body .doc-menu-list button, body .clr-menu-item{
+  position:relative;
+  transition:background .2s var(--ease, ease), color .2s var(--ease, ease), padding .22s var(--ease, ease);
+}
+body .row-menu-item svg, body .doc-menu-list button svg, body .clr-menu-item svg{ transition:color .2s var(--ease, ease), transform .25s cubic-bezier(.22,1.4,.36,1); }
+.row-menu-item:not(:disabled):hover, .doc-menu-list button:hover, .clr-menu-item:hover{ padding-left:16px; }
+.row-menu-item:not(:disabled):hover svg, .doc-menu-list button:hover svg, .clr-menu-item:hover svg{ transform:scale(1.15); }
+.row-menu-item::before, .doc-menu-list button::before, .clr-menu-item::before{
+  content:""; position:absolute; left:4px; top:50%; width:3px; height:0; border-radius:3px;
+  background:var(--blue-600, var(--accent, var(--accent))); transform:translateY(-50%); transition:height .22s var(--ease, ease);
+  pointer-events:none;
+}
+.row-menu-item:not(:disabled):hover::before, .doc-menu-list button:hover::before, .clr-menu-item:hover::before{ height:16px; }
+.row-menu-item.delete::before, .row-menu-item.danger::before, .doc-menu-list button.is-danger::before,
+.clr-menu-item.is-danger::before, .clr-menu-item.danger::before{ background:#e5484d; }
+.row-menu-item:disabled::before{ display:none; }
+
+.row-menu.is-open .row-menu-item, .doc-menu.is-open .doc-menu-list > *{ animation:dotsItemIn .3s var(--ease, ease) both; }
+.row-menu.is-open .row-menu-dropdown > :nth-child(2), .doc-menu.is-open .doc-menu-list > :nth-child(2){ animation-delay:.03s; }
+.row-menu.is-open .row-menu-dropdown > :nth-child(3), .doc-menu.is-open .doc-menu-list > :nth-child(3){ animation-delay:.06s; }
+.row-menu.is-open .row-menu-dropdown > :nth-child(4), .doc-menu.is-open .doc-menu-list > :nth-child(4){ animation-delay:.09s; }
+.row-menu.is-open .row-menu-dropdown > :nth-child(5), .doc-menu.is-open .doc-menu-list > :nth-child(5){ animation-delay:.12s; }
+.row-menu.is-open .row-menu-dropdown > :nth-child(n+6), .doc-menu.is-open .doc-menu-list > :nth-child(n+6){ animation-delay:.15s; }
+.clr-menu.is-on .clr-menu-item{ animation:dotsItemIn .3s var(--ease, ease) both; }
+.clr-menu.is-on .clr-menu-item:nth-child(2){ animation-delay:.03s; }
+.clr-menu.is-on .clr-menu-item:nth-child(3){ animation-delay:.06s; }
+.clr-menu.is-on .clr-menu-item:nth-child(4){ animation-delay:.09s; }
+.clr-menu.is-on .clr-menu-item:nth-child(n+5){ animation-delay:.12s; }
+@keyframes dotsItemIn{ from{ opacity:0; transform:translateY(-5px); } to{ opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce){
+  .row-menu-item, .doc-menu-list button, .clr-menu-item{ animation:none !important; transition:background .2s, color .2s; }
+  .row-menu-item:hover svg, .doc-menu-list button:hover svg, .clr-menu-item:hover svg{ transform:none; }
+}

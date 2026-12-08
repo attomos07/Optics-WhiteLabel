@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bitácora — Admin · {{marca}}</title>
+<link rel="icon" href="/marca/logo-panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/admin/userbar.css">
+<link rel="stylesheet" href="/static/css/admin/sidebar.css">
+<link rel="stylesheet" href="/static/css/admin/base-de-datos.css">
+<link rel="stylesheet" href="/static/css/admin/bitacora.css">
+<link rel="stylesheet" href="/static/css/admin/wl-theme.css">
+</head>
+<body class="cuenta-body">
+
+{{template "admin-userbar" .}}
+
+<div class="cuenta-shell">
+  {{template "admin-sidebar" .}}
+
+  <main class="cuenta-main bit-page" id="bitPage">
+    <div class="cuenta-header admin-header-row">
+      <div>
+        <h1>Bitácora</h1>
+        <p>Todo lo que hacen recepción, optometría y empleados en el panel: qué páginas abren, a qué le dan clic, qué buscan y qué crean, cambian o eliminan.</p>
+      </div>
+    </div>
+
+    <!-- Sin internet (la bitácora se actualiza sola en tiempo real; esto sale mientras no hay conexión) -->
+    <div class="bit-offline" id="bitOffline" role="status" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 4.2-2.6M10 4.3A15 15 0 0 1 22 8.8M5 12.5a10 10 0 0 1 3.2-2M15.4 10.5A10 10 0 0 1 19 12.5M8.5 16.3a5 5 0 0 1 7 0"/><path d="M12 20h.01"/><path d="m2 2 20 20"/></svg>
+      <span><b>No hay conexión a internet.</b> La actividad nueva aparecerá sola cuando vuelva.</span>
+    </div>
+
+    <!-- Periodo -->
+    <div class="bit-period">
+      <div class="bit-seg bit-seg--period" id="bitPeriod" role="tablist">
+        <span class="bit-seg-glow" aria-hidden="true"></span>
+        <button type="button" class="is-on" data-period="hoy">Hoy</button>
+        <button type="button" data-period="ayer">Ayer</button>
+        <button type="button" data-period="7">Últimos 7 días</button>
+        <button type="button" data-period="30">Últimos 30 días</button>
+        <button type="button" data-period="rango">Elegir fechas</button>
+      </div>
+      <div class="bit-range" id="bitRange" hidden>
+        <label>Desde <input type="date" id="bitFrom"></label>
+        <label>Hasta <input type="date" id="bitTo"></label>
+        <button type="button" class="btn small solid" id="bitRangeApply">Ver</button>
+      </div>
+    </div>
+
+    <!-- Resumen -->
+    <div class="admin-stats bit-stats">
+      <div class="stat-card-wrap"><div class="admin-stat-card"><div class="wl-ring" style="--c:#2f5bff"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span></div><div class="wl-stat-txt"><div class="num" id="bitStatAcciones">—</div><div class="label">Acciones</div></div></div></div>
+      <div class="stat-card-wrap"><div class="admin-stat-card"><div class="wl-ring" style="--c:#2f5bff"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span></div><div class="wl-stat-txt"><div class="num" id="bitStatClics">—</div><div class="label">Clics</div></div></div></div>
+      <div class="stat-card-wrap"><div class="admin-stat-card"><div class="wl-ring" style="--c:#2f5bff"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span></div><div class="wl-stat-txt"><div class="num" id="bitStatVistas">—</div><div class="label">Páginas vistas</div></div></div></div>
+      <div class="stat-card-wrap"><div class="admin-stat-card"><div class="wl-ring" style="--c:#2f5bff"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span></div><div class="wl-stat-txt"><div class="num" id="bitStatBusquedas">—</div><div class="label">Búsquedas</div></div></div></div>
+      <div class="stat-card-wrap"><div class="admin-stat-card" style="--stat-color:#c0392b"><div class="wl-ring" style="--c:#2f5bff"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span></div><div class="wl-stat-txt"><div class="num" id="bitStatFallidas">—</div><div class="label">Acciones fallidas</div></div></div></div>
+    </div>
+
+    <div class="bit-layout">
+      <!-- Personas -->
+      <aside class="panel bit-people">
+        <div class="panel-head bit-people-head">
+          <div>
+            <h2>Equipo</h2>
+            <p id="bitPeopleSub">Cargando…</p>
+          </div>
+          <div class="bit-seg bit-roles" id="bitRoles" role="tablist">
+            <span class="bit-seg-glow" aria-hidden="true"></span>
+            <button type="button" class="is-on" data-role="">Todos</button>
+            <button type="button" data-role="receptionist">Recepción</button>
+            <button type="button" data-role="optometrist">Optometría</button>
+            <button type="button" data-role="employee">Empleados</button>
+          </div>
+        </div>
+        <div class="bit-people-list" id="bitPeople" role="list"></div>
+        <button type="button" class="bit-people-more" id="bitPeopleMore" hidden aria-expanded="false">
+          <span id="bitPeopleMoreLabel">Ver todo el equipo</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </aside>
+
+      <!-- Actividad -->
+      <section class="panel bit-feed">
+        <div class="panel-head">
+          <div>
+            <h2 id="bitFeedTitle">Actividad de todo el equipo</h2>
+            <p id="bitFeedSub">Cargando…</p>
+          </div>
+        </div>
+        <div class="panel-toolbar bit-toolbar">
+          <div class="bit-seg" id="bitKinds" role="tablist">
+            <span class="bit-seg-glow" aria-hidden="true"></span>
+            <button type="button" class="is-on" data-kind="">Todo</button>
+            <button type="button" data-kind="accion">Acciones</button>
+            <button type="button" data-kind="clic">Clics</button>
+            <button type="button" data-kind="vista">Páginas</button>
+            <button type="button" data-kind="busqueda">Búsquedas</button>
+            <button type="button" data-kind="sesion">Sesión</button>
+          </div>
+          <div class="search-box">
+            <div class="search-box-glow"></div>
+            <div class="search-box-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="bitSearch" placeholder="Buscar en la bitácora (nombre de cliente, “cancel”, página…)" autocomplete="off">
+            </div>
+          </div>
+        </div>
+
+        <div class="bit-timeline" id="bitTimeline" aria-live="polite"></div>
+        <p class="bit-empty" id="bitEmpty">Cargando…</p>
+        <div class="bit-more-wrap">
+          <button type="button" class="btn small bit-more" id="bitMore" hidden>Cargar más</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+<script src="/static/js/admin/sidebar.js"></script>
+<script src="/static/js/admin/userbar.js"></script>
+<script src="/static/js/receptionist/av-date.js"></script>
+<script src="/static/js/admin/bitacora.js"></script>
+</body>
+</html>

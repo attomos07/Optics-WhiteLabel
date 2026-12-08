@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Productos — Admin · {{marca}}</title>
+<link rel="icon" href="/marca/logo-panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/admin/userbar.css">
+<link rel="stylesheet" href="/static/css/admin/sidebar.css">
+<link rel="stylesheet" href="/static/css/admin/base-de-datos.css">
+<link rel="stylesheet" href="/static/css/admin/productos.css">
+<link rel="stylesheet" href="/static/css/admin/wl-theme.css">
+</head>
+<body class="cuenta-body">
+
+{{template "admin-userbar" .}}
+
+<div class="cuenta-shell">
+  {{template "admin-sidebar" .}}
+
+  <main class="cuenta-main">
+    <div class="cuenta-header admin-header-row">
+      <div>
+        <h1>Productos</h1>
+        <p>Armazones y demás artículos del catálogo. Fotos del producto, logo de la marca, precio y descripción.</p>
+      </div>
+      <button type="button" class="btn thin" id="newProductBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Agregar producto</button>
+    </div>
+
+    {{if .ProductosError}}
+    <p style="color:#c0392b; margin-bottom:20px;">{{.ProductosError}}</p>
+    {{end}}
+
+    <div class="admin-stats">
+      <div class="stat-card-wrap"><div class="admin-stat-card"><div class="wl-ring" style="--c:#2f5bff"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/></svg></span></div><div class="wl-stat-txt"><div class="num" id="totalProductsStat">{{.Total}}</div><div class="label">Productos totales</div></div></div></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Todos los productos</h2>
+          <p id="totalProductsCount">{{.Total}} productos cargados</p>
+        </div>
+      </div>
+
+      <div class="panel-toolbar">
+        <div class="search-box">
+          <div class="search-box-glow"></div>
+          <div class="search-box-inner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="prodSearch" placeholder="Buscar por título o marca…">
+          </div>
+        </div>
+        <div class="filter-pills" id="statusFilters">
+          <button type="button" class="filter-pill active" data-status="todos">Todos</button>
+          <button type="button" class="filter-pill" data-status="promo">En promoción</button>
+          <button type="button" class="filter-pill" data-status="expired">Vencidas</button>
+          <button type="button" class="filter-pill" data-status="none">Sin promoción</button>
+        </div>
+        <div class="view-toggle" id="productViewToggle">
+          <button type="button" class="view-toggle-btn active" data-view="grid" aria-label="Vista de cuadrícula" title="Cuadrícula">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          </button>
+          <button type="button" class="view-toggle-btn" data-view="table" aria-label="Vista de tabla" title="Tabla">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="products-admin-grid" id="productsGrid">
+        {{range .Productos}}
+        <div class="product-card product-item" data-product-id="{{.ID}}"
+             data-titulo="{{.Title}}" data-marca="{{.Brand}}" data-anio="{{.Year}}" data-modelo="{{.Model}}"
+             data-precio="{{.Price}}" data-precio-anterior="{{.OldPrice}}" data-icon="{{.Icon}}" data-badge="{{.Badge}}"
+             data-promo-ends="{{.PromoEndsAtValue}}" data-inv-item="{{.InvItemID}}" data-tipo-arm="{{.TipoArmazon}}" data-materiales="{{.MaterialesCSV}}" data-mica="{{.MicaTipo}}"
+             data-status="{{if .HasPromo}}{{if .PromoExpired}}expired{{else}}promo{{end}}{{else}}none{{end}}"
+             data-descripcion="{{.Description}}"
+             data-logo-url="{{.LogoURL}}"
+             data-images='{{.ImagesJSON}}' data-inv-fotos='{{.InvFotosJSON}}'>
+          <div class="product-card-media">
+            {{with .ShownImages}}<img src="{{index . 0}}" alt="">{{else}}<img src="{{.LogoURL}}" alt="{{.Brand}}">{{end}}
+            {{if .Badge}}<span class="product-badge-pill">{{.Badge}}</span>{{end}}
+            {{if gt (len .ShownImages) 1}}<span class="product-photo-count">{{len .ShownImages}} fotos</span>{{end}}
+            {{with .InvFotosPendientes}}<span class="product-inv-pending" title="Fotos nuevas del inventario por aprobar">{{.}} {{if eq . 1}}foto nueva{{else}}fotos nuevas{{end}} por revisar</span>{{end}}
+            <div class="row-menu product-card-menu">
+              <button type="button" class="row-menu-btn" aria-label="Más acciones" aria-haspopup="true" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+              </button>
+              <div class="row-menu-dropdown">
+                <button type="button" class="row-menu-item" data-action="editar" data-id="{{.ID}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> Editar</button>
+                <button type="button" class="row-menu-item delete" data-action="eliminar" data-id="{{.ID}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg> Eliminar</button>
+              </div>
+            </div>
+          </div>
+          <div class="product-card-body">
+            <span class="product-brand-badge"><img class="product-brand-logo" src="{{.LogoURL}}" alt="" onerror="this.style.visibility='hidden';">{{.Brand}}</span>
+            <div class="product-card-title">{{.Title}}</div>
+            <div class="product-card-meta">
+              {{if .Model}}<span>{{.Model}}</span>{{end}}
+              {{if and .Model .Year}}<span class="product-dot">·</span>{{end}}
+              {{if .Year}}<span>{{.Year}}</span>{{end}}
+            </div>
+            <div class="product-card-price">
+              {{if .OldPrice}}<span class="product-old-price">${{printf "%.2f" .OldPrice}}</span>{{end}}
+              <span class="product-new-price">${{printf "%.2f" .Price}}</span>
+            </div>
+          </div>
+        </div>
+        {{else}}
+        <div class="products-empty">Todavía no has agregado ningún producto.</div>
+        {{end}}
+      </div>
+
+      <div class="products-table-wrap" id="productsTableView" style="display:none;">
+        <table class="products-table">
+          <thead>
+            <tr>
+              <th class="pt-photo"></th>
+              <th class="pt-sortable" data-sort="titulo" data-type="text">Producto<span class="pt-sort-arrow"></span></th>
+              <th class="pt-sortable" data-sort="marca" data-type="text">Marca<span class="pt-sort-arrow"></span></th>
+              <th class="pt-sortable" data-sort="modelo" data-type="text">Modelo<span class="pt-sort-arrow"></span></th>
+              <th class="pt-sortable" data-sort="anio" data-type="number">Año<span class="pt-sort-arrow"></span></th>
+              <th class="pt-sortable" data-sort="precioAnterior" data-type="number">Precio anterior<span class="pt-sort-arrow"></span></th>
+              <th class="pt-sortable" data-sort="precio" data-type="number">Precio actual<span class="pt-sort-arrow"></span></th>
+              <th class="pt-sortable" data-sort="fotos" data-type="number">Fotos<span class="pt-sort-arrow"></span></th>
+              <th>Estado</th>
+              <th>Etiqueta</th>
+              <th class="pt-actions"></th>
+            </tr>
+          </thead>
+          <tbody id="productsTableBody">
+            {{range .Productos}}
+            <tr class="product-row product-item" data-product-id="{{.ID}}"
+                data-titulo="{{.Title}}" data-marca="{{.Brand}}" data-anio="{{.Year}}" data-modelo="{{.Model}}"
+                data-precio="{{.Price}}" data-precio-anterior="{{.OldPrice}}" data-icon="{{.Icon}}" data-badge="{{.Badge}}"
+                data-promo-ends="{{.PromoEndsAtValue}}" data-inv-item="{{.InvItemID}}" data-tipo-arm="{{.TipoArmazon}}" data-materiales="{{.MaterialesCSV}}" data-mica="{{.MicaTipo}}"
+                data-status="{{if .HasPromo}}{{if .PromoExpired}}expired{{else}}promo{{end}}{{else}}none{{end}}"
+                data-fotos="{{len .ShownImages}}"
+                data-descripcion="{{.Description}}"
+                data-logo-url="{{.LogoURL}}"
+                data-images='{{.ImagesJSON}}' data-inv-fotos='{{.InvFotosJSON}}'>
+              <td class="pt-photo">
+                {{with .ShownImages}}<img src="{{index . 0}}" alt="">{{else}}<img src="{{.LogoURL}}" alt="{{.Brand}}">{{end}}
+              </td>
+              <td>
+                <div class="pt-title">{{.Title}}</div>
+              </td>
+              <td>{{.Brand}}</td>
+              <td>{{if .Model}}{{.Model}}{{else}}—{{end}}</td>
+              <td>{{if .Year}}{{.Year}}{{else}}—{{end}}</td>
+              <td>{{if .OldPrice}}<span class="pt-old-price">${{printf "%.2f" .OldPrice}}</span>{{else}}—{{end}}</td>
+              <td><span class="pt-new-price">${{printf "%.2f" .Price}}</span></td>
+              <td>{{len .ShownImages}}</td>
+              <td>
+                {{if .HasPromo}}
+                  {{if .PromoExpired}}<span class="pt-status pt-status-expired">Promoción vencida</span>
+                  {{else}}<span class="pt-status pt-status-promo">En promoción</span>{{end}}
+                {{else}}<span class="pt-status pt-status-none">—</span>{{end}}
+              </td>
+              <td>{{if .Badge}}<span class="product-badge-pill pt-badge-pill">{{.Badge}}</span>{{else}}—{{end}}</td>
+              <td class="pt-actions">
+                <div class="row-menu product-card-menu">
+                  <button type="button" class="row-menu-btn" aria-label="Más acciones" aria-haspopup="true" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+                  </button>
+                  <div class="row-menu-dropdown">
+                    <button type="button" class="row-menu-item" data-action="editar" data-id="{{.ID}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> Editar</button>
+                    <button type="button" class="row-menu-item delete" data-action="eliminar" data-id="{{.ID}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg> Eliminar</button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            {{else}}
+            <tr class="products-table-empty-row"><td colspan="11">Todavía no has agregado ningún producto.</td></tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+<div class="admin-modal-overlay" id="newProductModalOverlay">
+  <div class="admin-modal-card product-modal-card">
+    <div class="admin-modal-head">
+      <h3 id="productModalTitle">Agregar producto</h3>
+      <button type="button" class="admin-modal-close" id="newProductModalClose" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <form class="admin-user-form" id="newProductForm">
+        {{/* Tomar del inventario: llena título, modelo, precio, fotos y sugiere marca y descripción (productos.js). */}}
+        <div class="prod-inv-pick" id="prodInvPick">
+          <span class="prod-inv-label" id="prodInvLabel">Tomar del inventario <em>(opcional)</em></span>
+          <div class="prod-inv-link" id="prodInvLink" hidden></div>
+          <div class="prod-inv-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="prodInvQ" placeholder="Busca el armazón por clave o descripción…" autocomplete="off">
+          </div>
+          <div class="prod-inv-results" id="prodInvResults" hidden></div>
+          <div class="prod-inv-summary" id="prodInvSummary" hidden></div>
+        </div>
+
+        <div class="prod-sec"><span>Datos del producto</span></div>
+
+        <div class="product-field-row">
+          <label>Título
+            <input type="text" id="prodTitulo" name="title" required placeholder="Ej. Armazón Meridian">
+          </label>
+          <label>Marca
+            <input type="text" id="prodMarca" name="brand" required placeholder="Ej. Ray-Ban">
+          </label>
+        </div>
+
+        <div class="product-field-row">
+          <label>Año <span class="admin-user-form-optional">(opcional)</span>
+            <input type="text" id="prodAnio" name="year" placeholder="Ej. 2026" inputmode="numeric" maxlength="4">
+          </label>
+          <label>Modelo
+            <input type="text" id="prodModelo" name="model" placeholder="Ej. MRD-102">
+          </label>
+        </div>
+
+        <div class="prod-sec"><span>Precio</span></div>
+
+        <div class="prod-price-mode">
+          <span class="prod-price-mode-label">Tipo de precio</span>
+          <div class="prod-price-seg" id="prodPriceMode" role="radiogroup" aria-label="Tipo de precio">
+            <span class="prod-price-seg-thumb" aria-hidden="true"></span>
+            <button type="button" data-mode="normal" class="active" role="radio" aria-checked="true">Precio normal</button>
+            <button type="button" data-mode="promo" role="radio" aria-checked="false">Promoción</button>
+          </div>
+        </div>
+
+        <div class="product-field-row prod-price-row is-normal" id="prodPriceRow">
+          <label class="prod-old-price-field">Precio anterior
+            <input type="number" id="prodPrecioAnterior" name="old_price" min="0" step="0.01" placeholder="Ej. 850.00">
+          </label>
+          <label><span id="prodPrecioLabel">Precio</span>
+            <input type="number" id="prodPrecio" name="price" required min="0" step="0.01" placeholder="Ej. 699.00">
+          </label>
+        </div>
+
+        <div class="prod-promo-fields" id="prodPromoFields">
+        <div class="prod-promo-fields-inner">
+        <label>Fin de la promoción <span class="admin-user-form-optional">(opcional — sin fecha, la promoción no vence)</span>
+          <div class="promo-end-widgets">
+            <div class="ad-datepicker" id="prodPromoEndsDateWrap">
+              <button type="button" class="ad-datepicker-trigger" id="prodPromoEndsDateBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span class="ad-datepicker-value" id="prodPromoEndsDateLabel">dd/mm/aaaa</span>
+                <svg class="time-picker-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="ad-datepicker-menu" id="prodPromoEndsDateMenu">
+                <div class="ad-datepicker-nav">
+                  <button type="button" class="adp-prev" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                  <span class="adp-month-label">—</span>
+                  <button type="button" class="adp-next" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                </div>
+                <div class="ad-datepicker-weekdays"><span>do</span><span>lu</span><span>ma</span><span>mi</span><span>ju</span><span>vi</span><span>sá</span></div>
+                <div class="ad-datepicker-grid adp-grid"></div>
+                <div class="ad-datepicker-actions">
+                  <button type="button" class="adp-clear">Borrar</button>
+                  <button type="button" class="adp-today">Hoy</button>
+                </div>
+              </div>
+            </div>
+            <div class="time-picker" id="prodPromoEndsTimeWrap">
+              <button type="button" class="time-picker-trigger" id="prodPromoEndsTimeBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+                <span class="time-picker-value" id="prodPromoEndsTimeLabel">—</span>
+                <svg class="time-picker-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="time-picker-menu" id="prodPromoEndsTimeMenu"></div>
+            </div>
+          </div>
+          <input type="hidden" id="prodPromoEndsAt" name="promo_ends_at">
+        </label>
+        </div>
+        </div>
+
+        <div class="prod-sec"><span>Armazón</span></div>
+
+        <div class="product-field-row">
+          <label>Tipo de armazón
+            <div class="admin-role-select" id="prodIconWrap">
+              <button type="button" class="admin-role-select-btn" id="prodIconBtn" aria-haspopup="true" aria-expanded="false">
+                <span id="prodIconLabel">Redonda</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="admin-role-select-menu" id="prodIconMenu">
+                <button type="button" class="admin-role-option" data-value="sun">Aviador</button>
+                <button type="button" class="admin-role-option" data-value="square">Cuadrada</button>
+                <button type="button" class="admin-role-option active" data-value="round">Redonda</button>
+              </div>
+            </div>
+            <input type="hidden" id="prodIcon" name="icon" value="round">
+            <input type="hidden" id="prodTipoArm" value="">
+          </label>
+          <label>Etiqueta <span class="admin-user-form-optional">(opcional)</span>
+            <input type="text" id="prodBadge" name="badge" placeholder="Ej. Nuevo, Bestseller">
+          </label>
+        </div>
+
+        <div class="prod-price-mode">
+          <span class="prod-price-mode-label">Mica <span class="admin-user-form-optional">(se llena desde el inventario)</span></span>
+          <div class="prod-price-seg prod-mica-seg" id="prodMica" role="radiogroup" aria-label="Tipo de mica" data-mica="">
+            <span class="prod-price-seg-thumb" aria-hidden="true"></span>
+            <button type="button" data-mica="oftalmico" role="radio" aria-checked="false">Oftálmico</button>
+            <button type="button" data-mica="sol" role="radio" aria-checked="false">De sol</button>
+            <button type="button" data-mica="" class="active" role="radio" aria-checked="true">Sin definir</button>
+          </div>
+        </div>
+
+        <div class="prod-mats-field">
+          <span class="prod-mats-label">Material <span class="admin-user-form-optional">(uno o varios; se llena desde el inventario)</span></span>
+          <div class="prod-mats" id="prodMats" role="group" aria-label="Materiales"></div>
+        </div>
+
+        <label>Descripción <span class="admin-user-form-optional">(opcional)</span>
+          <textarea id="prodDescripcion" name="description" rows="3" placeholder="Se muestra en el detalle del producto — materiales, ajuste, protección UV, etc."></textarea>
+        </label>
+
+        <div class="prod-sec"><span>Fotos</span></div>
+
+        <div class="prod-invfotos" id="prodInvFotos" hidden>
+          <div class="prod-invfotos-head">
+            <span class="prod-invfotos-title">Fotos del inventario <small id="prodInvFotosCount"></small></span>
+            <button type="button" class="prod-invfotos-all" id="prodInvFotosAll">Aprobar todas</button>
+          </div>
+          <p class="prod-invfotos-hint">Solo las que apruebes salen en la tienda. Cuando se suban fotos nuevas al artículo en Inventario, aparecerán aquí para que las revises.</p>
+          <div class="prod-invfotos-grid" id="prodInvFotosGrid"></div>
+        </div>
+
+        <label><span id="prodPhotosLabel">Fotos del producto</span>
+          <div class="ad-upload-drop prod-photos-drop" id="prodPhotosDrop">
+            <div class="ad-upload-placeholder" id="prodPhotosPlaceholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+              <span>Arrastra una o varias fotos, o haz clic para subirlas</span>
+            </div>
+            <input type="file" id="prodPhotosInput" name="images" accept="image/png,image/jpeg,image/webp" multiple hidden>
+          </div>
+          <div class="prod-photos-grid" id="prodPhotosGrid"></div>
+          <span class="ad-upload-hint" id="prodPhotosHint">JPG, PNG o WEBP — puedes elegir varias a la vez. Si es una sola, en la tienda no se mostrará carrusel.</span>
+        </label>
+
+        <div class="prod-sec"><span>Logo de la marca</span></div>
+        <div class="logo-mode-tabs" id="logoModeTabs">
+          <button type="button" class="logo-mode-tab active" data-mode="upload">Subir nuevo</button>
+          <button type="button" class="logo-mode-tab" data-mode="existing">Usar uno existente</button>
+        </div>
+
+        <div id="logoModeUpload">
+          <div class="ad-upload-drop" id="prodLogoDrop">
+            <img class="ad-upload-preview" id="prodLogoPreview" alt="" style="display:none;">
+            <div class="ad-upload-placeholder" id="prodLogoPlaceholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+              <span>Arrastra una imagen o haz clic para subirla</span>
+            </div>
+            <input type="file" id="prodLogoInput" name="logo" accept="image/png,image/jpeg,image/webp" hidden>
+          </div>
+          <span class="ad-upload-hint">JPG, PNG o WEBP. Se usa solo dentro del panel de admin (no se muestra en la tienda pública).</span>
+        </div>
+
+        <div id="logoModeExisting" style="display:none;">
+          <div class="existing-logos-grid" id="existingLogosGrid">
+            <p class="existing-logos-empty" id="existingLogosEmpty" style="display:none;">Todavía no tienes ninguna marca con logo guardado.</p>
+          </div>
+          <input type="hidden" id="prodExistingLogoKey" name="existing_logo_key" value="">
+        </div>
+
+        <p class="admin-user-form-error" id="newProductError"></p>
+        <button type="submit" class="btn solid" id="newProductSubmit">Guardar producto</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+<script src="/static/js/admin/sidebar.js"></script>
+<script src="/static/js/admin/userbar.js"></script>
+<script src="/static/js/admin/productos.js"></script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+/* =========================================================
+   SIDEBAR DE LA CUENTA DEL CLIENTE — el mismo del panel del equipo:
+   colapsar/expandir, burbuja al hacer hover, tema claro/oscuro y,
+   en celular, el menú que entra desde la izquierda.
+   ========================================================= */
+
+/* ---------- Colapsar/expandir + burbuja gooey ---------- */
+(function () {
+  var sidebar = document.getElementById('cuentaSidebar');
+  if (!sidebar) return;
+
+  var toggleBtn = sidebar.querySelector('.cuenta-sidebar-toggle');
+  var navGroup = sidebar.querySelector('.cuenta-nav-group');
+  var blob = navGroup ? navGroup.querySelector('.cuenta-nav-blob') : null;
+  var links = navGroup ? Array.prototype.slice.call(navGroup.querySelectorAll('.cuenta-nav-link')) : [];
+
+  function isDesktop() {
+    return window.matchMedia('(min-width: 901px)').matches;
+  }
+
+  // El activo; si está dentro de un submenú cerrado (o con el menú
+  // encogido no aplica), la burbuja se queda en el botón del submenú.
+  function activeLink() {
+    var a = navGroup ? navGroup.querySelector('.cuenta-nav-link.active') : null;
+    var sub = a && a.closest('.cuenta-nav-sub');
+    if (sub && !sub.classList.contains('is-open') && !sidebar.classList.contains('shrink')) {
+      return sub.querySelector('.cuenta-nav-parent') || a;
+    }
+    return a;
+  }
+
+  function positionBlob(link) {
+    if (!blob || !navGroup) return;
+    if (!link || !isDesktop()) {
+      blob.classList.remove('is-visible');
+      return;
+    }
+    var groupRect = navGroup.getBoundingClientRect();
+    var linkRect = link.getBoundingClientRect();
+    // + scrollTop: la lista puede tener scroll propio (ventana baja).
+    blob.style.top = (linkRect.top - groupRect.top + navGroup.scrollTop) + 'px';
+    blob.style.height = linkRect.height + 'px';
+    // Los enlaces de un submenú van recorridos: la burbuja también.
+    blob.style.left = Math.max(0, linkRect.left - groupRect.left) + 'px';
+    blob.style.right = Math.max(0, groupRect.right - linkRect.right) + 'px';
+    blob.classList.add('is-visible');
+  }
+
+  // El texto solo debe verse blanco en el link que en este momento
+  // tiene la burbuja roja detrás (el activo, o el que se está
+  // hoverando). Si solo dependiera de ".active", al mover el cursor
+  // a otro link el texto activo se queda blanco sin fondo detrás
+  // y se vuelve invisible.
+  function setHighlighted(link) {
+    links.forEach(function (l) { l.classList.remove('is-current'); });
+    if (link && isDesktop()) link.classList.add('is-current');
+  }
+
+  function highlight(link) {
+    positionBlob(link);
+    setHighlighted(link);
+  }
+
+  links.forEach(function (link) {
+    link.addEventListener('mouseenter', function () { highlight(link); });
+  });
+  if (navGroup) {
+    navGroup.addEventListener('mouseleave', function () { highlight(activeLink()); });
+  }
+
+  var resizeTimer;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { highlight(activeLink()); }, 120);
+  });
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', function () {
+      sidebar.classList.toggle('shrink');
+      setTimeout(function () { highlight(activeLink()); syncFade(); }, 320);
+    });
+  }
+
+  /* ---------- Submenús (Blog → Entradas / Vacantes) ----------
+     Abrir / cerrar con animación; mientras se mueve, la burbuja sigue
+     al enlace que corresponde. */
+  function follow(ms) {
+    var t0 = performance.now();
+    (function step(now) {
+      var hov = navGroup && navGroup.querySelector('.cuenta-nav-link:hover');
+      highlight(hov || activeLink());
+      if (now - t0 < ms) requestAnimationFrame(step); else syncFade();
+    })(t0);
+  }
+  // Grupos por área (Recepción, Inventario…): acordeón, uno abierto a la
+  // vez. Al cargar ya viene abierto (sin animación) el de la página actual.
+  var subs = navGroup ? Array.prototype.slice.call(navGroup.querySelectorAll('.cuenta-nav-sub')) : [];
+  function setSub(sub, open) {
+    sub.classList.toggle('is-open', open);
+    var b = sub.querySelector('.cuenta-nav-parent');
+    if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  subs.forEach(function (sub) {
+    if (sub.querySelector('.cuenta-nav-child.active')) {
+      sub.classList.add('has-active', 'no-anim');
+      setSub(sub, true);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { sub.classList.remove('no-anim'); }); });
+    }
+  });
+  if (navGroup) navGroup.addEventListener('click', function (e) {
+    var btn = e.target.closest('.cuenta-nav-parent');
+    if (!btn) return;
+    var sub = btn.closest('.cuenta-nav-sub');
+    var open = !sub.classList.contains('is-open');
+    if (open && sub.classList.contains('cuenta-nav-area')) {
+      subs.forEach(function (x) { if (x !== sub && x.classList.contains('cuenta-nav-area')) setSub(x, false); });
+    }
+    setSub(sub, open);
+    follow(380);
+  });
+
+  /* ---------- Ventana baja: scroll propio del menú ----------
+     Igual que en Recepción: la lista de secciones se mueve sola (sin
+     barra). Con el cursor en cualquier parte del sidebar (logo, tema,
+     Cerrar sesión) la rueda mueve el menú y no la página; con el cursor
+     en la vista se mueve la página. Si todo cabe, no se toca nada.
+     (Ventas en Recepción carga también sidebar-receptionist.js, que ya
+     hace esto: ahí no se duplica.) */
+  var dupe = !!document.querySelector('script[src*="sidebar-receptionist.js"]');
+  function canScroll() { return navGroup && isDesktop() && navGroup.scrollHeight > navGroup.clientHeight + 1; }
+  function syncFade() {
+    if (!navGroup || dupe) return;
+    var on = canScroll();
+    navGroup.classList.toggle('can-up', on && navGroup.scrollTop > 2);
+    navGroup.classList.toggle('can-down', on && navGroup.scrollTop + navGroup.clientHeight < navGroup.scrollHeight - 2);
+  }
+  if (navGroup && !dupe) {
+    navGroup.addEventListener('scroll', syncFade, { passive: true });
+    sidebar.addEventListener('wheel', function (e) {
+      if (!canScroll() || e.ctrlKey) return;
+      e.preventDefault();
+      var dy = e.deltaMode === 1 ? e.deltaY * 18 : e.deltaMode === 2 ? e.deltaY * navGroup.clientHeight : e.deltaY;
+      navGroup.scrollTop += dy;
+    }, { passive: false });
+    // Que el link activo quede a la vista al abrir la página.
+    var act = activeLink();
+    if (act && canScroll()) {
+      var gr = navGroup.getBoundingClientRect(), ar = act.getBoundingClientRect();
+      if (ar.bottom > gr.bottom) navGroup.scrollTop += ar.bottom - gr.bottom + 12;
+    }
+    window.addEventListener('resize', syncFade);
+    window.addEventListener('load', syncFade);
+    syncFade();
+
+    // Menú encogido: la lista tiene scroll propio y cortaría los
+    // tooltips; se ponen fijos a un lado del link que tiene el mouse.
+    sidebar.addEventListener('mouseover', function (e) {
+      if (!sidebar.classList.contains('shrink')) return;
+      var link = e.target.closest('.cuenta-nav-link');
+      var tip = link && link.querySelector('.cuenta-nav-tooltip');
+      if (!tip) return;
+      var r = link.getBoundingClientRect();
+      tip.style.setProperty('--tt-x', (r.right + 12) + 'px');
+      tip.style.setProperty('--tt-y', (r.top + r.height / 2) + 'px');
+    });
+  }
+
+  highlight(activeLink());
+  // Los íconos (feather) y las fuentes cambian el alto de los links al
+  // cargar: se vuelve a acomodar la burbuja.
+  window.addEventListener('load', function () { highlight(activeLink()); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { highlight(activeLink()); });
+  setTimeout(function () { highlight(activeLink()); }, 450);
+})();
+
+/* ---------- Toggle de tema claro/oscuro ---------- */
+(function () {
+  var KEY = 'avanteTheme'; // 'dark' | 'light'
+  var input = document.getElementById('cuentaThemeToggle');
+  var label = document.getElementById('cuentaThemeLabel');
+
+  // Aplicar de inmediato lo que ya se haya guardado antes — así el
+  // modo oscuro persiste al navegar entre páginas del panel.
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) { /* localStorage no disponible, se ignora */ }
+  if (saved === 'dark') {
+    document.body.classList.add('dark');
+    if (input) input.checked = true;
+    if (label) label.classList.add('switched');
+  }
+
+  if (!input || !label) return;
+  input.addEventListener('change', function () {
+    document.body.classList.toggle('dark', input.checked);
+    label.classList.toggle('switched', input.checked);
+    try { localStorage.setItem(KEY, input.checked ? 'dark' : 'light'); } catch (e) { /* se ignora */ }
+  });
+})();
+
+/* ---------- Celular: abrir / cerrar el menú lateral ---------- */
+(function () {
+  var toggle = document.getElementById('mnavToggle');
+  var sidebar = document.getElementById('cuentaSidebar');
+  var backdrop = document.getElementById('mnavBackdrop');
+  var closeBtn = document.getElementById('mnavClose');
+  if (!toggle || !sidebar) return;
+
+  var mq = window.matchMedia('(max-width: 900px), (pointer: coarse) and (max-height: 520px)');
+
+  function open() {
+    document.body.classList.add('mnav-open');
+    toggle.setAttribute('aria-expanded', 'true');
+    // Cierra el menú de usuario / campanita si estaban abiertos.
+    var ub = document.getElementById('userbar');
+    if (ub) ub.classList.remove('is-open');
+    var bell = document.getElementById('staffBell');
+    if (bell) bell.classList.remove('is-open');
+    setTimeout(function () { if (closeBtn) closeBtn.focus(); }, 60);
+  }
+  function close() {
+    if (!document.body.classList.contains('mnav-open')) return;
+    document.body.classList.remove('mnav-open');
+    toggle.setAttribute('aria-expanded', 'false');
+  }
+
+  toggle.addEventListener('click', function (e) {
+    e.stopPropagation();
+    document.body.classList.contains('mnav-open') ? close() : open();
+  });
+  if (closeBtn) closeBtn.addEventListener('click', close);
+  if (backdrop) backdrop.addEventListener('click', close);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  // Al elegir una página se cierra (la navegación sigue normal).
+  sidebar.querySelectorAll('a.cuenta-nav-link').forEach(function (a) {
+    a.addEventListener('click', function () { if (mq.matches) close(); });
+  });
+  // Si se agranda la pantalla con el menú abierto, se limpia el estado.
+  (mq.addEventListener ? mq.addEventListener.bind(mq, 'change') : mq.addListener.bind(mq))(function () {
+    if (!mq.matches) close();
+  });
+
+  // Deslizar hacia la izquierda sobre el menú lo cierra.
+  var startX = null;
+  sidebar.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
+  sidebar.addEventListener('touchend', function (e) {
+    if (startX === null) return;
+    var dx = e.changedTouches[0].clientX - startX;
+    startX = null;
+    if (dx < -60) close();
+  });
+})();

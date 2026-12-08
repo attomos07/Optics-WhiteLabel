@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Base de datos — Admin · {{marca}}</title>
+<link rel="icon" href="/marca/logo-panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/admin/userbar.css">
+<link rel="stylesheet" href="/static/css/admin/sidebar.css">
+<link rel="stylesheet" href="/static/css/admin/base-de-datos.css">
+<link rel="stylesheet" href="/static/css/admin/wl-theme.css">
+</head>
+<body class="cuenta-body">
+
+{{template "admin-userbar" .}}
+
+<div class="cuenta-shell">
+  {{template "admin-sidebar" .}}
+
+  <main class="cuenta-main">
+    <div class="cuenta-header admin-header-row">
+      <div>
+        <h1>Base de datos</h1>
+        <p>Todos los clientes registrados en {{marca}}. Las cuentas del equipo están en <a href="/admin/trabajadores" class="db-link">Trabajadores</a>.</p>
+      </div>
+      <button type="button" class="btn thin" id="newUserBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Nuevo cliente</button>
+    </div>
+
+    {{if .DBError}}
+    <p style="color:#c0392b; margin-bottom:20px;">{{.DBError}}</p>
+    {{end}}
+
+    <div class="admin-stats">
+      <div class="stat-card-wrap"><div class="admin-stat-card"><div class="wl-ring" style="--c:#2f5bff"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5.5-5-6.5"/></svg></span></div><div class="wl-stat-txt"><div class="num">{{.TotalUsuarios}}</div><div class="label">Clientes</div></div></div></div>
+      <div class="stat-card-wrap"><div class="admin-stat-card"><div class="wl-ring" style="--c:#22c55e"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6"/></svg></span></div><div class="wl-stat-txt"><div class="num">{{.NuevosEsteMes}}</div><div class="label">Nuevos este mes</div></div></div></div>
+      <div class="stat-card-wrap"><div class="admin-stat-card"><div class="wl-ring" style="--c:#06b6d4"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span></div><div class="wl-stat-txt"><div class="num">{{.ConTelefono}}</div><div class="label">Con teléfono</div></div></div></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Todos los clientes</h2>
+          <p>{{.TotalUsuarios}} {{if eq .TotalUsuarios 1}}cliente registrado{{else}}clientes registrados{{end}}</p>
+        </div>
+      </div>
+
+      <div class="panel-toolbar">
+      <div class="search-box">
+          <div class="search-box-glow"></div>
+          <div class="search-box-inner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="userSearch" placeholder="Buscar por nombre o correo…">
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="users-table" id="usersTable" data-noun="clientes">
+          <thead>
+            <tr>
+              <th>Usuario</th>
+              <th>Teléfono</th>
+              <th>Fecha de registro</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range .Usuarios}}
+            <tr data-role="{{.Role}}" data-user-id="{{.ID}}" data-phone="{{.Phone}}" data-created="{{fechaEs .CreatedAt}}">
+              <td>
+                <div class="user-cell">
+                  <span class="userbar-avatar">{{.Initials}}</span>
+                  <div>
+                    <div class="u-name">{{.Name}}</div>
+                    <div class="u-email">{{.Email}}</div>
+                  </div>
+                </div>
+              </td>
+              <td>{{if .Phone}}{{.Phone}}{{else}}—{{end}}</td>
+              <td>{{fechaEs .CreatedAt}}</td>
+              <td><span class="status-dot activo">Activo</span></td>
+              <td>
+                <div class="row-menu">
+                  <button type="button" class="row-menu-btn" aria-label="Más acciones" aria-haspopup="true" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+                  </button>
+                  <div class="row-menu-dropdown">
+                    <button type="button" class="row-menu-item" data-action="ver" data-id="{{.ID}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg> Ver</button>
+                    <button type="button" class="row-menu-item" data-action="editar" data-id="{{.ID}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> Editar</button>
+                    <button type="button" class="row-menu-item delete" data-action="eliminar" data-id="{{.ID}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg> Eliminar</button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            {{else}}
+            <tr>
+              <td colspan="5" style="text-align:center; padding:40px; color:var(--grey);">Todavía no hay clientes registrados.</td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel-foot">
+        <span class="panel-foot-count" id="usersFootCount">Mostrando {{.TotalUsuarios}} de {{.TotalUsuarios}} clientes</span>
+        <div class="pagination">
+          <button type="button" class="page-arrow" id="pagPrev" aria-label="Página anterior" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <span class="page-current" id="usersPagCurrent">Página 1</span>
+          <button type="button" class="page-arrow" id="pagNext" aria-label="Página siguiente" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+        <span class="panel-foot-spacer"></span>
+      </div>
+    </section>
+<div class="admin-modal-overlay" id="newUserModalOverlay">
+  <div class="admin-modal-card">
+    <div class="admin-modal-head">
+      <h3>Nuevo cliente</h3>
+      <button type="button" class="admin-modal-close" id="newUserModalClose" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <form class="admin-user-form" id="newUserForm">
+        <div class="admin-user-form-row">
+          <label>Nombre(s)
+            <input type="text" id="newUserFirstName" name="firstName" required placeholder="Ej. Ana">
+          </label>
+          <label>Apellido(s) <span class="admin-user-form-optional" id="newUserLastNameOptional" style="display:none;">(opcional)</span>
+            <input type="text" id="newUserLastName" name="lastName" required placeholder="Ej. Ramírez">
+          </label>
+        </div>
+        <label>Correo electrónico
+          <input type="email" id="newUserEmail" name="email" required placeholder="correo@ejemplo.com">
+        </label>
+        <label for="newUserPhone">Teléfono <span class="admin-user-form-optional">(opcional)</span>
+          <div class="bd-phone-row">
+            <div class="admin-role-select bd-lada" data-lada-for="newUserPhone">
+              <button type="button" class="bd-lada-btn" aria-label="Lada del teléfono" aria-haspopup="true" aria-expanded="false"><span class="bd-lada-label">+52</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+              <div class="admin-role-select-menu bd-lada-menu">
+                <button type="button" class="admin-role-option active" data-lada="+52">+52 México</button>
+                <button type="button" class="admin-role-option" data-lada="+1">+1 EE. UU. / Canadá</button>
+              </div>
+            </div>
+            <input type="tel" id="newUserPhone" name="phone" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="6621234567">
+          </div>
+        </label>
+        <label>Contraseña
+          <input type="password" id="newUserPassword" name="password" required minlength="8" placeholder="Mínimo 8 caracteres">
+        </label>
+        <input type="hidden" id="newUserRole" name="role" value="cliente">
+        <p class="admin-user-form-error" id="newUserError"></p>
+        <button type="submit" class="btn solid" id="newUserSubmit">Crear cliente</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="admin-modal-overlay" id="viewUserModalOverlay">
+  <div class="admin-modal-card">
+    <div class="admin-modal-head">
+      <h3>Detalle del cliente</h3>
+      <button type="button" class="admin-modal-close" id="viewUserModalClose" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <div class="admin-user-view">
+        <div class="admin-user-view-row"><span>Nombre</span><strong id="viewUserName"></strong></div>
+        <div class="admin-user-view-row"><span>Correo</span><strong id="viewUserEmail"></strong></div>
+        <div class="admin-user-view-row"><span>Teléfono</span><strong id="viewUserPhone"></strong></div>
+        <div class="admin-user-view-row"><span>Registrado</span><strong id="viewUserCreated"></strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-modal-overlay" id="editUserModalOverlay">
+  <div class="admin-modal-card">
+    <div class="admin-modal-head">
+      <h3>Editar cliente</h3>
+      <button type="button" class="admin-modal-close" id="editUserModalClose" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <form class="admin-user-form" id="editUserForm">
+        <input type="hidden" id="editUserId">
+        <input type="hidden" id="editUserRole">
+        <label>Nombre completo
+          <input type="text" id="editUserName" name="name" required minlength="3">
+        </label>
+        <label>Correo electrónico
+          <input type="email" id="editUserEmail" name="email" required>
+        </label>
+        <label id="editUserPhoneField" for="editUserPhone">Teléfono <span class="admin-user-form-optional">(opcional)</span>
+          <div class="bd-phone-row">
+            <div class="admin-role-select bd-lada" data-lada-for="editUserPhone">
+              <button type="button" class="bd-lada-btn" aria-label="Lada del teléfono" aria-haspopup="true" aria-expanded="false"><span class="bd-lada-label">+52</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+              <div class="admin-role-select-menu bd-lada-menu">
+                <button type="button" class="admin-role-option active" data-lada="+52">+52 México</button>
+                <button type="button" class="admin-role-option" data-lada="+1">+1 EE. UU. / Canadá</button>
+              </div>
+            </div>
+            <input type="tel" id="editUserPhone" name="phone" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="6621234567">
+          </div>
+        </label>
+        <label>Nueva contraseña <span class="admin-user-form-optional">(déjala en blanco para no cambiarla)</span>
+          <input type="password" id="editUserPassword" name="password" minlength="8" placeholder="Mínimo 8 caracteres">
+        </label>
+        <p class="admin-user-form-error" id="editUserError"></p>
+        <button type="submit" class="btn solid" id="editUserSubmit">Guardar cambios</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="admin-modal-overlay" id="deleteUserModalOverlay">
+  <div class="admin-modal-card admin-modal-card--sm">
+    <div class="admin-modal-head">
+      <h3>Eliminar cliente</h3>
+      <button type="button" class="admin-modal-close" id="deleteUserModalClose" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <p class="admin-confirm-text">¿Eliminar a <strong id="deleteUserName"></strong>? Esta acción no se puede deshacer.</p>
+      <div class="admin-confirm-actions">
+        <button type="button" class="btn small" id="deleteUserCancel">Cancelar</button>
+        <button type="button" class="btn small danger" id="deleteUserConfirm">Eliminar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+<script src="/static/js/admin/sidebar.js"></script>
+<script src="/static/js/admin/userbar.js"></script>
+<script src="/static/js/admin/base-de-datos.js"></script>
+</body>
+</html>

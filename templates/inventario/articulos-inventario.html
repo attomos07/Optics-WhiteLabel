@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artículos — Inventario · {{marca}}</title>
+<link rel="icon" href="/marca/logo-panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+{{if eq .Panel "admin"}}
+<link rel="stylesheet" href="/static/css/admin/userbar.css">
+<link rel="stylesheet" href="/static/css/admin/sidebar.css">
+{{else}}
+<link rel="stylesheet" href="/static/css/receptionist/userbar-receptionist.css">
+<link rel="stylesheet" href="/static/css/receptionist/sidebar-receptionist.css">
+{{end}}
+<link rel="stylesheet" href="/static/css/receptionist/citas-recepcion.css">
+<link rel="stylesheet" href="/static/css/inventario/inventario.css">
+<link rel="stylesheet" href="/static/css/inventario/wl-theme.css">
+</head>
+<body class="cuenta-body admin-body">
+
+{{if eq .Panel "admin"}}{{template "admin-userbar" .}}{{else}}{{template "inventario-userbar" .}}{{end}}
+
+<div class="cuenta-shell">
+  {{if eq .Panel "admin"}}{{template "admin-sidebar" .}}{{else}}{{template "inventario-sidebar" .}}{{end}}
+
+  <main class="cuenta-main admin-main inv-page" id="invArticulos" data-inv-base="{{.InvBase}}" data-can-cost="{{if .CanCost}}1{{end}}">
+    <div class="admin-header">
+      <div>
+        <h1>Artículos</h1>
+        <p>El catálogo del inventario: claves, precios, existencias y dónde está cada cosa. Lo que se vende en el Punto de venta sale de aquí.</p>
+      </div>
+
+    </div>
+
+    <!-- Resumen -->
+    <div class="inv-stats">
+      <div class="inv-stat"><small>Artículos</small><strong id="stArticulos">0</strong></div>
+      <div class="inv-stat"><small>Piezas</small><strong id="stPiezas">0</strong></div>
+      {{if .CanCost}}<div class="inv-stat"><small>Valor (a costo)</small><strong id="stCosto">$0.00</strong></div>{{end}}
+      <div class="inv-stat is-sale"><small>Valor (a precio de venta)</small><strong id="stVenta">$0.00</strong></div>
+      <button type="button" class="inv-stat is-warn" data-goto="bajo"><small>Bajo mínimo</small><strong id="stBajo">0</strong><span>Ver ›</span></button>
+      <button type="button" class="inv-stat is-danger" data-goto="agotado"><small>Agotados</small><strong id="stAgotados">0</strong><span>Ver ›</span></button>
+    </div>
+
+    <!-- Barra de acciones (como la de SICAR) -->
+    <div class="inv-toolbar" role="toolbar" aria-label="Acciones de artículos">
+      <button type="button" class="inv-tool is-primary" id="tbAgregar"><i data-feather="plus-circle"></i><span>Agregar</span><kbd>F3</kbd></button>
+      <button type="button" class="inv-tool" id="tbEditar" disabled><i data-feather="edit-3"></i><span>Editar</span><kbd>F4</kbd></button>
+      <button type="button" class="inv-tool" id="tbRecargar"><i data-feather="refresh-cw"></i><span>Recargar</span><kbd>F5</kbd></button>
+      <button type="button" class="inv-tool is-danger" id="tbEliminar" disabled><i data-feather="trash-2"></i><span>Eliminar</span><kbd>F6</kbd></button>
+      <span class="inv-tool-sep"></span>
+      <button type="button" class="inv-tool" id="tbAjustar" disabled><i data-feather="sliders"></i><span>Ajustar</span><kbd>F8</kbd></button>
+      <button type="button" class="inv-tool" id="tbClonar" disabled><i data-feather="copy"></i><span>Clonar</span><kbd>F9</kbd></button>
+      <button type="button" class="inv-tool" id="tbEtiquetas" disabled><i data-feather="printer"></i><span>Etiquetas</span><kbd>F7</kbd></button>
+      <button type="button" class="inv-tool" id="tbGrupo"><i data-feather="tag"></i><span>Precio / promo</span></button>
+      <a class="inv-tool" id="tbKardex" href="{{.InvBase}}/movimientos" aria-disabled="true"><i data-feather="repeat"></i><span>Movimientos</span></a>
+      {{if .CanCost}}<button type="button" class="inv-tool" id="tbLimite" title="Aviso cuando agreguen demasiadas piezas"><i data-feather="shield"></i><span>Límite de piezas</span><b class="inv-lim-badge" id="tbLimiteVal"></b></button>{{end}}
+    </div>
+
+    <div class="inv-layout">
+      <section class="admin-panel inv-list-panel">
+        <div class="inv-filters">
+          <div class="search-box inv-search-box">
+            <div class="search-box-glow"></div>
+            <div class="search-box-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="invSearch" placeholder="Clave, descripción o número de rastreo AVT…  (F2)" autocomplete="off" spellcheck="false">
+            </div>
+          </div>
+          <div class="inv-filter-selects">
+            <div class="inv-filter-select" id="fCategoria"></div>
+          </div>
+        </div>
+        <div class="inv-chips" id="fEstado" role="group" aria-label="Estado">
+          <button type="button" data-estado="" class="is-on">Todos</button>
+          <button type="button" data-estado="bajo">Bajo mínimo</button>
+          <button type="button" data-estado="agotado">Agotados</button>
+          <button type="button" data-estado="sobre">Sobre máximo</button>
+          <button type="button" data-estado="servicio">Servicios</button>
+        </div>
+
+        <div class="inv-sel-bar">
+          <p class="inv-caption" id="invCaption">Cargando…</p>
+          {{if .CanCost}}<button type="button" class="inv-btn-ghost inv-mv-del" id="artDelSel" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg><span>Eliminar seleccionados</span></button>{{end}}
+        </div>
+        <div class="inv-table-wrap">
+          <table class="inv-table is-arts" id="invTable">
+            <thead>
+              <tr>
+                {{if .CanCost}}<th class="inv-mv-sel"><input type="checkbox" id="artSelAll" aria-label="Seleccionar todos los de la lista"></th>{{end}}
+                <th>Clave / Descripción</th>
+                <th class="c-dep">Categoría</th>
+                <th class="num">Exist.</th>
+                <th class="num">Precio</th>
+              </tr>
+            </thead>
+            <tbody id="invBody"></tbody>
+          </table>
+          <p class="inv-empty" id="invEmpty" hidden></p>
+        </div>
+        <div class="inv-pager" id="invPager" hidden>
+          <button type="button" class="inv-pager-btn" id="pgPrev" aria-label="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+          <span id="pgLabel">Página 1 de 1</span>
+          <button type="button" class="inv-pager-btn" id="pgNext" aria-label="Página siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+        </div>
+      </section>
+
+      <!-- Artículo seleccionado -->
+      <aside class="admin-panel inv-detail" id="invDetail">
+        <div class="inv-detail-empty" id="invDetailEmpty">
+          <span class="inv-detail-empty-ico"><i data-feather="package"></i></span>
+          <strong>Artículo seleccionado</strong>
+          <p>Elige un artículo de la lista para ver su precio, existencia y dónde está.</p>
+        </div>
+        <div class="inv-detail-body" id="invDetailBody" hidden></div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<!-- ================= Modal: agregar / editar artículo ================= -->
+<div class="admin-modal-overlay" id="artModal">
+  <div class="admin-modal-card inv-art-card" role="dialog" aria-modal="true" aria-labelledby="artTitle">
+    <div class="admin-modal-head">
+      <h3 id="artTitle">Agregar artículo</h3>
+      <button type="button" class="admin-modal-close" data-close-modal aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="inv-tabs inv-steps" role="tablist" aria-label="Pasos para dar de alta el artículo">
+      {{/* Pasos del alta (como un onboarding): la línea se va llenando. */}}
+      <span class="inv-steps-track" id="artStepsTrack"></span>
+      <span class="inv-tabs-glow" id="artTabsGlow"></span>
+      <button type="button" class="inv-tab is-on" data-tab="general" role="tab"><span class="inv-step-dot"><b class="inv-step-n">1</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="inv-step-txt"><small class="inv-step-k">Paso 1</small><span>General</span></span></button>
+      <button type="button" class="inv-tab" data-tab="precios" role="tab"><span class="inv-step-dot"><b class="inv-step-n">2</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="inv-step-txt"><small class="inv-step-k">Paso 2</small><span>Precios</span></span></button>
+      <button type="button" class="inv-tab" data-tab="inventario" role="tab"><span class="inv-step-dot"><b class="inv-step-n">3</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="inv-step-txt"><small class="inv-step-k">Paso 3</small><span>Inventario</span></span></button>
+      <button type="button" class="inv-tab" data-tab="fotos" role="tab"><span class="inv-step-dot"><b class="inv-step-n">4</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="inv-step-txt"><small class="inv-step-k">Paso 4</small><span>Fotos <span class="inv-tab-count" id="aFotosCount" hidden></span></span></span></button>
+    </div>
+    <div class="admin-modal-body">
+      <form class="staff-form inv-art-form" id="artForm" novalidate autocomplete="off">
+        <!-- General -->
+        <div class="inv-tabpane is-on" data-pane="general">
+          <!-- Clave: en armazones se arma sola (material · marca · modelo · color);
+               en lo demás (estuches, líquidos…) se escribe a mano. -->
+          <div class="staff-field inv-clave-field">
+            <span>Clave <em id="aClaveHint">(se arma sola)</em></span>
+            <div class="inv-clave-wrap">
+              <input type="text" id="aClave" maxlength="60" required placeholder="Ej. AC13" spellcheck="false">
+              <button type="button" class="inv-clave-q" id="aClaveHelpBtn" aria-expanded="false" aria-controls="aClaveHelp" title="¿Cómo se forma la clave?">?</button>
+            </div>
+            <div class="inv-clave-help" id="aClaveHelp" hidden>
+              <strong class="inv-clave-help-title">Así se forma la clave del armazón</strong>
+              <div class="inv-clave-parts" id="aClaveParts"></div>
+              <ol class="inv-clave-help-list">
+                <li><b>ARMT</b> o <b>ARZL</b>: sale del material (metal o pasta).</li>
+                <li><b>Marca</b>: sus 3 primeras letras.</li>
+                <li><b>Modelo</b>: el código del modelo del armazón.</li>
+                <li><b>Color</b>: el código del color principal (2 dígitos).</li>
+              </ol>
+              <div class="inv-clave-help-foot" id="aClaveMode"></div>
+            </div>
+          </div>
+          <div class="staff-form-row">
+            <label class="staff-field" id="aMarcaField">
+              <span>Marca</span>
+              <input type="text" id="aMarca" maxlength="60" placeholder="Ej. GUESS" spellcheck="false" autocapitalize="characters">
+            </label>
+            <label class="staff-field" id="aModeloField">
+              <span>Modelo del armazón</span>
+              <input type="text" id="aModelo" maxlength="30" placeholder="Ej. 2702" spellcheck="false" autocapitalize="characters">
+            </label>
+          </div>
+          <label class="staff-field">
+            <span>Descripción</span>
+            <input type="text" id="aDesc" maxlength="200" required placeholder="Ej. ARMAZÓN GUESS PASTA ROJO">
+          </label>
+          <div class="staff-field">
+            <span>Categoría</span>
+            <div id="aCategoria"></div>
+          </div>
+          <div class="inv-arm" id="aArmazon">
+            <div class="inv-arm-col">
+              <div class="staff-field">
+                <span>Tipo de armazón <em>(opcional)</em></span>
+                <div id="aTipoArm"></div>
+                <div class="inv-color-new" id="aTipoNew" hidden>
+                  <input type="text" id="aTipoName" maxlength="60" placeholder="Nombre (ej. Rectangular)">
+                  <button type="button" class="inv-btn-ghost" id="aTipoCancel">Cancelar</button>
+                  <button type="button" class="btn solid small" id="aTipoAdd">Agregar</button>
+                </div>
+              </div>
+              <div class="staff-field">
+                <span>Mica</span>
+                <div class="inv-seg inv-mica-seg" id="aMica" role="radiogroup" aria-label="Tipo de mica">
+                  <button type="button" data-mica="oftalmico">Oftálmico</button>
+                  <button type="button" data-mica="sol">De sol</button>
+                  <button type="button" data-mica="" class="is-on">Sin definir</button>
+                </div>
+              </div>
+            </div>
+            <div class="staff-field inv-color-field">
+              <span>Color <em>(principal y, si es combinado, hasta 2 más)</em></span>
+              <div class="inv-color-sum" id="aColorSum"></div>
+              <div class="inv-palette" id="aPalette" role="group" aria-label="Colores"></div>
+              <div class="inv-color-new" id="aColorNew" hidden>
+                <input type="color" id="aColorHex" value="#888888" aria-label="Tono del color">
+                <input type="text" id="aColorName" maxlength="30" placeholder="Nombre (ej. Verde menta)">
+                <button type="button" class="inv-btn-ghost" id="aColorCancel">Cancelar</button>
+                <button type="button" class="btn solid small" id="aColorAdd">Agregar</button>
+              </div>
+            </div>
+            <div class="staff-field inv-mat-field">
+              <span>Material <em>(uno o varios, hasta 4)</em></span>
+              <div class="inv-palette inv-mats" id="aMats" role="group" aria-label="Materiales"></div>
+              <div class="inv-color-new" id="aMatNew" hidden>
+                <input type="text" id="aMatName" maxlength="30" placeholder="Nombre (ej. Titanio flexible)">
+                <div class="inv-seg inv-mat-ident" id="aMatIdent" role="radiogroup" aria-label="Identificador de la clave">
+                  <button type="button" data-ident="ARMT" role="radio">Metal · ARMT</button>
+                  <button type="button" data-ident="ARZL" role="radio">Pasta · ARZL</button>
+                </div>
+                {{/* Subidentificador: no va en la clave; agrupa las ventas en el reporte de Ventas. */}}
+                <input type="text" id="aMatSub" class="inv-mat-sub" maxlength="30" placeholder="Subidentificador (ej. ACETATO, TR90, TITANIO)" spellcheck="false" autocapitalize="characters">
+                <p class="inv-mat-sub-hint">El subidentificador no va en la clave: sirve para ver en el reporte de Ventas de qué se vende más.</p>
+                <button type="button" class="inv-btn-ghost" id="aMatCancel">Cancelar</button>
+                <button type="button" class="btn solid small" id="aMatAdd">Agregar</button>
+              </div>
+            </div>
+          </div>
+          <div class="staff-form-row inv-row-3">
+            <div class="staff-field">
+              <span>Unidad de compra</span>
+              <div id="aUCompra"></div>
+            </div>
+            <div class="staff-field">
+              <span>Unidad de venta</span>
+              <div id="aUVenta"></div>
+            </div>
+            <label class="staff-field">
+              <span>Factor <em>(piezas por unidad de compra)</em></span>
+              <input type="number" id="aFactor" min="1" step="1" inputmode="numeric" value="1">
+            </label>
+          </div>
+          <label class="inv-check">
+            <input type="checkbox" id="aServicio">
+            <span class="inv-check-box"></span>
+            <span><strong>Es un servicio</strong><small>No lleva existencia (ej. examen de la vista, ajuste de armazón).</small></span>
+          </label>
+          <label class="inv-check" id="aSinRastreoWrap">
+            <input type="checkbox" id="aSinRastreo">
+            <span class="inv-check-box"></span>
+            <span><strong>No crearle clave de rastreo</strong><small>La clave de rastreo se crea por cada compra. Márcalo en artículos que no la necesitan (ej. microfibra, estuche, líquido): si en la venta solo van estos, no se crea clave.</small></span>
+          </label>
+        </div>
+
+        <!-- Precios -->
+        <div class="inv-tabpane" data-pane="precios">
+          <div class="staff-form-row">
+            {{if .CanCost}}
+            <label class="staff-field">
+              <span>Precio de compra <em>(lo que cuesta, con IVA)</em></span>
+              <span class="inv-money"><span>$</span><input type="number" id="aCompra" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></span>
+            </label>
+            {{else}}
+            <div class="staff-field">
+              <span>Precio de compra</span>
+              <p class="inv-hint inv-cost-note">Lo pone el administrador.</p>
+            </div>
+            {{end}}
+            <div class="staff-field">
+              <span>Impuestos</span>
+              <label class="inv-check is-inline">
+                <input type="checkbox" id="aIva" checked>
+                <span class="inv-check-box"></span>
+                <span><strong>I.V.A. 16 %</strong><small>Los precios de venta ya lo incluyen (neto).</small></span>
+              </label>
+            </div>
+          </div>
+          {{if .CanCost}}<p class="inv-hint">Escribe el <strong>% de utilidad</strong> o el <strong>precio de venta</strong>: el otro se calcula solo. El precio 1 es el que usa el Punto de venta.</p>{{else}}<p class="inv-hint">Escribe el <strong>precio de venta</strong> (con IVA). El precio 1 es el que usa el Punto de venta.</p>{{end}}
+          <div class="inv-prices" id="aPrices">
+            <!-- se llena con JS: precio 1 a 4 -->
+          </div>
+          <div class="inv-promo-row">
+            <label class="staff-field">
+              <span>Promoción <em>(% de descuento; el Punto de venta lo pone solo)</em></span>
+              <span class="inv-pct"><input type="number" id="aPromo" min="0" max="100" step="1" inputmode="decimal" placeholder="0"><em>%</em></span>
+            </label>
+            <p class="inv-hint" id="aPromoHint">Sin promoción. Para darle promoción a toda una categoría o material usa <strong>Precio / promo</strong> en la barra.</p>
+          </div>
+        </div>
+
+        <!-- Inventario -->
+        <div class="inv-tabpane" data-pane="inventario">
+          <div class="staff-form-row inv-row-3">
+            <label class="staff-field" id="aExistField">
+              <span>Existencia inicial</span>
+              <input type="number" id="aExistencia" min="0" step="1" inputmode="numeric" placeholder="0">
+            </label>
+            <label class="staff-field">
+              <span>Inventario mínimo</span>
+              <input type="number" id="aMinimo" min="0" step="1" inputmode="numeric" placeholder="0">
+            </label>
+            <label class="staff-field">
+              <span>Inventario máximo</span>
+              <input type="number" id="aMaximo" min="0" step="1" inputmode="numeric" placeholder="0">
+            </label>
+          </div>
+          <p class="inv-hint" id="aExistHint" hidden>La existencia no se cambia aquí: usa <strong>Ajustar (F8)</strong> para que quede registrada en los movimientos.</p>
+          <label class="staff-field">
+            <span>Localización <em>(dónde está guardado)</em></span>
+            <input type="text" id="aLocal" maxlength="60" placeholder="Ej. VITRINA 2 · CAJÓN 3">
+          </label>
+          <p class="inv-hint">Con el mínimo te avisa cuando hay que resurtir (filtro <strong>Bajo mínimo</strong>); con el máximo, cuando hay de más.</p>
+        </div>
+
+        <!-- Fotos -->
+        <div class="inv-tabpane" data-pane="fotos">
+          <div class="inv-fotos" id="aFotos">
+            <!-- se llena con JS -->
+          </div>
+          <input type="file" id="aFotoInput" accept="image/jpeg,image/png,image/webp,image/*" multiple hidden>
+          <p class="inv-hint" id="aFotosHint">Hasta 6 fotos por artículo (JPG, PNG o WEBP). También puedes <strong>arrastrarlas y soltarlas</strong> aquí. La <strong>principal</strong> es la que sale en el Punto de venta; toca la estrella para cambiarla.</p>
+        </div>
+
+        <p class="staff-error" id="artError"></p>
+        <div class="staff-form-actions">
+          <button type="button" class="btn small" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn solid small" id="artSave">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Modal: precio o promoción para un grupo ================= -->
+<div class="admin-modal-overlay" id="grpModal">
+  <div class="admin-modal-card inv-grp-card" role="dialog" aria-modal="true" aria-labelledby="grpTitle">
+    <div class="admin-modal-head">
+      <h3 id="grpTitle">Precio o promoción para un grupo</h3>
+      <button type="button" class="admin-modal-close" data-close-modal aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <form class="staff-form" id="grpForm" novalidate autocomplete="off">
+        <div class="staff-field">
+          <span>¿A cuáles artículos?</span>
+          <div class="inv-seg inv-grp-seg" id="grpCampo" role="radiogroup" aria-label="Agrupar por">
+            <button type="button" data-campo="categoria" class="is-on">Una categoría</button>
+            <button type="button" data-campo="material">Un material</button>
+          </div>
+        </div>
+        <div class="staff-field">
+          <span id="grpValorLabel">Categoría</span>
+          <div id="grpValor"></div>
+          <p class="inv-hint inv-grp-count" id="grpCount"></p>
+        </div>
+        <div class="staff-field">
+          <span>¿Qué quieres hacer?</span>
+          <div class="inv-seg inv-grp-seg" id="grpAccion" role="radiogroup" aria-label="Acción">
+            <button type="button" data-accion="precio" class="is-on">Mismo precio</button>
+            <button type="button" data-accion="promo">Promoción</button>
+            <button type="button" data-accion="quitar_promo">Quitar promoción</button>
+          </div>
+        </div>
+        <label class="staff-field" id="grpPrecioField">
+          <span>Precio de venta para todos <em>(precio 1, con IVA)</em></span>
+          <span class="inv-money"><span>$</span><input type="number" id="grpPrecio" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></span>
+        </label>
+        <label class="staff-field" id="grpPromoField" hidden>
+          <span>Descuento de promoción</span>
+          <span class="inv-pct"><input type="number" id="grpPromo" min="1" max="100" step="1" inputmode="decimal" placeholder="0"><em>%</em></span>
+        </label>
+        <label class="inv-check" id="grpRecordarWrap">
+          <input type="checkbox" id="grpRecordar" checked>
+          <span class="inv-check-box"></span>
+          <span><strong>También a los que se agreguen después</strong><small id="grpRecordarTxt">Los artículos nuevos de este grupo salen con este precio.</small></span>
+        </label>
+        <p class="inv-grp-sum" id="grpSum"></p>
+        <p class="staff-error" id="grpError"></p>
+        <div class="staff-form-actions">
+          <button type="button" class="btn small" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn solid small" id="grpSave">Aplicar</button>
+        </div>
+      </form>
+      <div class="inv-grp-rules" id="grpRules"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Modal: ajustar existencia ================= -->
+<div class="admin-modal-overlay" id="ajModal">
+  <div class="admin-modal-card inv-aj-card" role="dialog" aria-modal="true" aria-labelledby="ajTitle">
+    <div class="admin-modal-head">
+      <h3 id="ajTitle">Ajustar existencia</h3>
+      <button type="button" class="admin-modal-close" data-close-modal aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <form class="staff-form" id="ajForm" novalidate autocomplete="off">
+        <div class="inv-aj-who">
+          <strong id="ajDesc">—</strong>
+          <span id="ajClave"></span>
+        </div>
+        <div class="inv-seg inv-aj-modes" id="ajModo" role="radiogroup" aria-label="Tipo de ajuste">
+          <button type="button" data-modo="entrada" class="is-on" role="radio" aria-checked="true"><i data-feather="plus"></i>Entrada</button>
+          <button type="button" data-modo="salida" role="radio" aria-checked="false"><i data-feather="minus"></i>Salida</button>
+          <button type="button" data-modo="fijar" role="radio" aria-checked="false"><i data-feather="hash"></i>Fijar existencia</button>
+        </div>
+        <div class="inv-aj-grid">
+          <div class="inv-aj-box"><small>Existencia actual</small><strong id="ajActual">0</strong></div>
+          <label class="inv-aj-box is-input">
+            <small id="ajCantLabel">Piezas que entran</small>
+            <input type="number" id="ajCantidad" min="0" step="1" inputmode="numeric" placeholder="0">
+          </label>
+          <div class="inv-aj-box is-result"><small>Queda en</small><strong id="ajNueva">0</strong></div>
+        </div>
+        <div class="staff-field">
+          <span>Motivo</span>
+          <div class="qchips inv-motivos" id="ajMotivos"></div>
+          <input type="text" id="ajComentario" maxlength="250" placeholder="Comentario (opcional)">
+        </div>
+        <p class="staff-error" id="ajError"></p>
+        <div class="staff-form-actions">
+          <button type="button" class="btn small" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn solid small" id="ajSave">Guardar ajuste</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Modal: números de rastreo ================= -->
+<div class="admin-modal-overlay" id="rsModal">
+  <div class="admin-modal-card inv-rs-card" role="dialog" aria-modal="true" aria-labelledby="rsTitle">
+    <div class="admin-modal-head">
+      <h3 id="rsTitle">Números de rastreo</h3>
+      <button type="button" class="admin-modal-close" data-close-modal aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <div class="inv-aj-who"><strong id="rsDesc">—</strong><span id="rsClave"></span></div>
+      <p class="inv-hint" style="margin-top:10px">Cada pieza tiene su número (empiezan con <strong>AVT</strong>). Escanéalo o escríbelo en el buscador de Artículos para saber de qué artículo es y si ya se vendió.</p>
+      <div class="inv-rs-tools">
+        <div class="inv-chips" id="rsChips">
+          <button type="button" data-e="disponible" class="is-on">Disponibles <b>0</b></button>
+          <button type="button" data-e="vendida">Vendidas <b>0</b></button>
+          <button type="button" data-e="baja">Bajas <b>0</b></button>
+          <button type="button" data-e="">Todas <b>0</b></button>
+        </div>
+        <input type="search" id="rsSearch" class="inv-rs-search" placeholder="Buscar AVT…" autocomplete="off" spellcheck="false">
+      </div>
+      <p class="inv-caption" id="rsCount"></p>
+      <div class="inv-rs-list" id="rsList"></div>
+      <div class="staff-form-actions inv-rs-actions">
+        <button type="button" class="inv-btn-ghost" id="rsLblCfg" title="Impresora de etiquetas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg><span id="rsLblName">Impresora de etiquetas</span></button>
+        <span class="inv-rs-spacer"></span>
+        <button type="button" class="btn small" id="rsPreview">Vista previa</button>
+        <button type="button" class="btn small" id="rsCopy">Copiar números</button>
+        <button type="button" class="btn solid small" id="rsPrint">Imprimir etiquetas</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Modal: imprimir etiquetas del artículo ================= -->
+<div class="admin-modal-overlay" id="etqModal">
+  <div class="admin-modal-card inv-etq-card" role="dialog" aria-modal="true" aria-labelledby="etqTitle">
+    <div class="admin-modal-head">
+      <h3 id="etqTitle">Imprimir etiquetas</h3>
+      <button type="button" class="admin-modal-close" data-close-modal aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <div class="inv-aj-who"><strong id="etqDesc">—</strong><span id="etqClave"></span></div>
+      <p class="inv-hint" id="etqNote" hidden></p>
+      <div class="inv-etq-preview" aria-label="Así se verá la etiqueta">
+        <div class="inv-etq-lbl" id="etqLbl">
+          <div class="inv-etq-d" id="etqLblDesc"></div>
+          <div class="inv-etq-p" id="etqLblPrice"></div>
+          <svg class="inv-etq-bc" id="etqLblBc" viewBox="0 0 100 20" preserveAspectRatio="none"></svg>
+          <div class="inv-etq-c" id="etqLblCode"></div>
+        </div>
+        <small id="etqSize"></small>
+      </div>
+      <div class="staff-field">
+        <span>¿Cuántas etiquetas?</span>
+        <div class="inv-etq-qty">
+          <button type="button" class="inv-etq-step" data-step="-1" aria-label="Menos">−</button>
+          <input type="number" id="etqQty" min="1" max="500" step="1" inputmode="numeric" value="1">
+          <button type="button" class="inv-etq-step" data-step="1" aria-label="Más">+</button>
+          <button type="button" class="inv-etq-all" id="etqAll" hidden></button>
+        </div>
+      </div>
+      <p class="staff-error" id="etqError"></p>
+      <div class="staff-form-actions inv-rs-actions">
+        <button type="button" class="inv-btn-ghost" id="etqLblCfg" title="Impresora de etiquetas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg><span id="etqLblName">Impresora de etiquetas</span></button>
+        <span class="inv-rs-spacer"></span>
+        <button type="button" class="btn small" id="etqPreview">Vista previa</button>
+        <button type="button" class="btn solid small" id="etqPrint">Imprimir</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Modal: impresora de etiquetas ================= -->
+<div class="admin-modal-overlay" id="lblModal">
+  <div class="admin-modal-card inv-confirm-card inv-lbl-card" role="dialog" aria-modal="true" aria-labelledby="lblTitle">
+    <div class="admin-modal-head">
+      <h3 id="lblTitle">Impresora de etiquetas</h3>
+      <button type="button" class="admin-modal-close" data-close-modal aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <div class="inv-lbl-status" id="lblStatus">Buscando el programa de impresión…</div>
+      <div class="staff-field">
+        <span>Impresora</span>
+        <div id="lblPrinter"></div>
+      </div>
+      <div class="staff-field">
+        <span>Tipo de impresora <em>(idioma de comandos)</em></span>
+        <div class="inv-seg" id="lblLang" role="radiogroup">
+          <button type="button" data-lang="tspl">TSPL</button>
+          <button type="button" data-lang="zpl">ZPL</button>
+          <button type="button" data-lang="epl">EPL</button>
+        </div>
+        <small class="inv-hint" id="lblLangHint"></small>
+      </div>
+      <div class="staff-form-row inv-row-3">
+        <label class="staff-field"><span>Ancho (mm)</span><input type="number" id="lblW" min="20" max="110" step="1" inputmode="numeric"></label>
+        <label class="staff-field"><span>Alto (mm)</span><input type="number" id="lblH" min="10" max="100" step="1" inputmode="numeric"></label>
+        <label class="staff-field"><span>Separación (mm)</span><input type="number" id="lblGap" min="0" max="10" step="0.5" inputmode="decimal"></label>
+      </div>
+      <label class="inv-check is-inline">
+        <input type="checkbox" id="lblPriceImg" checked>
+        <span class="inv-check-box"></span>
+        <span><strong>Precio en letra grande</strong><small>Se manda como imagen (recomendado: las impresoras económicas como la EVA58 no agrandan su letra). Quítalo solo si el precio sale como un cuadro negro.</small></span>
+      </label>
+      <label class="inv-check is-inline">
+        <input type="checkbox" id="lblDirect" checked>
+        <span class="inv-check-box"></span>
+        <span><strong>Imprimir directo</strong><small>Sin ventana de impresión. Si el programa no está abierto, sale la vista previa.</small></span>
+      </label>
+      <p class="staff-error" id="lblError"></p>
+      <div class="staff-form-actions">
+        <button type="button" class="btn small" id="lblTest">Imprimir prueba</button>
+        <button type="button" class="btn solid small" id="lblSave">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Modal: eliminar ================= -->
+<div class="admin-modal-overlay" id="delModal">
+  <div class="admin-modal-card inv-confirm-card" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <div class="admin-modal-head">
+      <h3 id="delTitle">Eliminar artículo</h3>
+      <button type="button" class="admin-modal-close" data-close-modal aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <p class="inv-confirm-text" id="delText"></p>
+      <p class="staff-error" id="delError"></p>
+      <div class="staff-form-actions">
+        <button type="button" class="btn small" data-close-modal>Cancelar</button>
+        <button type="button" class="btn solid small inv-btn-danger" id="delOk">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{if .CanCost}}
+<!-- ================= Modal: límite de piezas (solo admin) ================= -->
+<div class="admin-modal-overlay" id="limModal">
+  <div class="admin-modal-card inv-limcfg-card" role="dialog" aria-modal="true" aria-labelledby="limTitle">
+    <div class="admin-modal-head">
+      <h3 id="limTitle">Límite de piezas</h3>
+      <button type="button" class="admin-modal-close" data-close-modal aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <p class="inv-limcfg-intro" id="limIntro">Si alguien agrega <b>más piezas que este número</b> de un mismo artículo en un solo movimiento (alta, entrada, fijar existencia o conteo), se le pedirá confirmar la cantidad.</p>
+      <div class="inv-limcfg-switch">
+        <span><b>Avisar cantidades fuera de lo normal</b><small>Si lo apagas, no se pide confirmación.</small></span>
+        <label class="inv-switch"><input type="checkbox" id="limOn" checked><span aria-hidden="true"></span></label>
+      </div>
+      <div class="inv-limcfg-set" id="limSet">
+        <div class="inv-limcfg-num">
+          <button type="button" class="inv-limcfg-step" data-step="-1" aria-label="Menos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+          <label><input type="number" id="limVal" min="1" max="100000" step="1" inputmode="numeric" value="50"><small>piezas por movimiento</small></label>
+          <button type="button" class="inv-limcfg-step" data-step="1" aria-label="Más"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+        <div class="inv-chips inv-limcfg-presets" id="limPresets" role="group" aria-label="Valores rápidos">
+          <button type="button" data-v="3">3</button>
+          <button type="button" data-v="10">10</button>
+          <button type="button" data-v="20">20</button>
+          <button type="button" data-v="50">50</button>
+          <button type="button" data-v="100">100</button>
+        </div>
+        <p class="inv-limcfg-example" id="limExample"></p>
+      </div>
+      <p class="staff-error" id="limError"></p>
+      <div class="staff-form-actions">
+        <button type="button" class="btn small" data-close-modal>Cancelar</button>
+        <button type="button" class="btn solid small" id="limSave">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Modal: eliminar varios artículos (solo admin) ================= -->
+<div class="admin-modal-overlay" id="artDelModal">
+  <div class="admin-modal-card inv-confirm-card" role="dialog" aria-modal="true" aria-labelledby="artDelTitle">
+    <div class="admin-modal-head">
+      <h3 id="artDelTitle">Eliminar artículos</h3>
+      <button type="button" class="admin-modal-close" data-close-modal aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <p class="inv-confirm-text" id="artDelText"></p>
+      <ul class="inv-del-list" id="artDelList"></ul>
+      <p class="inv-mv-del-warn" id="artDelWarn" hidden></p>
+      <p class="staff-error" id="artDelError"></p>
+      <div class="staff-form-actions">
+        <button type="button" class="btn small" data-close-modal>Cancelar</button>
+        <button type="button" class="btn solid small inv-btn-danger" id="artDelOk">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+</div>
+{{end}}
+
+<!-- ================= Modal: nueva categoría (como el de SICAR) ================= -->
+<div class="admin-modal-overlay" id="catModal">
+  <div class="admin-modal-card inv-confirm-card" role="dialog" aria-modal="true" aria-labelledby="catTitle">
+    <div class="admin-modal-head">
+      <h3 id="catTitle">Nueva categoría</h3>
+      <button type="button" class="admin-modal-close" data-close-modal aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <form class="staff-form" id="catForm" novalidate autocomplete="off">
+        <label class="staff-field">
+          <span>Categoría</span>
+          <input type="text" id="cNombre" maxlength="60" placeholder="Ej. PASTA GUESS ROJO">
+        </label>
+        <label class="staff-field">
+          <span>Comisión <em>(%)</em></span>
+          <input type="number" id="cComision" min="0" max="100" step="0.01" inputmode="decimal" placeholder="0">
+        </label>
+        <p class="staff-error" id="catError"></p>
+        <div class="staff-form-actions">
+          <button type="button" class="btn small" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn solid small" id="catSave">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+{{if eq .Panel "admin"}}
+<script src="/static/js/admin/sidebar.js"></script>
+<script src="/static/js/admin/userbar.js"></script>
+{{else}}
+<script src="/static/js/receptionist/sidebar-receptionist.js"></script>
+<script src="/static/js/receptionist/userbar-receptionist.js"></script>
+{{end}}
+<script src="/static/js/inventario/inventario-comun.js"></script>
+<script src="/static/js/inventario/etiquetas.js"></script>
+<script src="/static/js/inventario/articulos.js"></script>
+</body>
+</html>

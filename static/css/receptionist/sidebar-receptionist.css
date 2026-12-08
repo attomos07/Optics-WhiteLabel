@@ -1,0 +1,398 @@
+/* =========================================================
+   RECEPCIÓN SIDEBAR — copia exacta de sidebar.css (admin).
+   Solo tiene un link ("Citas"), así que la burbuja gooey y el
+   colapsar/expandir funcionan igual sin ningún cambio.
+   ========================================================= */
+/* En modo oscuro también se anima el ancho al retraer/expandir
+   (antes esta regla reemplazaba la transición y el cambio era brusco). */
+body.dark .cuenta-sidebar{ transition:width .3s var(--ease), background-color .3s var(--ease), border-color .3s var(--ease); }
+
+/* ---------- Shell compartido: sidebar + contenido ----------
+   Vive aquí (no en cada página) porque cualquier vista que use
+   {{template "receptionist-sidebar"}} necesita este layout, sin
+   importar qué otro CSS cargue. */
+.cuenta-shell{
+  max-width:1180px; margin:0 auto;
+  padding:36px 24px 90px;
+  display:flex; align-items:flex-start; gap:32px;
+}
+@media (max-width:900px){ .cuenta-shell{ flex-direction:column; padding:28px 18px 70px; gap:22px; } }
+.cuenta-main{ flex:1; min-width:0; }
+
+.cuenta-sidebar{
+  width:236px; flex-shrink:0;
+  position:sticky; top:112px; z-index:10;
+  background:var(--white);
+  border:1.5px solid var(--line);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-md);
+  padding:18px;
+  display:flex; flex-direction:column; gap:3px;
+  transition:width .3s var(--ease), background .3s var(--ease);
+}
+.cuenta-sidebar.shrink{ width:84px; }
+
+.cuenta-sidebar-toggle{
+  position:absolute; top:22px; right:-13px; z-index:6;
+  width:26px; height:26px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--blue-600); color:var(--on-accent, #fff); border:none;
+  box-shadow:0 6px 16px -4px rgba(0,0,0,.5);
+  transition:transform .3s var(--ease), background .2s var(--ease);
+}
+.cuenta-sidebar-toggle:hover{ background:var(--blue-700); }
+.cuenta-sidebar-toggle svg{ width:13px; height:13px; }
+.cuenta-sidebar.shrink .cuenta-sidebar-toggle{ transform:rotate(180deg); }
+@media (max-width:900px){ .cuenta-sidebar-toggle{ display:none; } }
+
+.cuenta-themeContainer{
+  padding:4px; margin-bottom:14px;
+  border-radius:12px;
+  overflow:hidden;
+  background:var(--blue-50);
+  flex-shrink:0;
+}
+.cuenta-themeInput{ opacity:0; width:0; height:0; position:absolute; }
+.cuenta-themeLabel{ display:flex; justify-content:space-between; position:relative; cursor:pointer; }
+.cuenta-themeType{
+  width:50%; display:flex; align-items:center; justify-content:center; gap:6px;
+  padding:10px 8px; text-align:center; z-index:1; position:relative; flex-shrink:0;
+  line-height:20px; font-size:13px; font-weight:600; color:var(--grey);
+  transition:color .2s var(--ease);
+}
+.cuenta-themeType svg{ width:16px; height:16px; }
+.cuenta-themeLabel:not(.switched) .light{ color:var(--blue-600); }
+.cuenta-themeLabel.switched .dark{ color:var(--blue-600); }
+.shrink .cuenta-themeType span{ display:none; }
+.shrink .cuenta-themeType{ width:100%; }
+.shrink .cuenta-themeLabel.switched .light{ display:none; }
+.shrink .cuenta-themeLabel:not(.switched) .dark{ display:none; }
+.cuenta-themeLabel:before{
+  content:''; position:absolute; z-index:0; display:inline-block;
+  width:calc(50% - 2px); height:calc(100% - 4px); border-radius:9px;
+  background:var(--white); box-shadow:0 2px 6px rgba(0,0,0,.08);
+  left:2px; top:50%; transform:translateY(-50%);
+  transition:left .3s ease;
+}
+.cuenta-themeLabel.switched:before{ left:50%; }
+.shrink .cuenta-themeLabel:before{ width:calc(100% - 4px); }
+.shrink .cuenta-themeLabel.switched:before{ left:2px; }
+
+.cuenta-nav-group{
+  position:relative;
+  display:flex; flex-direction:column; gap:3px;
+}
+.cuenta-nav-blob{
+  position:absolute; left:0; right:0; top:0; height:0;
+  background:var(--blue-600); border-radius:14px;
+  box-shadow:0 10px 20px -10px rgba(0,0,0,.45);
+  opacity:0;
+  transition:top .28s cubic-bezier(1,.2,.1,1.2), height .28s cubic-bezier(1,.2,.1,1.2), opacity .18s ease, left .28s var(--ease), right .28s var(--ease);
+  pointer-events:none;
+  z-index:0;
+}
+.cuenta-nav-blob.is-visible{ opacity:1; }
+
+.cuenta-nav-link{
+  display:flex; align-items:center; gap:12px;
+  padding:11px 14px; border-radius:14px;
+  font-size:13.5px; font-weight:600; color:var(--grey);
+  white-space:nowrap;
+  position:relative; z-index:1;
+  transition:color .2s var(--ease), background .2s var(--ease);
+}
+.cuenta-nav-link svg{ width:17px; height:17px; flex-shrink:0; }
+.cuenta-nav-divider{ height:1px; background:var(--line); margin:10px 6px; }
+
+.cuenta-nav-group .cuenta-nav-link.is-current{ color:var(--on-accent, #fff); }
+
+.cuenta-nav-group--plain .cuenta-nav-link:hover{ background:var(--blue-50); color:var(--ink); }
+.cuenta-nav-link.logout{ color:#c0392b; }
+.cuenta-nav-link.logout:hover{ background:#fdecea; color:#c0392b; }
+
+.cuenta-sidebar.shrink .cuenta-nav-link{ padding:11px; justify-content:center; }
+.cuenta-sidebar.shrink .cuenta-nav-link span:not(.cuenta-nav-tooltip){
+  position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);
+}
+.cuenta-nav-tooltip{
+  position:absolute; left:calc(100% + 12px); top:50%; transform:translateY(-50%) translatex(-6px);
+  background:var(--ink); color:var(--white);
+  font-size:12px; font-weight:600; white-space:nowrap;
+  padding:8px 13px; border-radius:10px;
+  opacity:0; pointer-events:none;
+  transition:opacity .2s var(--ease), transform .2s var(--ease);
+  z-index:20;
+}
+.cuenta-sidebar.shrink .cuenta-nav-link:hover .cuenta-nav-tooltip{
+  opacity:1; transform:translateY(-50%) translatex(0);
+}
+.cuenta-nav-tooltip{ display:none; }
+.cuenta-sidebar.shrink .cuenta-nav-tooltip{ display:block; }
+
+/* ---------- Sidebar pegado a la izquierda (todas las páginas) ----------
+   Igual que en Plantilla de examen: el panel ya no queda centrado en
+   1180px, usa todo el ancho y el sidebar arranca en la orilla izquierda.
+   "body .cuenta-shell" (más específico que ".cuenta-shell") para ganarle
+   a los CSS de cada página que también lo definen (base-de-datos.css,
+   citas.css, etc.) sin importar cuál se cargue después. */
+body .cuenta-shell{
+  max-width:none;
+  margin:0;
+  padding:36px 32px 90px 24px;
+}
+@media (max-width:900px){
+  body .cuenta-shell{ padding:28px 18px 70px; }
+}
+
+/* Links del sidebar sin subrayado (en páginas cuyo CSS no lo quita). */
+.cuenta-sidebar a, .cuenta-nav-link{ text-decoration:none; }
+
+/* =========================================================
+   CELULAR (≤900px): menú lateral deslizable
+   En vez de la barra horizontal que se arrastraba, hay un botón
+   de menú arriba a la izquierda y el sidebar completo entra
+   desde la izquierda sobre un fondo oscuro.
+   ========================================================= */
+.mnav-toggle, .mnav-backdrop, .mnav-head{ display:none; }
+
+@media (max-width:900px){
+  .mnav-toggle{
+    display:flex; align-items:center; justify-content:center;
+    position:fixed; top:16px; left:14px; z-index:95;
+    width:42px; height:42px; border-radius:50%;
+    background:var(--white); color:var(--ink);
+    border:1px solid var(--line); box-shadow:var(--shadow-sm);
+    transition:transform .2s var(--ease), background .2s var(--ease);
+  }
+  .mnav-toggle svg{ width:20px; height:20px; }
+  .mnav-toggle:active{ transform:scale(.92); }
+  .mnav-badge{ position:absolute; top:-3px; right:-3px; margin:0 !important; }
+
+  .mnav-backdrop{
+    display:block; position:fixed; inset:0; z-index:190;
+    background:rgba(10,10,20,.45); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+    opacity:0; pointer-events:none; transition:opacity .3s var(--ease);
+  }
+  body.mnav-open .mnav-backdrop{ opacity:1; pointer-events:auto; }
+  body.mnav-open{ overflow:hidden; }
+
+  .cuenta-sidebar,
+  .cuenta-sidebar.shrink{
+    position:fixed; top:0; left:0; bottom:0; z-index:200;
+    width:min(300px, 86vw) !important; max-width:none;
+    border-radius:0 24px 24px 0; border-left:none;
+    padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+    display:flex; flex-direction:column; gap:3px;
+    overflow-y:auto; overscroll-behavior:contain;
+    transform:translateX(-105%);
+    transition:transform .38s cubic-bezier(.22,1,.36,1), box-shadow .38s var(--ease);
+    box-shadow:none;
+    visibility:hidden;
+  }
+  /* Igual de suave en claro y en oscuro */
+  body .cuenta-sidebar, body.dark .cuenta-sidebar{
+    transition:transform .38s cubic-bezier(.22,1,.36,1), box-shadow .38s var(--ease), visibility 0s linear .38s;
+  }
+  body.mnav-open .cuenta-sidebar{ transition:transform .38s cubic-bezier(.22,1,.36,1), box-shadow .38s var(--ease), visibility 0s; }
+  body.mnav-open .cuenta-sidebar{
+    transform:none; visibility:visible;
+    box-shadow:24px 0 60px -20px rgba(0,0,0,.45);
+  }
+  .cuenta-sidebar-toggle{ display:none; }
+
+  /* Solo el botón de cerrar, a la altura de la marca. El nombre y el rol
+     ya se ven en el userbar de arriba, así que no se repiten aquí. */
+  .mnav-head{
+    display:flex; position:absolute; top:18px; right:16px; z-index:2;
+  }
+  .mnav-close{
+    width:36px; height:36px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    border:1px solid var(--line); color:var(--grey); background:var(--white);
+    transition:transform .3s var(--ease), color .2s var(--ease);
+  }
+  .mnav-close svg{ width:16px; height:16px; }
+  .mnav-close:active{ transform:rotate(90deg) scale(.9); }
+
+  /* Todo en vertical y con texto, aunque en compu estuviera colapsado. */
+  .cuenta-themeContainer{ display:block; }
+  .cuenta-sidebar.shrink .cuenta-themeType span{ display:inline; }
+  .cuenta-sidebar.shrink .cuenta-themeType{ width:50%; }
+  .cuenta-nav-group{ flex-direction:column !important; }
+  .cuenta-nav-divider{ display:block; }
+  .cuenta-nav-blob{ display:none; }
+  .cuenta-nav-link,
+  .cuenta-sidebar.shrink .cuenta-nav-link{ padding:13px 14px; justify-content:flex-start; font-size:14.5px; }
+  .cuenta-sidebar.shrink .cuenta-nav-link span:not(.cuenta-nav-tooltip){ position:static; width:auto; height:auto; overflow:visible; clip:auto; }
+  .cuenta-nav-tooltip, .cuenta-sidebar.shrink .cuenta-nav-tooltip{ display:none; }
+  .cuenta-nav-group .cuenta-nav-link.active{ background:var(--blue-600); color:var(--on-accent, #fff); }
+  .cuenta-nav-group .cuenta-nav-link:not(.active):active{ background:var(--blue-50); }
+
+  /* Cada link entra con un pequeño desfase al abrir. */
+  body.mnav-open .cuenta-nav-link{ animation:mnavLinkIn .4s var(--ease) backwards; }
+  body.mnav-open .cuenta-nav-link:nth-child(2){ animation-delay:.04s; }
+  body.mnav-open .cuenta-nav-link:nth-child(3){ animation-delay:.08s; }
+  body.mnav-open .cuenta-nav-link:nth-child(4){ animation-delay:.12s; }
+  body.mnav-open .cuenta-nav-link:nth-child(5){ animation-delay:.16s; }
+  body.mnav-open .cuenta-nav-link:nth-child(6){ animation-delay:.2s; }
+  body.mnav-open .cuenta-nav-link:nth-child(7){ animation-delay:.24s; }
+  @keyframes mnavLinkIn{ from{ opacity:0; transform:translateX(-12px); } to{ opacity:1; transform:none; } }
+
+  /* El contenido ya no deja hueco arriba para la barra vieja. */
+  body .cuenta-shell{ padding:18px 16px 70px; gap:0; align-items:stretch; }
+  .cuenta-main{ width:100%; }
+}
+@media (max-width:900px) and (prefers-reduced-motion:reduce){
+  body .cuenta-sidebar, body.dark .cuenta-sidebar{ transition:none; }
+  body.mnav-open .cuenta-nav-link{ animation:none; }
+}
+
+/* =========================================================
+   Marca arriba del cambio de tema: logo + "Panel".
+   Lleva al inicio. Con el sidebar retraído solo queda el logo.
+   ========================================================= */
+.cuenta-brand{
+  display:flex; align-items:center; gap:11px;
+  padding:4px 6px 16px; margin-bottom:14px;
+  border-bottom:1px solid var(--line);
+  color:var(--ink); text-decoration:none;
+  flex-shrink:0; overflow:hidden;
+  transition:gap .3s var(--ease), padding .3s var(--ease);
+}
+.cuenta-brand-logo{
+  width:36px; height:36px; object-fit:contain; flex-shrink:0; display:block;
+  transition:transform .3s cubic-bezier(.22,1.4,.36,1);
+}
+.cuenta-brand:hover .cuenta-brand-logo{ transform:rotate(-6deg) scale(1.06); }
+.cuenta-brand:active .cuenta-brand-logo{ transform:scale(.94); }
+.cuenta-brand-text{
+  font-size:17px; font-weight:800; letter-spacing:-.01em; line-height:1.1;
+  white-space:nowrap; overflow:hidden;
+  max-width:170px; opacity:1;
+  transition:max-width .3s var(--ease), opacity .2s var(--ease), color .2s var(--ease);
+}
+.cuenta-brand:hover .cuenta-brand-text{ color:var(--blue-600); }
+.cuenta-sidebar.shrink .cuenta-brand{ gap:0; padding-left:0; padding-right:0; justify-content:center; }
+.cuenta-sidebar.shrink .cuenta-brand-text{ max-width:0; opacity:0; }
+@media (max-width:900px){
+  /* En el menú del celular la marca va completa, aunque en compu esté retraído */
+  .cuenta-sidebar.shrink .cuenta-brand{ gap:11px; padding:4px 2px 16px; justify-content:flex-start; }
+  .cuenta-sidebar.shrink .cuenta-brand-text{ max-width:170px; opacity:1; }
+  /* Tema: los dos botones (Light / Dark) aunque en compu esté retraído */
+  .cuenta-sidebar.shrink .cuenta-themeType{ display:flex !important; width:50%; }
+  .cuenta-sidebar.shrink .cuenta-themeLabel:before{ width:calc(50% - 2px); }
+  .cuenta-sidebar.shrink .cuenta-themeLabel.switched:before{ left:50%; }
+}
+/* ---------- Todas las páginas de recepción ---------- */
+/* Campos de número sin flechitas de subir/bajar */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+input[type="number"]{ -moz-appearance:textfield; appearance:textfield; }
+
+/* Pestañas: pastilla que se desliza a la elegida (sidebar-receptionist.js) */
+.seg-auto-glow{ position:relative; }
+.seg-auto-glow > .seg-glow{
+  position:absolute; left:0; top:0; z-index:0; border-radius:100px; pointer-events:none; opacity:0;
+  background:var(--accent, var(--accent)); box-shadow:0 6px 16px -4px rgba(0,0,0,.4);
+  transition:transform .42s cubic-bezier(.22,1.25,.36,1), width .42s cubic-bezier(.22,1.25,.36,1), height .3s ease, opacity .2s ease;
+}
+.seg-auto-glow > button{ position:relative; z-index:1; background:transparent !important; box-shadow:none !important; transition:color .3s ease, transform .2s ease; }
+.seg-auto-glow > button.is-on, .seg-auto-glow > button.active{ color:#fff !important; }
+.seg-auto-glow > button:active{ transform:scale(.95); }
+.seg-auto-glow > button.seg-pop{ animation:segPop .42s cubic-bezier(.22,1.4,.36,1); }
+@keyframes segPop{ 0%{ transform:scale(.92); } 60%{ transform:scale(1.05); } 100%{ transform:scale(1); } }
+@media (prefers-reduced-motion:reduce){
+  .seg-auto-glow > .seg-glow{ transition:none; }
+  .seg-auto-glow > button.seg-pop{ animation:none; }
+}
+
+/* =========================================================
+   Pantallas bajas (laptop con barra de tareas): el sidebar nunca pasa
+   del alto de la ventana. La lista de secciones tiene su propio scroll
+   (sin barra visible): con el cursor sobre el sidebar se mueve el menú,
+   con el cursor sobre la vista se mueve la página. «Cerrar sesión»
+   queda siempre visible abajo. En pantallas grandes todo cabe y se
+   comporta igual que antes (sin scroll en el menú).
+   ========================================================= */
+@media (min-width:901px){
+  .cuenta-sidebar{ max-height:calc(100vh - 128px); max-height:calc(100dvh - 128px); }
+  .cuenta-sidebar > .cuenta-nav-group:not(.cuenta-nav-group--plain){
+    flex:1 1 auto; min-height:0;
+    overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
+    scrollbar-width:none; -ms-overflow-style:none;
+  }
+  .cuenta-sidebar > .cuenta-nav-group:not(.cuenta-nav-group--plain)::-webkit-scrollbar{ display:none; width:0; height:0; }
+  /* Pista de que hay más: el borde se desvanece arriba / abajo */
+  .cuenta-sidebar > .cuenta-nav-group.can-down{ -webkit-mask-image:linear-gradient(#000 calc(100% - 28px), transparent); mask-image:linear-gradient(#000 calc(100% - 28px), transparent); }
+  .cuenta-sidebar > .cuenta-nav-group.can-up{ -webkit-mask-image:linear-gradient(transparent, #000 28px); mask-image:linear-gradient(transparent, #000 28px); }
+  .cuenta-sidebar > .cuenta-nav-group.can-up.can-down{ -webkit-mask-image:linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image:linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+  .cuenta-sidebar > .cuenta-brand,
+  .cuenta-sidebar > .cuenta-themeContainer,
+  .cuenta-sidebar > .cuenta-nav-divider,
+  .cuenta-sidebar > .cuenta-nav-group--plain{ flex-shrink:0; }
+  /* Menú encogido: el tooltip sale por fuera de la lista con scroll
+     (sidebar-receptionist.js le pone la posición). */
+  .cuenta-sidebar.shrink .cuenta-nav-group .cuenta-nav-tooltip{ position:fixed; left:var(--tt-x, 0); top:var(--tt-y, 0); z-index:60; }
+}
+
+/* =========================================================
+   CELULAR (≤720px): filtros y pestañas en UNA sola fila deslizable
+   Antes se partían en dos o tres renglones con huecos ("Mes pasado"
+   y "Rango" solos abajo). Ahora se deslizan con el dedo a lo ancho,
+   como en las apps del banco. La elegida se centra sola al tocarla
+   (sidebar-receptionist.js) y las orillas se desvanecen cuando hay
+   más opciones ocultas a un lado.
+   ========================================================= */
+@media (max-width:720px){
+  .cf-seg, .vt-seg, .vt-chips, .cc-tabs, .vt-tabs{
+    display:flex !important; flex-wrap:nowrap !important;
+    width:auto !important; max-width:100%; align-self:stretch !important;
+    overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch; scrollbar-width:none;
+    scroll-padding-inline:16px;
+  }
+  .cf-seg::-webkit-scrollbar, .vt-seg::-webkit-scrollbar, .vt-chips::-webkit-scrollbar,
+  .cc-tabs::-webkit-scrollbar, .vt-tabs::-webkit-scrollbar{ display:none; }
+  .cf-seg > button, .vt-seg > button, .vt-chips > button, .cc-tabs > button, .vt-tabs > button{
+    flex:0 0 auto !important; white-space:nowrap;
+  }
+  .hscroll-fade-r{ -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 34px), transparent); mask-image:linear-gradient(90deg, #000 calc(100% - 34px), transparent); }
+  .hscroll-fade-l{ -webkit-mask-image:linear-gradient(90deg, transparent, #000 34px); mask-image:linear-gradient(90deg, transparent, #000 34px); }
+  .hscroll-fade-l.hscroll-fade-r{ -webkit-mask-image:linear-gradient(90deg, transparent, #000 34px, #000 calc(100% - 34px), transparent); mask-image:linear-gradient(90deg, transparent, #000 34px, #000 calc(100% - 34px), transparent); }
+}
+
+/* =========================================================
+   CELULAR (≤720px): menos amontonado en todas las vistas
+   1) Encabezado compacto: título más chico y sin la descripción
+      larga (en compu se sigue viendo).
+   2) Sin tarjeta dentro de tarjeta: las listas (Consultas, Punto
+      de venta, Ventas) usan todo el ancho; solo sus
+      renglones son tarjetas.
+   3) Resúmenes (Ventas) en una fila deslizable:
+      se ven dos y media y el resto con el dedo.
+   ========================================================= */
+@media (max-width:720px){
+  /* Título arriba y los botones (Exportar PDF, Créditos y abonos…)
+     en su propia fila debajo, no a la altura del título. */
+  .cuenta-main .admin-header, .cuenta-main .cuenta-header{
+    margin:10px 0 26px; gap:14px;
+    flex-direction:column; align-items:flex-start; flex-wrap:nowrap;
+  }
+  /* …y esos botones alineados a la derecha */
+  .cuenta-main .admin-header > :not(:first-child), .cuenta-main .cuenta-header > :not(:first-child){ align-self:flex-end; }
+  .cuenta-main .admin-header h1, .cuenta-main .cuenta-header h1{ font-size:24px; line-height:1.15; }
+  .cuenta-main .admin-header > div > p, .cuenta-main .cuenta-header > div > p,
+  .cuenta-main .admin-header > p, .cuenta-main .cuenta-header > p{ display:none; }
+
+  .cuenta-main .csl-panel, .cuenta-main .pos-products, .cuenta-main .vt-panel{
+    background:transparent; border:none; box-shadow:none; border-radius:0; padding:0; overflow:visible;
+  }
+
+  #vtStats, #cpStats{
+    display:flex !important; gap:8px; overflow-x:auto; overflow-y:hidden;
+    margin-left:-16px; margin-right:-16px; padding:2px 16px 4px;
+    scroll-snap-type:x mandatory; scroll-padding-inline:16px; scrollbar-width:none;
+  }
+  #vtStats::-webkit-scrollbar, #cpStats::-webkit-scrollbar{ display:none; }
+  #vtStats > *, #cpStats > *{ flex:0 0 42%; min-width:0; scroll-snap-align:start; }
+}

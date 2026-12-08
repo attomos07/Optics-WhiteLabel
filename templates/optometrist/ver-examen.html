@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen — Optometría · {{marca}}</title>
+<link rel="icon" href="/marca/logo-panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/optometrist/userbar-optometrist.css">
+<link rel="stylesheet" href="/static/css/optometrist/sidebar-optometrist.css">
+<link rel="stylesheet" href="/static/css/optometrist/examen-vista.css">
+<link rel="stylesheet" href="/static/css/optometrist/examen-render.css">
+<link rel="stylesheet" href="/static/css/optometrist/wl-theme.css">
+</head>
+<body class="cuenta-body" data-exam-id="{{.ExamID}}">
+
+{{template "optometrist-userbar" .}}
+
+<div class="cuenta-shell">
+  {{template "optometrist-sidebar" .}}
+
+  <main class="cuenta-main">
+    <div class="cuenta-header admin-header-row">
+      <div>
+        <h1>Examen</h1>
+        <p id="examMeta" class="exf-meta"></p>
+      </div>
+      <div class="admin-header-actions">
+        <a href="/optometrist/examen-vista" class="btn thin">Volver</a>
+        <a href="/optometrist/examen-vista/nuevo?edit={{.ExamID}}" class="btn thin">Editar</a>
+        <a href="/optometrist/ordenes-lab/nueva?examId={{.ExamID}}" class="btn thin">Orden de laboratorio</a>
+        <a href="/optometrist/garantias/nueva?examId={{.ExamID}}" class="btn thin">Garantía</a>
+        <a href="#" class="btn thin" id="formatToggleLink">Ver como hoja</a>
+        <button type="button" class="btn thin" id="printExamBtn">Imprimir</button>
+        <button type="button" class="btn solid thin" id="exportExamPdfBtn">Exportar PDF</button>
+      </div>
+    </div>
+
+    <p class="tpl-status" id="examStatus"></p>
+
+    <div class="exf-canvas-wrap">
+      <div id="examCanvas"></div>
+      <div class="exf-hoja-meta" id="examHojaMeta" hidden>
+        <div class="exf-hoja-name" id="examHojaName"></div>
+        <div class="exf-hoja-date" id="examHojaDate"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+<script src="/static/js/optometrist/sidebar-optometrist.js"></script>
+<script src="/static/js/optometrist/userbar-optometrist.js"></script>
+<script src="/static/js/optometrist/examen-render.js"></script>
+<script src="/static/js/optometrist/ver-examen.js"></script>
+</body>
+</html>

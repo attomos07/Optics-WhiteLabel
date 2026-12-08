@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mis pedidos — {{marca}}</title>
+<link rel="icon" href="/marca/logo-panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/client/userbar.css">
+<link rel="stylesheet" href="/static/css/client/sidebar.css">
+<link rel="stylesheet" href="/static/css/client/mis-pedidos.css">
+<link rel="stylesheet" href="/static/css/client/cuenta-movil.css">
+<link rel="stylesheet" href="/static/css/client/wl-theme.css">
+</head>
+<body class="cuenta-body">
+
+{{template "userbar" .}}
+
+<div class="cuenta-shell">
+  {{template "sidebar" .}}
+
+  <main class="cuenta-main">
+    <div class="cuenta-header">
+      <h1>Mis pedidos</h1>
+      <p>Historial y estado de tus compras en {{marca}}.</p>
+    </div>
+
+    <div class="cuenta-stats" id="cuentaStats">
+      <div class="cuenta-stat-wrap">
+        <div class="cuenta-stat-card"><div class="wl-ring" style="--c:#2f5bff"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg></span></div><div class="wl-stat-txt"><div class="num">0</div><div class="label">Pedidos totales</div></div></div>
+      </div>
+      <div class="cuenta-stat-wrap">
+        <div class="cuenta-stat-card"><div class="wl-ring" style="--c:#f59e0b"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span></div><div class="wl-stat-txt"><div class="num">0</div><div class="label">En proceso</div></div></div>
+      </div>
+      <div class="cuenta-stat-wrap">
+        <div class="cuenta-stat-card"><div class="wl-ring" style="--c:#22c55e"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></span></div><div class="wl-stat-txt"><div class="num">0</div><div class="label">Entregados</div></div></div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Todos los pedidos</h2>
+      </div>
+      <div class="panel-body no-pad">
+        <div class="order-list" id="orderList"></div>
+        <div class="orders-empty" id="ordersEmpty" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <h3>Aún no tienes pedidos</h3>
+          <p>Cuando compres algo en la tienda, tu historial va a aparecer aquí.</p>
+          <a href="/eccomerce" class="btn small solid">Ir a la tienda</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+<script src="/static/js/client/sidebar.js"></script>
+<script src="/static/js/client/userbar.js"></script>
+<script src="/static/js/client/mis-pedidos.js"></script>
+</body>
+</html>

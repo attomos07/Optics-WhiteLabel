@@ -1,0 +1,340 @@
+/* =========================================================
+   RECEPCIÓN — Ventas
+   Se apoya en citas-recepcion.css (tokens, .admin-panel, .btn,
+   .search-box, modales).
+   ========================================================= */
+.vt-page [hidden], .vt-detail-card [hidden]{ display:none !important; }
+
+/* Resumen */
+.vt-stats{ display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:12px; margin-bottom:20px; }
+.vt-stat{
+  padding:14px 16px; border-radius:var(--radius-md, 18px); background:var(--white); border:1px solid var(--line);
+  display:flex; flex-direction:column; gap:4px; min-width:0;
+  animation:dayItemIn .35s var(--ease) backwards;
+}
+.vt-stat:nth-child(2){ animation-delay:.03s; } .vt-stat:nth-child(3){ animation-delay:.06s; }
+.vt-stat:nth-child(4){ animation-delay:.09s; } .vt-stat:nth-child(5){ animation-delay:.12s; } .vt-stat:nth-child(6){ animation-delay:.15s; }
+.vt-stat small{ font-size:10.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.vt-stat strong{ font-family:var(--font); font-size:21px; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.vt-stat.is-cash strong{ color:#1f7a3d; }
+.vt-stat.is-credit strong{ color:#a3231b; }
+.vt-stat.is-owes{ background:#fffaf0; border-color:#f0d68f; }
+.vt-stat.is-owes strong{ color:#8a6a12; }
+body.dark .vt-stat.is-cash strong{ color:#6ee7a6; }
+body.dark .vt-stat.is-credit strong{ color:#ff8b7d; }
+body.dark .vt-stat.is-owes{ background:rgba(255,193,7,.1); border-color:rgba(255,193,7,.35); }
+body.dark .vt-stat.is-owes strong{ color:#ffd36e; }
+
+/* Filtros */
+.vt-panel{ padding:18px 20px 20px; }
+.vt-filters{ display:flex; flex-direction:column; gap:12px; }
+.vt-filters-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.vt-search-box{ flex:1; min-width:220px; max-width:none; }
+.vt-seg{ display:flex; flex-wrap:wrap; gap:4px; padding:4px; border-radius:100px; background:var(--accent-soft); align-self:flex-start; }
+.vt-seg button{
+  padding:8px 14px; border:0; border-radius:100px; background:transparent; cursor:pointer;
+  font-family:var(--sans); font-size:12.5px; font-weight:700; color:var(--muted);
+  transition:background .2s var(--ease), color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.vt-seg button:hover{ color:var(--accent); }
+.vt-seg button.is-on{ background:var(--accent); color:#fff; box-shadow:0 6px 16px -4px rgba(0,0,0,.4); }
+.vt-range{ display:flex; gap:10px; flex-wrap:wrap; animation:dayItemIn .25s var(--ease); }
+.vt-range label{ display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700; color:var(--muted); }
+.vt-range input{
+  padding:9px 12px; border:1px solid var(--line); border-radius:12px; background:var(--white); color:var(--ink);
+  font-family:var(--sans); font-size:13px; font-weight:600;
+}
+.vt-range input:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-soft); }
+body.dark .vt-range input{ color-scheme:dark; }
+.vt-chips{ display:flex; gap:6px; flex-wrap:wrap; }
+.vt-chips button{
+  padding:8px 13px; border-radius:100px; border:1.5px solid var(--line); background:var(--white); cursor:pointer;
+  font-family:var(--sans); font-size:12.5px; font-weight:700; color:var(--ink);
+  transition:background .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease);
+}
+.vt-chips button:hover{ border-color:var(--accent-border); }
+.vt-chips button.is-on{ background:var(--ink); border-color:var(--ink); color:var(--white); }
+
+.vt-caption{ font-size:12px; font-weight:600; color:var(--muted); margin:14px 2px 8px; min-height:16px; }
+
+/* Tabla */
+.vt-table-wrap{ border:1px solid var(--line); border-radius:16px; overflow:auto; max-height:calc(100vh - 360px); min-height:120px; }
+.vt-table{ width:100%; border-collapse:collapse; font-size:12.5px; }
+.vt-table th{
+  position:sticky; top:0; z-index:2; background:var(--white); text-align:left; padding:10px 9px; white-space:nowrap;
+  font-size:10.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; border-bottom:1px solid var(--line);
+}
+.vt-table td{ padding:9px 9px; border-bottom:1px solid var(--line); color:var(--ink); white-space:nowrap; vertical-align:middle; }
+.vt-table .num{ text-align:right; font-variant-numeric:tabular-nums; }
+.vt-table tbody tr{ cursor:pointer; transition:background .15s var(--ease); animation:dayItemIn .3s var(--ease) backwards; animation-delay:calc(var(--i, 0) * 18ms); }
+.vt-table tbody tr:hover td{ background:var(--accent-soft); }
+.vt-table tbody.is-loading{ opacity:.45; transition:opacity .2s; }
+.vt-table td small{ display:block; font-size:11px; color:var(--muted); }
+.vt-client{ font-weight:700; white-space:normal !important; min-width:150px; }
+.vt-client small{ font-weight:500; }
+.vt-cash{ color:#1f7a3d !important; font-weight:600; }
+.vt-credit{ color:#a3231b !important; font-weight:600; }
+.vt-owes b{ color:#8a6a12; }
+body.dark .vt-cash{ color:#6ee7a6 !important; }
+body.dark .vt-credit{ color:#ff8b7d !important; }
+body.dark .vt-owes b{ color:#ffd36e; }
+.vt-zero{ color:var(--line); }
+.vt-table.hide-otros .c-otros{ display:none; }
+.vt-table tfoot td{
+  position:sticky; bottom:0; background:var(--accent-soft); font-weight:700; border-top:1.5px solid var(--line); border-bottom:none;
+}
+.vt-chip{ display:inline-block; font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:100px; }
+.vt-chip.is-pagada{ background:#dff3e4; color:#1f7a3d; }
+.vt-chip.is-debe{ background:#fdf1d6; color:#8a6a12; }
+.vt-chip.is-vencida{ background:#fbe0e0; color:#a3231b; }
+.vt-empty{ text-align:center; padding:36px 20px; font-size:13.5px; color:var(--muted); }
+
+/* Detalle */
+.vt-detail-card{ max-width:720px; }
+.vt-d-head{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+.vt-d-head div{ display:flex; flex-direction:column; gap:3px; min-width:0; }
+.vt-d-head small{ font-size:10.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+.vt-d-head strong{ font-size:13px; color:var(--ink); }
+.vt-d-section{ margin-top:14px; }
+.vt-d-section h4, .vt-d-box h4{ font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin:0 0 8px; }
+.vt-d-table{ width:100%; border-collapse:collapse; font-size:12.5px; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+.vt-d-table th{ text-align:left; padding:8px 10px; font-size:10.5px; color:var(--muted); text-transform:uppercase; background:var(--accent-soft); }
+.vt-d-table td{ padding:8px 10px; border-top:1px solid var(--line); color:var(--ink); }
+.vt-d-table .num{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.vt-clave{ font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:10.5px; font-weight:700; color:var(--accent); }
+.vt-d-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; margin-top:14px; }
+.vt-d-box{ padding:14px; border-radius:14px; border:1px solid var(--line); }
+.vt-d-box h5{ font-size:11px; font-weight:700; color:var(--muted); margin:12px 0 6px; text-transform:uppercase; letter-spacing:.04em; }
+.vt-d-row{ display:flex; justify-content:space-between; gap:10px; padding:4px 0; font-size:13px; color:var(--muted); }
+.vt-d-row span:last-child, .vt-d-row strong{ color:var(--ink); font-variant-numeric:tabular-nums; }
+.vt-d-row.is-total{ border-bottom:1px solid var(--line); padding-bottom:8px; margin-bottom:4px; }
+.vt-d-row.is-total strong{ font-size:16px; }
+.vt-d-row.is-credit strong{ color:#a3231b; }
+.vt-d-row.is-owes strong{ color:#8a6a12; font-size:15px; }
+.vt-d-row .is-overdue{ color:#b42318 !important; font-weight:700; }
+.vt-d-abono{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:7px 0; border-top:1px dashed var(--line); font-size:12.5px; color:var(--ink); }
+.vt-d-abono small{ display:block; font-size:11px; color:var(--muted); }
+.vt-d-abono.is-cancelled{ opacity:.55; text-decoration:line-through; }
+.vt-d-none{ font-size:12px; color:var(--muted); }
+.vt-d-link{ display:block; margin-top:10px; font-size:12px; font-weight:700; color:var(--accent); text-decoration:none; }
+.vt-d-link:hover{ text-decoration:underline; }
+.vt-detail-card .staff-form-actions .btn{ display:inline-flex; align-items:center; gap:7px; }
+.vt-detail-card .staff-form-actions svg{ width:15px; height:15px; }
+
+@media (max-width:1280px){
+  .vt-stats{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+}
+@media (max-width:720px){
+  .vt-stats{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; }
+  .vt-stat strong{ font-size:17px; }
+  .vt-panel{ padding:14px; }
+  .vt-seg{ align-self:stretch; }
+  .vt-seg button{ flex:1 1 auto; padding:8px 10px; }
+  .vt-table-wrap{ max-height:none; }
+  .vt-d-head{ grid-template-columns:1fr 1fr; }
+  .vt-range input{ font-size:16px; }
+}
+.vt-rastreo{ display:block; margin-top:2px; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:10.5px; color:var(--muted); word-break:break-word; }
+
+/* ---------- Pedido (clave de rastreo) ---------- */
+.vt-ped{ display:inline-flex; align-items:center; gap:6px; font-size:10.5px; font-weight:700; padding:3px 9px 3px 7px; border-radius:100px;
+  color:var(--c); background:color-mix(in srgb, var(--c) 13%, transparent); white-space:nowrap; }
+.vt-ped i{ width:7px; height:7px; border-radius:50%; background:var(--c); }
+.vt-ped-cell small{ display:block; margin-top:3px; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:10.5px; color:var(--muted); }
+.vt-d-pedido{ display:flex; gap:12px; align-items:stretch; flex-wrap:wrap; margin:0 0 16px; padding:14px 16px; border-radius:var(--radius-md, 14px);
+  border:1.5px solid var(--accent-border, var(--line)); background:var(--accent-soft); }
+.vt-d-pedido small{ display:block; font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+.vt-ped-main{ flex:1 1 220px; min-width:0; }
+.vt-ped-code{ display:block; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:22px; font-weight:800; color:var(--accent); letter-spacing:.04em; }
+.vt-ped-main a{ font-size:12px; font-weight:600; color:var(--accent); text-decoration:none; }
+.vt-ped-main a:hover{ text-decoration:underline; }
+.vt-ped-status{ flex:0 1 220px; display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
+.vt-ped-status select{ width:100%; padding:7px 10px; border-radius:10px; border:1.5px solid var(--line); background:var(--white); color:var(--ink); font:600 13px var(--sans); }
+.vt-ped-empty{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; }
+.vt-ped-empty span{ font-size:13px; color:var(--muted); }
+.vt-tabs{ display:inline-flex; gap:4px; padding:4px; margin:0 0 14px; border-radius:100px; background:var(--accent-soft); }
+.vt-tabs button{ border:none; background:none; padding:7px 16px; border-radius:100px; font:700 12.5px var(--sans); color:var(--muted); cursor:pointer; }
+.vt-tabs button.is-on{ background:var(--accent); color:#fff; box-shadow:0 6px 14px -6px rgba(0,0,0,.45); }
+.vt-ticket-wrap{ display:flex; justify-content:center; padding:18px; border-radius:var(--radius-md, 14px); background:#eceef4; max-height:60vh; overflow:auto; }
+body.dark .vt-ticket-wrap{ background:rgba(255,255,255,.06); }
+.vt-ticket .tk{ box-shadow:0 14px 30px -18px rgba(10,14,56,.5); }
+.vt-ticket-link{ margin:10px 0 0; font-size:12.5px; color:var(--muted); text-align:center; }
+.vt-ticket-link a, .vt-linkbtn{ color:var(--accent); font-weight:700; }
+.vt-linkbtn{ border:none; background:none; padding:0; cursor:pointer; font:inherit; font-weight:700; }
+.vt-wa{ display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap; margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
+.vt-wa-field{ flex:1 1 180px; display:flex; flex-direction:column; gap:5px; }
+.vt-wa-field span{ font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+.vt-wa-field input{ padding:9px 12px; border-radius:10px; border:1.5px solid var(--line); background:var(--white); color:var(--ink); font:600 14px var(--sans); }
+.vt-wa-field input.is-bad{ border-color:#e5484d; animation:vtShake .3s; }
+@keyframes vtShake{ 25%{ transform:translateX(-4px); } 75%{ transform:translateX(4px); } }
+.vt-wa-btn{ display:inline-flex; align-items:center; gap:8px; background:#25d366 !important; border-color:#25d366 !important; color:#fff !important; }
+.vt-wa-btn svg{ width:17px; height:17px; }
+
+/* Detalle: columna "Clave de rastreo" (número AVT de la pieza vendida) */
+.vt-d-table-wrap{ overflow-x:auto; border-radius:12px; }
+.vt-rs-cell{ white-space:nowrap; }
+.vt-rs-code{ display:inline-block; margin:1px 4px 1px 0; padding:2px 7px; border-radius:6px; background:#eef7f0; color:#1f7a3d;
+  font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:11px; font-weight:700; letter-spacing:.02em; }
+body.dark .vt-rs-code{ background:rgba(46,204,113,.14); color:#6fe0a0; }
+.vt-desc{ display:block; font-size:10.5px; color:var(--muted); }
+.vt-d-table .vt-clave{ white-space:nowrap; }
+
+/* Ventas canceladas */
+.vt-table tbody tr.is-cancelada td{ color:var(--muted); }
+.vt-table tbody tr.is-cancelada td b{ text-decoration:line-through; }
+.vt-chip.is-cancelada{ background:#eceef3; color:#5b6475; }
+body.dark .vt-chip.is-cancelada{ background:rgba(255,255,255,.08); color:#aab0bd; }
+.vt-cancel-info{ margin:0 0 14px; padding:12px 14px; border-radius:12px; background:#fdecea; color:#8f1d14; font-size:13px; line-height:1.5; }
+.vt-cancel-info small{ color:#a8473f; }
+body.dark .vt-cancel-info{ background:rgba(231,76,60,.14); color:#ffb4aa; }
+.vt-cancel-box{ margin-top:14px; padding:14px; border:1.5px solid #f3b4ad; border-radius:14px; background:#fff7f6; }
+body.dark .vt-cancel-box{ background:rgba(231,76,60,.08); border-color:rgba(231,76,60,.4); }
+.vt-cancel-box label{ display:flex; flex-direction:column; gap:6px; font-size:12px; font-weight:700; color:var(--ink); }
+.vt-cancel-box input{ padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--white); color:var(--ink); font-family:var(--sans); font-size:13px; }
+.vt-cancel-note{ margin:8px 0 0; font-size:12px; color:var(--muted); }
+.vt-cancel-actions{ display:flex; justify-content:flex-end; gap:8px; margin-top:10px; flex-wrap:wrap; }
+/* Eliminar ticket de prueba (solo admin) */
+.vt-del-title{ margin:0 0 4px; font-size:13.5px; color:#8f1d14; }
+body.dark .vt-del-title{ color:#ffb4aa; }
+.vt-del-check{ display:flex !important; flex-direction:row !important; align-items:flex-start; gap:10px !important; margin-top:12px; cursor:pointer; }
+.vt-del-check input{ width:17px; height:17px; margin-top:1px; accent-color:#c0392b; flex:none; padding:0 !important; }
+.vt-del-check span{ display:flex; flex-direction:column; gap:2px; }
+.vt-del-check small{ font-weight:500; color:var(--muted); font-size:12px; }
+.staff-form-actions .vt-del-open{ margin-right:auto; }
+.btn.vt-btn-danger{ background:#c0392b; border-color:#c0392b; color:#fff; }
+.btn.vt-btn-danger-ghost{ border-color:#e3a39b; color:#b42318; margin-right:auto; }
+
+/* ---------- Animación de los filtros de periodo ---------- */
+.vt-seg{ position:relative; }
+.vt-seg-glow{ display:none; }
+.vt-seg.has-glow .vt-seg-glow{
+  display:block; position:absolute; left:0; top:0; z-index:0; border-radius:100px; background:var(--accent);
+  box-shadow:0 6px 16px -4px rgba(0,0,0,.45); pointer-events:none;
+  transition:transform .42s cubic-bezier(.22,1.25,.36,1), width .42s cubic-bezier(.22,1.25,.36,1), height .3s ease, opacity .2s ease;
+}
+.vt-seg.has-glow button{ position:relative; z-index:1; background:transparent !important; box-shadow:none !important; transition:color .3s ease, transform .2s ease; }
+.vt-seg.has-glow button.is-on{ color:#fff; }
+.vt-seg button:active{ transform:scale(.95); }
+.vt-seg button.is-pop{ animation:vtSegPop .42s cubic-bezier(.22,1.4,.36,1); }
+@keyframes vtSegPop{ 0%{ transform:scale(.92); } 60%{ transform:scale(1.06); } 100%{ transform:scale(1); } }
+.vt-table-wrap.is-swap, .vt-stats.is-swap{ animation:vtSwap .38s ease; }
+@keyframes vtSwap{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce){
+  .vt-seg.has-glow .vt-seg-glow{ transition:none; }
+  .vt-seg button.is-pop, .vt-table-wrap.is-swap, .vt-stats.is-swap{ animation:none; }
+}
+
+/* ---------- Exportar PDF ---------- */
+.vt-export-btn{ display:inline-flex; align-items:center; gap:6px; }
+.vt-export-btn svg{ width:15px; height:15px; }
+.vt-export-card{ max-width:460px; width:calc(100% - 32px); }
+.vt-export-card .admin-modal-body{ display:flex; flex-direction:column; gap:14px; }
+.vt-export-hint{ margin:0; font-size:13px; opacity:.8; line-height:1.45; }
+.vt-export-seg{ align-self:stretch; }
+.vt-export-seg button{ flex:1 1 auto; }
+.vt-export-pick label{ display:flex; flex-direction:column; gap:6px; font-size:13px; font-weight:600; }
+.vt-export-pick label[hidden], .vt-export-pick p[hidden]{ display:none; }
+.vt-export-pick input{
+  padding:10px 12px; border-radius:12px; border:1px solid var(--border, #e2e2e2); background:var(--surface, #fff);
+  color:inherit; font:inherit; font-weight:500;
+}
+.vt-export-actual{ margin:0; font-size:13px; }
+.vt-export-range{ margin:0; padding:10px 12px; border-radius:12px; background:var(--accent-soft); font-size:13px; }
+body.dark .vt-export-pick input{ color-scheme:dark; background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.14); }
+.vt-ped-status .av-select{ width:100%; min-width:180px; }
+
+/* Ventas — barra de scroll del panel (delgada, redondeada, del color de las líneas) */
+.vt-table-wrap, .vt-ticket-wrap, .vt-d-table-wrap{ scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
+.vt-table-wrap::-webkit-scrollbar, .vt-ticket-wrap::-webkit-scrollbar, .vt-d-table-wrap::-webkit-scrollbar{ width:6px; height:6px; }
+.vt-table-wrap::-webkit-scrollbar-track, .vt-ticket-wrap::-webkit-scrollbar-track, .vt-d-table-wrap::-webkit-scrollbar-track{ background:transparent; }
+.vt-table-wrap::-webkit-scrollbar-thumb, .vt-ticket-wrap::-webkit-scrollbar-thumb, .vt-d-table-wrap::-webkit-scrollbar-thumb{ background:var(--line); border-radius:100px; }
+.vt-table-wrap::-webkit-scrollbar-thumb:hover, .vt-ticket-wrap::-webkit-scrollbar-thumb:hover, .vt-d-table-wrap::-webkit-scrollbar-thumb:hover{ background:var(--blue-300, #cfcfcf); }
+.vt-table-wrap::-webkit-scrollbar-corner, .vt-ticket-wrap::-webkit-scrollbar-corner, .vt-d-table-wrap::-webkit-scrollbar-corner{ background:transparent; }
+
+/* =========================================================
+   CELULAR (≤720px): cada venta es una tarjeta en vez de un renglón
+   de 14 columnas que había que deslizar de lado. Se ve lo que se
+   busca de un vistazo (cliente, total, ticket, fecha, estado y lo
+   que debe); el desglose de pagos está en el detalle al tocarla.
+   ========================================================= */
+@media (max-width:720px){
+  .vt-panel > .vt-table-wrap{ border:none; border-radius:0; overflow:visible; min-height:0; max-height:none; }
+  #vtTable, #vtTable tbody{ display:block; }
+  #vtTable thead, #vtTable tfoot{ display:none !important; }
+  #vtTable tbody{ display:flex; flex-direction:column; gap:8px; }
+  #vtTable tbody tr{
+    display:grid; grid-template-columns:auto 1fr auto;
+    grid-template-areas:"cli cli tot" "tk fe est" "ped ped owe";
+    align-items:center; column-gap:10px; row-gap:5px;
+    padding:12px 14px; border:1.5px solid var(--line); border-radius:16px; background:var(--white);
+  }
+  #vtTable tbody tr:active{ background:var(--accent-soft); }
+  #vtTable tbody td{ padding:0; border:none; white-space:normal; background:none !important; min-width:0; }
+  #vtTable tbody td:nth-child(n+5):nth-child(-n+11){ display:none; }
+  #vtTable tbody td:nth-child(1){ grid-area:tk; font-size:11.5px; color:var(--muted); }
+  #vtTable tbody td:nth-child(1) b{ font-weight:700; }
+  #vtTable tbody td:nth-child(1)::before{ content:'#'; }
+  #vtTable tbody td:nth-child(2){ grid-area:fe; font-size:11.5px; color:var(--muted); }
+  #vtTable tbody td:nth-child(2) small, #vtTable tbody td:nth-child(2) .vt-date{ display:inline; font-size:11.5px; color:var(--muted); }
+  #vtTable tbody td:nth-child(2) small::before{ content:' · '; }
+  #vtTable tbody td:nth-child(3){ grid-area:cli; font-size:14px; font-weight:700; overflow:hidden; }
+  #vtTable tbody td:nth-child(3) small{ font-weight:500; margin-top:1px; }
+  #vtTable tbody td:nth-child(4){ grid-area:tot; font-family:var(--font); font-size:17px; align-self:start; }
+  #vtTable tbody td:nth-child(12){ grid-area:owe; text-align:right; font-size:12px; }
+  #vtTable tbody td:nth-child(12)::before{ content:'Debe '; font-weight:600; color:var(--muted); }
+  #vtTable tbody td:nth-child(12):has(.vt-zero){ display:none; }
+  #vtTable tbody td:nth-child(13){ grid-area:est; justify-self:end; }
+  #vtTable tbody td:nth-child(14){ grid-area:ped; }
+  #vtTable tbody td:nth-child(14):not(:has(.vt-ped)){ display:none; }
+  #vtTable tbody td:nth-child(14) small{ display:inline; margin-left:6px; }
+}
+
+/* Celular — Rango de fechas: dos columnas iguales, etiqueta arriba */
+@media (max-width:720px){
+  .vt-range:not([hidden]){ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+  .vt-range label{ flex-direction:column; align-items:stretch; gap:6px; min-width:0;
+    font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; }
+  .vt-range label > span{ padding-left:4px; }
+  .vt-range .cf-dp{ width:100%; }
+  .vt-range .cb-datepicker-trigger{ padding:10px 12px; font-size:13.5px; }
+  .vt-range label:last-child .cb-datepicker-menu{ left:auto; right:0; transform-origin:top right; }
+}
+
+/* =========================================================
+   CELULAR — Ventas: orden y espaciado
+   (misma lógica que optometría / inventario / admin)
+   ========================================================= */
+@media (max-width:620px){
+  html, body.cuenta-body{ overflow-x:clip; }
+  .vt-page > .admin-header{ flex-direction:column; align-items:stretch; gap:18px; margin-bottom:22px; }
+  .vt-page > .admin-header .vt-export-btn{ width:100%; justify-content:center; min-height:46px; }
+  .vt-stats{ gap:10px; margin-bottom:22px; }
+  .vt-panel{ padding:18px 16px; }
+  .vt-panel .search-box{ max-width:none; min-width:0; width:100%; }
+  .vt-panel .search-box-inner{ padding:12px 14px; }
+  .vt-panel .search-box-inner input{ font-size:16px; } /* iOS hace zoom si es menor a 16px */
+  #vtTable tbody{ gap:10px; }
+  #vtTable tbody tr{ padding:14px 16px; row-gap:7px; }
+}
+/* =========================================================
+   CELULAR (≤620px): filtros como en Citas / Dashboard
+   Todas las opciones visibles, sin deslizar ni textos cortados:
+   - Periodo: 2 filas de 3.
+   - Estado: 3 arriba y 2 abajo, llenando el ancho.
+   ========================================================= */
+@media (max-width:620px){
+  #vtPeriod.vt-seg,
+  #vtEstado.vt-chips{
+    display:grid !important; width:100% !important; overflow:visible;
+    -webkit-mask-image:none !important; mask-image:none !important;
+  }
+  #vtPeriod.vt-seg{ grid-template-columns:repeat(3, minmax(0,1fr)); gap:4px; border-radius:20px; }
+  #vtEstado.vt-chips{ grid-template-columns:repeat(6, minmax(0,1fr)); gap:6px; }
+  #vtEstado.vt-chips > button{ grid-column:span 2; }
+  #vtEstado.vt-chips > button:nth-child(n+4){ grid-column:span 3; }
+  #vtPeriod.vt-seg > button,
+  #vtEstado.vt-chips > button{
+    min-width:0; min-height:38px; padding:8px 4px; font-size:12.5px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center;
+  }
+}

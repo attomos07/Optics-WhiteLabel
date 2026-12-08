@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{if eq .Doc "garantia"}}Garantía{{else}}Orden de laboratorio{{end}} — Optometría · {{marca}}</title>
+<link rel="icon" href="/marca/logo-panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/optometrist/userbar-optometrist.css">
+<link rel="stylesheet" href="/static/css/optometrist/sidebar-optometrist.css">
+<link rel="stylesheet" href="/static/css/optometrist/examen-vista.css">
+<link rel="stylesheet" href="/static/css/optometrist/examen-render.css">
+<link rel="stylesheet" href="/static/css/optometrist/examen-modal.css">
+<link rel="stylesheet" href="/static/css/optometrist/av-select.css">
+<link rel="stylesheet" href="/static/css/optometrist/av-pager.css">
+<link rel="stylesheet" href="/static/css/optometrist/ventas-pendientes.css">
+<link rel="stylesheet" href="/static/css/optometrist/wl-theme.css">
+</head>
+<body class="cuenta-body" data-doc="{{.Doc}}">
+
+{{template "optometrist-userbar" .}}
+
+<div class="cuenta-shell">
+  {{template "optometrist-sidebar" .}}
+
+  <main class="cuenta-main">
+    {{/* Orden de laboratorio o Garantía: la lista de las
+         hojas llenadas y el botón para llenar una nueva (solo esa hoja). */}}
+    <div class="cuenta-header admin-header-row">
+      <div>
+        {{if eq .Doc "garantia"}}
+        <h1>Garantía</h1>
+        <p>Las hojas de garantía de los lentes. Elige al paciente para traer sus datos.</p>
+        {{else}}
+        <h1>Orden de laboratorio</h1>
+        <p>Las hojas que se mandan al laboratorio. Al elegir al paciente se trae la graduación de su último examen.</p>
+        {{end}}
+      </div>
+      <a href="/optometrist/{{if eq .Doc "garantia"}}garantias{{else}}ordenes-lab{{end}}/nueva" class="btn thin" id="newDocBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> {{if eq .Doc "garantia"}}Nueva garantía{{else}}Nueva orden{{end}}</a>
+    </div>
+
+    <p class="tpl-status" id="docStatus"></p>
+
+    {{if ne .Doc "garantia"}}
+    <!-- Ventas de recepción que esperan su orden de laboratorio -->
+    <section class="panel vp-panel" id="vpPanel" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>Ventas por hacer orden de laboratorio <span class="vp-count" id="vpCount">0</span></h2>
+          <p>Lo que vendió recepción. Revisa el ticket y haz la orden: al guardarla le llega sola al laboratorio en su tablero.</p>
+        </div>
+      </div>
+      <div class="vp-list" id="vpList"></div>
+    </section>
+    {{end}}
+
+    <div class="ev-stats ev-stats--doc" id="docStats">
+      <div class="ev-stat"><span class="ev-stat-label">Hoy</span><strong class="ev-stat-value" id="dsToday">—</strong><span class="ev-stat-sub" id="dsTodaySub"></span></div>
+      <div class="ev-stat"><span class="ev-stat-label">Este mes</span><strong class="ev-stat-value" id="dsMonth">—</strong><span class="ev-stat-sub" id="dsMonthSub"></span></div>
+      <div class="ev-stat"><span class="ev-stat-label">Total</span><strong class="ev-stat-value" id="dsTotal">—</strong><span class="ev-stat-sub">{{if eq .Doc "garantia"}}garantías registradas{{else}}órdenes registradas{{end}}</span></div>
+      <div class="ev-stat ev-stat--staff">
+        <span class="ev-stat-label">Este mes · por optometrista</span>
+        <ul class="ev-staff-list" id="dsStaff"><li class="ev-staff-empty">—</li></ul>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>{{if eq .Doc "garantia"}}Garantías recientes{{else}}Órdenes recientes{{end}}</h2>
+          <p id="docCount">Cargando…</p>
+        </div>
+      </div>
+
+      <div class="exam-search-row">
+        <div class="search-box">
+          <div class="search-box-glow"></div>
+          <div class="search-box-inner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="docSearch" placeholder="{{if eq .Doc "garantia"}}Buscar por paciente...{{else}}Buscar por paciente o Nº...{{end}}">
+          </div>
+        </div>
+        <div class="ev-filters">
+          <label class="ev-select">
+            <span>Periodo</span>
+            <select id="docPeriod" data-av-select>
+              <option value="all">Todo</option>
+              <option value="today">Hoy</option>
+              <option value="week">Esta semana</option>
+              <option value="month">Este mes</option>
+            </select>
+          </label>
+          <label class="ev-select">
+            <span>Optometrista</span>
+            <select id="docStaff" data-av-select><option value="">Todos</option></select>
+          </label>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="exam-table doc-table is-docs">
+          <thead>
+            <tr>
+              <th class="doc-col-folio">Nº</th>
+              <th>Paciente</th>
+              <th>Fecha</th>
+              {{if eq .Doc "garantia"}}<th>Servicio</th>{{else}}<th>Graduación</th>{{end}}
+              <th>Realizó</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="docList"></tbody>
+        </table>
+      </div>
+      <div id="docPager"></div>
+      <div class="empty-state" id="docEmpty" style="display:none;"></div>
+    </section>
+  </main>
+</div>
+
+<div class="admin-modal-overlay" id="deleteDocModal">
+  <div class="admin-modal-card admin-modal-card--sm">
+    <div class="admin-modal-head">
+      <h3>Eliminar hoja</h3>
+      <button type="button" class="admin-modal-close" id="deleteDocClose" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <p class="admin-confirm-text">¿Eliminar la hoja de <strong id="deleteDocName"></strong>? Esta acción no se puede deshacer.</p>
+      <div class="admin-confirm-actions">
+        <button type="button" class="btn thin" id="deleteDocCancel">Cancelar</button>
+        <button type="button" class="btn solid thin danger" id="deleteDocConfirm">Eliminar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ticket digital de la venta -->
+<div class="vp-ticket-ov" id="vpTicketOv" hidden>
+  <div class="vp-ticket-card" role="dialog" aria-modal="true" aria-label="Ticket digital">
+    <div class="vp-ticket-head"><strong id="vpTicketTitle">Ticket</strong><a class="vp-pop" id="vpTicketPop" href="#" target="_blank" rel="noopener" hidden>Abrir en otra ventana</a><button type="button" class="vp-x" id="vpTicketClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <iframe id="vpTicketFrame" title="Ticket digital" loading="lazy"></iframe>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+<script src="/static/js/optometrist/sidebar-optometrist.js"></script>
+<script src="/static/js/optometrist/userbar-optometrist.js"></script>
+<script src="/static/js/optometrist/av-select.js"></script>
+<script src="/static/js/optometrist/av-pager.js"></script>
+<script src="/static/js/optometrist/examen-render.js"></script>
+<script src="/static/js/optometrist/examen-modal.js"></script>
+<script src="/static/js/optometrist/documentos-optometrista.js"></script>
+<script src="/static/js/optometrist/ventas-pendientes.js"></script>
+</body>
+</html>

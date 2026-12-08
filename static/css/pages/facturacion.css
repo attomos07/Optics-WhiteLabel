@@ -1,0 +1,72 @@
+/* =========================================================
+   Facturación (pública) — línea blanca
+   Se apoya en bolsa-de-trabajo.css (.bv-card, .bv-form, .bv-field,
+   .bv-drop, .bv-submit, .bv-done) y en av-select.css.
+   ========================================================= */
+.fac-page{ max-width:1120px; }
+
+.fac-hero{ display:grid; gap:14px; justify-items:start; padding-bottom:28px; }
+.fac-hero h1{ font-size:clamp(40px, 6vw, 76px); font-weight:800; letter-spacing:-.05em; line-height:.95; color:var(--ink); }
+.fac-hero h1 span{ color:var(--muted); }
+.fac-lead{ max-width:560px; font-size:17px; line-height:1.6; color:var(--grey); }
+
+.fac-grid{ display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:24px; align-items:start; }
+.fac-card{ padding:32px; background:#fff; border:1px solid var(--line); box-shadow:var(--shadow); scroll-margin-top:110px; }
+.fac-form{ gap:14px; margin-top:0; }
+
+/* pasos */
+.fac-step{ display:flex; align-items:center; gap:14px; margin-top:16px; padding-top:20px; border-top:1px dashed var(--line); }
+.fac-step:first-child{ margin-top:0; padding-top:0; border-top:0; }
+.fac-step-n{ width:38px; height:38px; flex:none; border-radius:12px; display:grid; place-items:center; background:var(--ink); color:#fff; font-size:15px; font-weight:800; }
+.fac-step h2{ font-size:18px; font-weight:800; letter-spacing:-.02em; color:var(--ink); }
+.fac-step p{ margin-top:2px; font-size:13px; line-height:1.45; color:var(--grey); }
+
+.fac-drop-ico{ overflow:hidden; transition:transform .35s cubic-bezier(.22,1.4,.36,1); }
+.fac-drop:hover .fac-drop-ico{ transform:rotate(-4deg); }
+.fac-drop-ico.has-thumb{ width:52px; height:52px; padding:0; background:#fff; box-shadow:0 6px 14px -6px rgba(0,0,0,.35); }
+.fac-drop-ico img{ width:100%; height:100%; object-fit:cover; }
+
+.fac-row{ display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:12px; }
+.fac-rfc input{ text-transform:uppercase; letter-spacing:.06em; font-weight:600; }
+.fac-rfc input::placeholder{ letter-spacing:.02em; font-weight:400; }
+.fac-help{ font-size:12px; color:var(--muted); line-height:1.45; }
+
+/* selects (AvSelect) del mismo tamaño que los campos */
+.fac-form .av-select{ width:100%; min-width:0; }
+.fac-form .av-select-btn{ min-height:50px; padding:12px 16px; border-radius:var(--r-sm); border:1.5px solid transparent; background:var(--paper); font:500 14px var(--font); color:var(--ink); }
+.fac-form .av-select-btn:focus, .fac-form .av-select.is-open .av-select-btn{ background:#fff; border-color:var(--ink); }
+.fac-form .av-select-btn.is-bad{ border-color:var(--c-rose); }
+.fac-form .av-select-menu{ width:100%; max-height:300px; border-radius:var(--r-md); }
+.fac-form .av-select-option{ white-space:normal; line-height:1.35; text-align:left; }
+.fac-form .av-select-option:disabled{ display:none; }
+.fac-form select{ width:100%; height:50px; padding:0 14px; border-radius:var(--r-sm); border:1.5px solid transparent; background:var(--paper); font:500 14px var(--font); color:var(--ink); }
+
+.fac-submit{ width:100%; margin-top:6px; height:56px; font-size:15px; }
+.fac-submit svg{ transition:transform .35s cubic-bezier(.22,1.4,.36,1); }
+.fac-submit:hover svg{ transform:translate(2px,-2px) rotate(8deg); }
+.fac-done{ padding:30px 6px; }
+.fac-done .bv-done-link{ border:0; background:none; cursor:pointer; font-family:inherit; }
+
+/* consejos */
+.fac-aside{ position:sticky; top:96px; padding:26px; background:var(--ink); color:#fff; }
+.fac-aside h2{ font-size:20px; font-weight:800; letter-spacing:-.02em; margin-bottom:18px; }
+.fac-tips{ list-style:none; display:grid; gap:10px; }
+.fac-tips li{ display:flex; gap:12px; align-items:flex-start; padding:14px; border-radius:var(--r-md); background:rgba(255,255,255,.06); }
+.fac-tip-ico{ width:36px; height:36px; flex:none; border-radius:12px; display:grid; place-items:center; background:#fff; color:var(--ink); }
+.fac-tip-ico svg{ width:17px; height:17px; }
+.fac-tips b{ display:block; font-size:14px; margin-bottom:3px; }
+.fac-tips small{ display:block; font-size:12.5px; line-height:1.5; color:rgba(255,255,255,.65); }
+.fac-aside-foot{ margin-top:18px; font-size:13px; color:rgba(255,255,255,.65); }
+.fac-aside-foot a{ color:#4ade80; font-weight:700; text-decoration:underline; }
+
+@media (max-width:900px){
+  .fac-grid{ grid-template-columns:minmax(0,1fr); }
+  .fac-aside{ position:relative; top:auto; }
+}
+@media (max-width:620px){
+  .fac-card{ padding:20px 16px; }
+  .fac-row{ grid-template-columns:minmax(0,1fr) 120px; gap:10px; }
+  .fac-form .av-select-btn{ font-size:16px; }
+  .fac-aside{ padding:20px 16px; }
+}
+@media (prefers-reduced-motion:reduce){ .fac-drop-ico, .fac-submit svg{ transition:none; } }

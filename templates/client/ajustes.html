@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Configuración — {{marca}}</title>
+<link rel="icon" href="/marca/logo-panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/client/userbar.css">
+<link rel="stylesheet" href="/static/css/client/sidebar.css">
+<link rel="stylesheet" href="/static/css/client/ajustes.css">
+<link rel="stylesheet" href="/static/css/client/cuenta-movil.css">
+<link rel="stylesheet" href="/static/css/client/wl-theme.css">
+</head>
+<body class="cuenta-body">
+
+{{template "userbar" .}}
+
+<div class="cuenta-shell">
+  {{template "sidebar" .}}
+
+  <main class="cuenta-main">
+    <div class="cuenta-header">
+      <h1>Configuración</h1>
+      <p>Notificaciones, forma de contacto y opciones de tu cuenta.</p>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Notificaciones</h2>
+        <p>Elige qué avisos quieres recibir.</p>
+      </div>
+      <div class="panel-body">
+        <div class="toggle-row">
+          <div class="toggle-text">
+            <div class="title">Recordatorios de citas</div>
+            <div class="desc">Avisos antes de tu examen de vista agendado.</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" checked>
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-text">
+            <div class="title">Actualizaciones de pedidos</div>
+            <div class="desc">Cuando tu pedido cambia de estatus o está listo.</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" checked>
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-text">
+            <div class="title">Promociones y novedades</div>
+            <div class="desc">Ofertas, lanzamientos y noticias de {{marca}}.</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox">
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Preferencia de contacto</h2>
+        <p>Cómo prefieres que te contactemos para citas y pedidos.</p>
+      </div>
+      <div class="panel-body">
+        <div class="pill-options">
+          <label class="pill-option">
+            <input type="radio" name="settingsContactPref" checked>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.5 2 2 6.4 2 12c0 1.9.5 3.6 1.4 5.1L2 22l5.1-1.3A10 10 0 0 0 12 22c5.5 0 10-4.4 10-10S17.5 2 12 2Zm0 18.1c-1.6 0-3.2-.5-4.5-1.3l-.3-.2-3 .8.8-2.9-.2-.3A8.1 8.1 0 1 1 20.1 12 8.2 8.2 0 0 1 12 20.1Z"/><path d="M17.4 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.4-.1-.6.1-.2.3-.7.9-.8 1-.1.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.1.2-.3.3-.4.1-.2 0-.3 0-.5 0-.1-.6-1.5-.8-2-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.4Z"/></svg>
+            WhatsApp
+          </label>
+          <label class="pill-option">
+            <input type="radio" name="settingsContactPref">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>
+            Correo
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <div class="form-actions">
+      <button type="button" class="btn solid small">Guardar cambios</button>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Seguridad</h2>
+        <p>Cambia tu contraseña de acceso.</p>
+      </div>
+      <div class="panel-body">
+        <form id="passwordForm">
+          <div class="field-grid">
+            <div class="field full">
+              <label for="pfCurrentPass">Contraseña actual</label>
+              <span class="pw-wrap"><input type="password" id="pfCurrentPass" name="currentPassword" placeholder="••••••••" required><button type="button" class="pw-eye" aria-label="Mostrar contraseña" aria-pressed="false"><svg class="pw-eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pw-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></span>
+            </div>
+            <div class="field">
+              <label for="pfNewPass">Nueva contraseña</label>
+              <span class="pw-wrap"><input type="password" id="pfNewPass" name="newPassword" placeholder="••••••••" required minlength="8"><button type="button" class="pw-eye" aria-label="Mostrar contraseña" aria-pressed="false"><svg class="pw-eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pw-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></span>
+            </div>
+            <div class="field">
+              <label for="pfConfirmPass">Confirmar nueva contraseña</label>
+              <span class="pw-wrap"><input type="password" id="pfConfirmPass" name="newPassword2" placeholder="••••••••" required minlength="8"><button type="button" class="pw-eye" aria-label="Mostrar contraseña" aria-pressed="false"><svg class="pw-eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pw-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></span>
+            </div>
+          </div>
+          <p class="form-status" id="passwordStatus"></p>
+          <div class="form-actions">
+            <button type="submit" class="btn small" id="passwordSubmit">Actualizar contraseña</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:22px;">
+      <div class="panel-head">
+        <h2>Cuenta</h2>
+      </div>
+      <div class="panel-body">
+        <div class="toggle-row">
+          <div class="toggle-text">
+            <div class="title">Cerrar sesión en todos los dispositivos</div>
+            <div class="desc">Termina cualquier sesión iniciada en otros equipos.</div>
+          </div>
+          <button type="button" class="btn small">Cerrar sesiones</button>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-text">
+            <div class="title">Eliminar mi cuenta</div>
+            <div class="desc">Borra tu perfil, citas y favoritos guardados.</div>
+          </div>
+          <button type="button" class="btn small danger">Eliminar cuenta</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+<script src="/static/js/client/sidebar.js"></script>
+<script src="/static/js/client/userbar.js"></script>
+<script src="/static/js/client/ajustes.js"></script>
+</body>
+</html>

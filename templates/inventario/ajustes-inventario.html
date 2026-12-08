@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ajustes — Inventario · {{marca}}</title>
+<link rel="icon" href="/marca/logo-panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+{{if eq .Panel "admin"}}
+<link rel="stylesheet" href="/static/css/admin/userbar.css">
+<link rel="stylesheet" href="/static/css/admin/sidebar.css">
+{{else}}
+<link rel="stylesheet" href="/static/css/receptionist/userbar-receptionist.css">
+<link rel="stylesheet" href="/static/css/receptionist/sidebar-receptionist.css">
+{{end}}
+<link rel="stylesheet" href="/static/css/receptionist/citas-recepcion.css">
+<link rel="stylesheet" href="/static/css/inventario/inventario.css">
+<link rel="stylesheet" href="/static/css/inventario/wl-theme.css">
+</head>
+<body class="cuenta-body admin-body">
+
+{{if eq .Panel "admin"}}{{template "admin-userbar" .}}{{else}}{{template "inventario-userbar" .}}{{end}}
+
+<div class="cuenta-shell">
+  {{if eq .Panel "admin"}}{{template "admin-sidebar" .}}{{else}}{{template "inventario-sidebar" .}}{{end}}
+
+  <main class="cuenta-main admin-main inv-page" id="invAjustes" data-inv-base="{{.InvBase}}" data-can-cost="{{if .CanCost}}1{{end}}">
+    <div class="admin-header">
+      <div>
+        <h1>Ajustes de inventario</h1>
+        <p>Inventario físico: cuenta lo que hay en la óptica y el sistema corrige las existencias. Cada ajuste queda con su folio para consultarlo después.</p>
+      </div>
+
+    </div>
+
+    <div class="inv-seg inv-mode-switch" id="ajMode" role="tablist">
+      <button type="button" data-mode="escaner" role="tab"><i data-feather="maximize"></i>Conteo con escáner</button>
+      <button type="button" data-mode="nuevo" class="is-on" role="tab"><i data-feather="clipboard"></i>Captura manual</button>
+      <button type="button" data-mode="consultar" role="tab"><i data-feather="search"></i>Consultar ajustes</button>
+    </div>
+
+    <!-- ===== Nuevo conteo ===== -->
+    <section class="admin-panel inv-count-panel" id="paneNuevo">
+      <div class="inv-count-tools">
+        <div class="inv-pick" id="pick">
+          <div class="search-box">
+            <div class="search-box-glow"></div>
+            <div class="search-box-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="pickInput" placeholder="Escanea el número AVT o escribe la clave / descripción…" autocomplete="off" spellcheck="false">
+            </div>
+          </div>
+          <div class="inv-pick-results" id="pickResults" role="listbox"></div>
+        </div>
+        <div class="inv-bulk">
+          <div class="inv-filter-select" id="bulkCat"></div>
+          <button type="button" class="inv-btn-ghost" id="bulkAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Agregar todos</button>
+          <button type="button" class="inv-btn-ghost" id="hojaOpen" title="Imprime la lista para contar a mano"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Hoja de conteo</button>
+        </div>
+      </div>
+
+      <div class="inv-sel-bar">
+        <p class="inv-caption" id="cntCaption"></p>
+        <div class="inv-sel-quick" id="cntSelQuick" hidden>
+          <span>Aplicar:</span>
+          <button type="button" data-sel="todos">Todos</button>
+          <button type="button" data-sel="diferencia">Solo con diferencia</button>
+          <button type="button" data-sel="ninguno">Ninguno</button>
+        </div>
+      </div>
+      <div class="inv-table-wrap">
+        <table class="inv-table is-count">
+          <thead>
+            <tr>
+              <th class="c-sel"><label class="inv-sel" title="Marcar / desmarcar todos"><input type="checkbox" id="cntSelAll" checked><span class="inv-check-box"></span></label></th>
+              <th>Clave / Descripción</th>
+              <th class="num c-sis">En sistema</th>
+              <th class="num">Contado</th>
+              <th class="num">Diferencia</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="cntBody"></tbody>
+        </table>
+        <p class="inv-empty" id="cntEmpty">Agrega artículos con el buscador (o todos los de una categoría) y escribe cuántos contaste.</p>
+      </div>
+
+      <div class="inv-count-foot">
+        <div class="inv-count-sum" id="cntSum"></div>
+        <div class="inv-count-note"><input type="text" id="cntComentario" maxlength="250" placeholder="Comentario (ej. Conteo de fin de mes)"></div>
+        <button type="button" class="inv-btn-ghost" id="cntClear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>Vaciar</button>
+        <button type="button" class="btn solid small" id="cntApply" disabled>Aplicar ajuste</button>
+      </div>
+    </section>
+
+    <!-- ===== Conteo con escáner (conteo-escaner.js) ===== -->
+    <section class="admin-panel inv-count-panel scn-pane" id="paneEscaner" hidden>
+      <!-- 1) Comenzar -->
+      <div class="scn-start" id="scnStart">
+        <div class="scn-hero">
+          <span class="scn-hero-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg></span>
+          <div>
+            <h2>Conteo físico con escáner</h2>
+            <p>Escanea la etiqueta de cada pieza que tengas en la óptica. Al terminar se compara con lo que dice el sistema: qué falta, qué sobra y qué coincide. Nada cambia hasta que tú apliques el ajuste.</p>
+          </div>
+        </div>
+        <div class="scn-start-form">
+          <div class="inv-hoja-field">
+            <span>¿Qué vas a contar?</span>
+            <div class="inv-seg" id="scnAlcance">
+              <button type="button" data-a="todo" class="is-on">Todo el inventario</button>
+              <button type="button" data-a="depto">Una categoría</button>
+            </div>
+          </div>
+          <div class="inv-hoja-row" id="scnDeptoRow" hidden>
+            <div class="inv-filter-select" id="scnCat"></div>
+          </div>
+          <p class="scn-start-info" id="scnStartInfo">Cargando artículos…</p>
+          <div class="inv-count-note"><input type="text" id="scnComentario" maxlength="250" placeholder="Comentario (ej. Conteo de fin de mes)"></div>
+          <label class="inv-check is-inline">
+            <input type="checkbox" id="scnCiego" checked>
+            <span class="inv-check-box"></span>
+            <span><strong>Conteo a ciegas</strong><small>Mientras escaneas no se ve cuántas dice el sistema; así el conteo sale más confiable.</small></span>
+          </label>
+          <button type="button" class="btn solid scn-begin" id="scnBegin" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>Comenzar conteo</button>
+        </div>
+      </div>
+
+      <!-- 2) Escaneando -->
+      <div class="scn-run" id="scnRun" hidden>
+        <div class="scn-top">
+          <button type="button" class="scn-status" id="scnStatus"><i></i><span>Escáner listo</span></button>
+          <p class="scn-alcance" id="scnAlcanceTxt"></p>
+          <div class="scn-actions">
+            <button type="button" class="inv-btn-ghost" id="scnUndo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Deshacer último</button>
+            <button type="button" class="btn solid small" id="scnFinish" disabled>Terminar y comparar</button>
+          </div>
+        </div>
+        <label class="scn-input">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6v12M7 6v12M11 6v12M14 6v12M17 6v12M20 6v12"/></svg>
+          <input type="text" id="scnInput" placeholder="Escanea la etiqueta (o escribe la clave y Enter)…" autocomplete="off" spellcheck="false" autocapitalize="characters">
+        </label>
+        <div class="scn-last" id="scnLast" hidden></div>
+        <div class="scn-progress" id="scnProgress">
+          <div class="scn-bar"><span id="scnBar"></span></div>
+          <p id="scnProgTxt"></p>
+        </div>
+        <div class="inv-table-wrap">
+          <table class="inv-table scn-table">
+            <thead>
+              <tr>
+                <th>Clave / Descripción</th>
+                <th class="num scn-col-sis">En sistema</th>
+                <th class="num">Contadas</th>
+                <th class="num"></th>
+              </tr>
+            </thead>
+            <tbody id="scnBody"></tbody>
+          </table>
+          <p class="inv-empty" id="scnEmpty">Todavía no se escanea nada. Escanea la primera etiqueta.</p>
+        </div>
+        <div class="scn-unknown" id="scnUnknown" hidden></div>
+        <div class="scn-foot">
+          <button type="button" class="inv-btn-ghost is-danger" id="scnDiscard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>Descartar conteo</button>
+        </div>
+      </div>
+
+      <!-- 3) Comparación con el sistema -->
+      <div class="scn-cmp" id="scnCmp" hidden>
+        <div class="scn-cmp-head">
+          <div>
+            <h2>Comparación con el sistema</h2>
+            <p id="scnCmpSub"></p>
+          </div>
+          <div class="scn-actions">
+            <button type="button" class="inv-btn-ghost" id="scnBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Seguir escaneando</button>
+            <button type="button" class="inv-btn-ghost" id="scnPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h2"/></svg>PDF</button>
+          </div>
+        </div>
+        <div class="inv-stats scn-cmp-stats" id="scnCmpStats"></div>
+        <div class="inv-chips" id="scnCmpFiltro" role="group" aria-label="Mostrar">
+          <button type="button" data-f="dif" class="is-on">Con diferencia</button>
+          <button type="button" data-f="falta">Faltantes</button>
+          <button type="button" data-f="sobra">Sobrantes</button>
+          <button type="button" data-f="ok">Coinciden</button>
+          <button type="button" data-f="todo">Todos</button>
+        </div>
+        <div class="inv-table-wrap" style="margin-top:12px">
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th>Clave / Descripción</th>
+                <th class="num">En sistema</th>
+                <th class="num">Contadas</th>
+                <th class="num">Diferencia</th>
+              </tr>
+            </thead>
+            <tbody id="scnCmpBody"></tbody>
+          </table>
+          <p class="inv-empty" id="scnCmpEmpty" hidden></p>
+        </div>
+        <div class="scn-unknown" id="scnCmpUnknown" hidden></div>
+        <div class="scn-foot">
+          <button type="button" class="inv-btn-ghost is-danger" id="scnDiscard2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>Descartar conteo</button>
+          <button type="button" class="btn solid small" id="scnToAjuste">Pasar al ajuste</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Consultar ===== -->
+    <section class="admin-panel inv-count-panel" id="paneConsultar" hidden>
+      <div class="inv-period">
+        <div class="inv-seg" id="perSeg">
+          <button type="button" data-p="hoy">Hoy</button>
+          <button type="button" data-p="7d">7 días</button>
+          <button type="button" data-p="mes" class="is-on">Este mes</button>
+          <button type="button" data-p="mespasado">Mes pasado</button>
+          <button type="button" data-p="rango">Rango</button>
+        </div>
+        <div class="inv-range" id="perRange" hidden>
+          <div class="inv-range-field"><span>Desde</span><div id="perDesde"></div></div>
+          <div class="inv-range-field"><span>Hasta</span><div id="perHasta"></div></div>
+        </div>
+      </div>
+      <p class="inv-caption" id="ajCaption"></p>
+      <div class="inv-table-wrap">
+        <table class="inv-table is-ajustes">
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th class="num">Artículos</th>
+              <th class="num">Sobrantes</th>
+              <th class="num">Faltantes</th>
+              <th>Usuario</th>
+              <th>Comentario</th>
+            </tr>
+          </thead>
+          <tbody id="ajBody"></tbody>
+        </table>
+        <p class="inv-empty" id="ajEmpty" hidden></p>
+      </div>
+      <div class="inv-pager" id="ajPager" hidden>
+        <button type="button" class="inv-pager-btn" id="ajPgPrev" aria-label="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+        <span id="ajPgLabel">Página 1 de 1</span>
+        <button type="button" class="inv-pager-btn" id="ajPgNext" aria-label="Página siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ================= Modal: confirmar ajuste ================= -->
+<div class="admin-modal-overlay" id="confirmModal">
+  <div class="admin-modal-card inv-confirm-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="admin-modal-head">
+      <h3 id="confirmTitle">Aplicar ajuste</h3>
+      <button type="button" class="admin-modal-close" data-close-modal aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="admin-modal-body">
+      <p class="inv-confirm-text" id="confirmText"></p>
+      <div class="inv-count-sum" id="confirmSum"></div>
+      <p class="staff-error" id="confirmError"></p>
+      <div class="staff-form-actions">
+        <button type="button" class="btn small" data-close-modal>Revisar</button>
+        <button type="button" class="btn solid small" id="confirmOk">Sí, aplicar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Modal: hoja de conteo ================= -->
+<div class="admin-modal-overlay" id="hojaModal">
+  <div class="admin-modal-card inv-confirm-card" role="dialog" aria-modal="true" aria-labelledby="hojaTitle">
+    <div class="admin-modal-head">
+      <h3 id="hojaTitle">Hoja de conteo</h3>
+      <button type="button" class="admin-modal-close" data-close-modal aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="admin-modal-body inv-hoja-body">
+      <p class="inv-confirm-text">Imprime la lista para contar a mano y después captura lo contado aquí.</p>
+      <div class="inv-hoja-field">
+        <span>Artículos</span>
+        <div class="inv-seg" id="hojaFuente">
+          <button type="button" data-f="depto" class="is-on">Por categoría</button>
+          <button type="button" data-f="conteo">Los del conteo</button>
+        </div>
+      </div>
+      <div class="inv-hoja-row" id="hojaDeptoRow">
+        <div class="inv-filter-select" id="hojaCat"></div>
+      </div>
+      <div class="inv-hoja-field">
+        <span>Orden</span>
+        <div class="inv-seg" id="hojaOrden">
+          <button type="button" data-o="localizacion" class="is-on">Localización</button>
+          <button type="button" data-o="clave">Clave</button>
+          <button type="button" data-o="descripcion">Descripción</button>
+        </div>
+      </div>
+      <label class="inv-check is-inline">
+        <input type="checkbox" id="hojaBarras" checked>
+        <span class="inv-check-box"></span>
+        <span><strong>Con código de barras</strong><small>Para escanearlo al capturar.</small></span>
+      </label>
+      <label class="inv-check is-inline">
+        <input type="checkbox" id="hojaExist">
+        <span class="inv-check-box"></span>
+        <span><strong>Mostrar la existencia del sistema</strong><small>Sin ella el conteo es «a ciegas» y sale más confiable.</small></span>
+      </label>
+      <p class="inv-hoja-count" id="hojaCount"></p>
+      <div class="staff-form-actions">
+        <button type="button" class="btn small" data-close-modal>Cancelar</button>
+        <button type="button" class="btn solid small" id="hojaPrint">Imprimir hoja</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Modal: detalle del ajuste ================= -->
+<div class="admin-modal-overlay" id="detModal">
+  <div class="admin-modal-card inv-detail-card" role="dialog" aria-modal="true" aria-labelledby="detTitle">
+    <div class="admin-modal-head">
+      <h3 id="detTitle">Ajuste</h3>
+      <button type="button" class="admin-modal-close" data-close-modal aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="admin-modal-body" id="detBody"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+{{if eq .Panel "admin"}}
+<script src="/static/js/admin/sidebar.js"></script>
+<script src="/static/js/admin/userbar.js"></script>
+{{else}}
+<script src="/static/js/receptionist/sidebar-receptionist.js"></script>
+<script src="/static/js/receptionist/userbar-receptionist.js"></script>
+{{end}}
+<script src="/static/js/inventario/inventario-comun.js"></script>
+<script src="/static/js/inventario/ajustes.js"></script>
+<script src="/static/js/inventario/conteo-escaner.js"></script>
+</body>
+</html>

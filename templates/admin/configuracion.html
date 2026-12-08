@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Configuración — Admin · {{marca}}</title>
+<link rel="icon" href="/marca/logo-panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/admin/userbar.css">
+<link rel="stylesheet" href="/static/css/admin/sidebar.css">
+<link rel="stylesheet" href="/static/css/admin/base-de-datos.css">
+<link rel="stylesheet" href="/static/css/admin/configuracion.css">
+<link rel="stylesheet" href="/static/css/admin/wl-theme.css">
+</head>
+<body class="cuenta-body">
+
+{{template "admin-userbar" .}}
+
+<div class="cuenta-shell">
+  {{template "admin-sidebar" .}}
+
+  <main class="cuenta-main">
+    <div class="cuenta-header">
+      <h1>Configuración</h1>
+      <p>Preferencias generales del panel de administración y de la óptica.</p>
+    </div>
+
+    <section class="panel logo-panel" id="logoPanel">
+      <div class="panel-head">
+        <div>
+          <h2>Logo del panel</h2>
+          <p>Se ve en el menú lateral de todos los roles del equipo y en el inicio de sesión del panel. El logo del sitio público se cambia desde Elementor.</p>
+        </div>
+        <span class="logo-tag" id="logoTag" hidden>Personalizado</span>
+      </div>
+
+      <div class="logo-body">
+        <div class="logo-previews" aria-label="Vista previa">
+          <div class="logo-prev is-light">
+            <span class="logo-prev-label">Modo claro</span>
+            <div class="logo-prev-brand"><img src="/marca/logo-panel" alt="" class="logo-prev-img" width="36" height="36"><b>{{marca}}</b></div>
+            <div class="logo-prev-login"><img src="/marca/logo-panel" alt="" class="logo-prev-img" width="44" height="44"><small>Inicio de sesión</small></div>
+          </div>
+          <div class="logo-prev is-dark">
+            <span class="logo-prev-label">Modo oscuro</span>
+            <div class="logo-prev-brand"><img src="/marca/logo-panel" alt="" class="logo-prev-img" width="36" height="36"><b>{{marca}}</b></div>
+            <div class="logo-prev-login"><img src="/marca/logo-panel" alt="" class="logo-prev-img" width="44" height="44"><small>Inicio de sesión</small></div>
+          </div>
+        </div>
+
+        <div class="logo-side">
+          <label class="logo-drop" id="logoDrop" tabindex="0">
+            <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden>
+            <span class="logo-drop-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></span>
+            <span class="logo-drop-text"><b id="logoDropTitle">Arrastra tu logo o elige un archivo</b><small id="logoDropSub">PNG, JPG o WEBP · máximo 2 MB</small></span>
+          </label>
+          <p class="settings-hint logo-hint">Recomendado: imagen cuadrada de al menos 256 × 256 px con fondo transparente (PNG), para que se vea bien en modo claro y oscuro.</p>
+          <div class="settings-actions logo-actions">
+            <button type="button" class="btn solid" id="logoSave" disabled>Guardar logo</button>
+            <button type="button" class="btn logo-btn-ghost" id="logoCancel" hidden>Cancelar</button>
+            <button type="button" class="btn logo-btn-ghost" id="logoReset" hidden>Restaurar el original</button>
+            <span class="settings-status" id="logoStatus"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel suc-panel" id="sucPanel">
+      <div class="panel-head">
+        <div>
+          <h2>Sucursales</h2>
+          <p>Las sucursales de la óptica. Se usan en las cuentas del equipo, las vacantes y en el sitio público (Encuéntranos y pie de página).</p>
+        </div>
+        <button type="button" class="btn solid small" id="sucAddBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Agregar sucursal
+        </button>
+      </div>
+
+      <form class="suc-form" id="sucForm" hidden novalidate>
+        <h3 id="sucFormTitle">Nueva sucursal</h3>
+        <div class="settings-row suc-grid">
+          <label class="settings-field">
+            <span>Nombre</span>
+            <input type="text" id="sucLabel" maxlength="80" placeholder="Ej. Centro, Plaza Norte…" required>
+          </label>
+          <label class="settings-field suc-wide">
+            <span>Dirección</span>
+            <input type="text" id="sucDireccion" maxlength="255" placeholder="Calle, número, colonia, ciudad">
+          </label>
+          <label class="settings-field">
+            <span>Teléfono</span>
+            <input type="tel" id="sucTelefono" maxlength="30" placeholder="(662) 000 0000">
+          </label>
+          <label class="settings-field">
+            <span>WhatsApp</span>
+            <input type="tel" id="sucWhatsApp" maxlength="30" placeholder="(662) 000 0000">
+          </label>
+          <label class="settings-field suc-wide">
+            <span>Ubicación en el mapa <em>(opcional)</em></span>
+            <input type="text" id="sucMapa" maxlength="255" placeholder="Dirección exacta o coordenadas (29.0729,-110.9559)">
+          </label>
+          <label class="suc-check">
+            <input type="checkbox" id="sucActiva" checked>
+            <span>Activa (se muestra en el sitio y se puede asignar)</span>
+          </label>
+        </div>
+        <div class="settings-actions">
+          <button type="submit" class="btn solid" id="sucSave">Guardar sucursal</button>
+          <button type="button" class="btn" id="sucCancel">Cancelar</button>
+          <span class="settings-status" id="sucStatus"></span>
+        </div>
+      </form>
+
+      <div class="suc-list" id="sucList" aria-live="polite">
+        <p class="suc-empty">Cargando sucursales…</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Paginación</h2>
+          <p>Cantidad de filas por página en las tablas de Pedidos, Citas y Base de datos.</p>
+        </div>
+      </div>
+
+      <form class="settings-form" id="paginacionForm">
+        <div class="settings-row">
+          <label class="settings-field">
+            <span>Elementos por página</span>
+            <div class="admin-role-select" id="pageSizeSelect">
+              <button type="button" class="admin-role-select-btn" id="pageSizeBtn" aria-haspopup="true" aria-expanded="false">
+                <span id="pageSizeLabel">8</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="admin-role-select-menu" id="pageSizeMenu">
+                <button type="button" class="admin-role-option" data-value="5">5</button>
+                <button type="button" class="admin-role-option active" data-value="8">8</button>
+                <button type="button" class="admin-role-option" data-value="10">10</button>
+                <button type="button" class="admin-role-option" data-value="15">15</button>
+                <button type="button" class="admin-role-option" data-value="20">20</button>
+              </div>
+            </div>
+            <input type="hidden" id="pageSizeInput" value="8">
+          </label>
+        </div>
+        <p class="settings-hint">Se aplica de inmediato en este navegador — cada administrador puede tener su propia preferencia.</p>
+        <div class="settings-actions">
+          <button type="submit" class="btn solid" id="paginacionSubmit">Guardar</button>
+          <span class="settings-status" id="paginacionStatus"></span>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+<script src="/static/js/admin/sidebar.js"></script>
+<script src="/static/js/admin/userbar.js"></script>
+<script src="/static/js/admin/configuracion.js"></script>
+<script src="/static/js/admin/sucursales.js"></script>
+</body>
+</html>

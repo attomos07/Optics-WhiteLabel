@@ -1,0 +1,163 @@
+{{define "historial-clinico-contenido"}}
+{{/* Contenido de Historial clínico — lo comparten la página de
+   optometría (historial-clinico.html) y la de recepción
+   (historial-clinico-recepcion.html). Solo cambian el sidebar, el
+   userbar y data-role del <body>. */}}
+  <main class="cuenta-main">
+    <div class="cuenta-header admin-header-row">
+      <div>
+        <h1>Historial clínico</h1>
+        <p>La ficha de cada paciente: cómo ha cambiado su graduación, sus antecedentes y cuándo le toca su revisión.</p>
+      </div>
+    </div>
+
+    <!-- Contadores: aquí se cuentan PACIENTES (en Examen de la vista, exámenes) -->
+    <div class="hc-stats" id="hcStats">
+      <button type="button" class="hc-stat" data-filter="all"><span class="hc-stat-label">Pacientes</span><strong class="hc-stat-value" id="statPatients">—</strong><span class="hc-stat-sub">con al menos un examen</span></button>
+      <button type="button" class="hc-stat" data-filter="new"><span class="hc-stat-label">Nuevos este mes</span><strong class="hc-stat-value" id="statNew">—</strong><span class="hc-stat-sub">primer examen este mes</span></button>
+      <button type="button" class="hc-stat" data-filter="recurrent"><span class="hc-stat-label">Recurrentes</span><strong class="hc-stat-value" id="statRecurrent">—</strong><span class="hc-stat-sub">2 exámenes o más</span></button>
+      <button type="button" class="hc-stat hc-stat--due" data-filter="due"><span class="hc-stat-label">Revisión vencida</span><strong class="hc-stat-value" id="statDue">—</strong><span class="hc-stat-sub">ya les tocaba volver</span></button>
+      <button type="button" class="hc-stat hc-stat--soon" data-filter="soon"><span class="hc-stat-label">Por vencer</span><strong class="hc-stat-value" id="statSoon">—</strong><span class="hc-stat-sub">en los próximos 30 días</span></button>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Pacientes</h2>
+          <p id="historialHint">Cargando…</p>
+        </div>
+      </div>
+
+      <div class="panel-toolbar">
+        <div class="search-box">
+          <div class="search-box-glow"></div>
+          <div class="search-box-inner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="historialSearch" placeholder="Buscar paciente por nombre o teléfono…" autocomplete="off">
+          </div>
+        </div>
+        <div class="hc-chips" id="hcChips" role="tablist" aria-label="Filtrar pacientes">
+          <button type="button" class="hc-chip active" data-filter="all">Todos</button>
+          <button type="button" class="hc-chip" data-filter="due">Revisión vencida</button>
+          <button type="button" class="hc-chip" data-filter="soon">Por vencer</button>
+          <button type="button" class="hc-chip" data-filter="new">Nuevos este mes</button>
+          <button type="button" class="hc-chip" data-filter="recurrent">Recurrentes</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="hc-table">
+          <thead>
+            <tr>
+              <th>Paciente</th>
+              <th class="num">Exámenes</th>
+              <th>Última visita</th>
+              <th>Revisión</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="patientRows"></tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" id="historialEmpty" style="display:none;"></div>
+
+      {{/* Paginación: 20 pacientes por página. */}}
+      <div class="hc-pager" id="hcPager" hidden>
+        <span class="hc-pager-count" id="hcPagCount"></span>
+        <div class="hc-pager-nav">
+          <button type="button" class="hc-page-arrow" id="hcPagPrev" aria-label="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+          <span class="hc-page-current" id="hcPagCurrent">Página 1</span>
+          <button type="button" class="hc-page-arrow" id="hcPagNext" aria-label="Página siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+        </div>
+        <span></span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ===================== Ficha del paciente ===================== -->
+<div class="admin-modal-overlay" id="patientModal" aria-hidden="true">
+  <div class="admin-modal-card pf-card" role="dialog" aria-modal="true" aria-labelledby="pfName">
+    <div class="pf-head">
+      <div class="pf-head-main">
+        <h3 id="pfName"></h3>
+        <p id="pfPhone"></p>
+        <span class="patient-account-badge" id="pfBadge"></span>
+      </div>
+      <div class="pf-head-actions">
+        <a href="#" class="btn thin" id="pfWaBtn" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="#" class="btn solid thin" id="pfNewExamBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          Nuevo examen
+        </a>
+        <button type="button" class="admin-modal-close" id="pfClose" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="pf-body" id="pfBody">
+      <div class="pf-summary" id="pfSummary"></div>
+      <div class="pf-revision" id="pfRevision" hidden></div>
+
+      <div class="pf-tabs" role="tablist">
+        <span class="pf-tabs-ink" aria-hidden="true"></span>
+        <button type="button" class="pf-tab active" data-tab="grad" role="tab">Graduación</button>
+        <button type="button" class="pf-tab" data-tab="exams" role="tab">Exámenes</button>
+        <button type="button" class="pf-tab" data-tab="compare" role="tab">Comparar</button>
+        <button type="button" class="pf-tab" data-tab="docs" role="tab">Lab y garantías</button>
+        <button type="button" class="pf-tab" data-tab="ante" role="tab">Antecedentes</button>
+      </div>
+
+      <section class="pf-pane" data-pane="grad" id="pfGrad"></section>
+      <section class="pf-pane" data-pane="exams" id="pfExams" hidden></section>
+      <section class="pf-pane" data-pane="compare" id="pfCompare" hidden></section>
+      <section class="pf-pane" data-pane="docs" id="pfDocs" hidden></section>
+      <section class="pf-pane" data-pane="ante" id="pfAnte" hidden>
+        <form class="ante-form" id="anteForm" autocomplete="off">
+          <p class="ante-intro">Lo que no cambia en cada examen. Se guarda una vez y aparece siempre en su ficha.</p>
+          <div class="ante-checks">
+            <label class="ante-check"><input type="checkbox" class="av-check" name="diabetes"><span>Diabetes</span></label>
+            <label class="ante-check"><input type="checkbox" class="av-check" name="hipertension"><span>Hipertensión</span></label>
+            <label class="ante-check"><input type="checkbox" class="av-check" name="glaucoma_familiar"><span>Glaucoma en la familia</span></label>
+            <label class="ante-check"><input type="checkbox" class="av-check" name="lentes_contacto"><span>Usa lentes de contacto</span></label>
+            <label class="ante-check"><input type="checkbox" class="av-check" name="usa_lentes"><span>Usa lentes actualmente</span></label>
+            <label class="ante-check"><input type="checkbox" class="av-check" name="pantallas"><span>Muchas horas de pantalla</span></label>
+          </div>
+          <div class="ante-grid">
+            <label class="ante-field"><span>Cirugías oculares</span><input type="text" name="cirugias" placeholder="Ej. LASIK 2019, catarata OD…"></label>
+            <label class="ante-field"><span>Alergias</span><input type="text" name="alergias" placeholder="Ej. penicilina, polvo…"></label>
+            <label class="ante-field"><span>Medicamentos</span><input type="text" name="medicamentos" placeholder="Lo que toma actualmente"></label>
+            <label class="ante-field"><span>Otras enfermedades</span><input type="text" name="otras" placeholder="Ej. tiroides, migraña…"></label>
+          </div>
+          <div class="ante-field ante-field--full">
+            <span id="anteNotasLbl">Notas</span>
+            <div class="ante-rich">
+              <div class="ante-rich-bar" role="toolbar" aria-label="Formato de las notas">
+            <button type="button" data-rcmd="bold" title="Negrita" aria-label="Negrita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h6a3.5 3.5 0 0 1 0 7H6zM6 11h7a3.5 3.5 0 0 1 0 7H6z"/></svg></button>
+            <button type="button" data-rcmd="italic" title="Cursiva" aria-label="Cursiva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg></button>
+            <button type="button" data-rcmd="underline" title="Subrayado" aria-label="Subrayado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" y1="20" x2="20" y2="20"/></svg></button>
+            <span class="ante-rich-sep"></span>
+            <button type="button" data-rcmd="insertUnorderedList" title="Lista" aria-label="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1.4"/><circle cx="4" cy="12" r="1.4"/><circle cx="4" cy="18" r="1.4"/></svg></button>
+            <button type="button" data-rcmd="insertOrderedList" title="Lista numerada" aria-label="Lista numerada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" y1="6" x2="20" y2="6"/><line x1="10" y1="12" x2="20" y2="12"/><line x1="10" y1="18" x2="20" y2="18"/><path d="M4 6h1v4M4 10h2M4 14h2l-2 3h2"/></svg></button>
+            <span class="ante-rich-sep"></span>
+            <button type="button" data-rcmd="hiliteColor" data-rval="#fff176" title="Resaltar" aria-label="Resaltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h3l6-6"/><path d="m14 4 6 6-8.5 8.5-6-6Z"/></svg></button>
+            <button type="button" data-rcmd="removeFormat" title="Quitar formato" aria-label="Quitar formato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M9 20h6M12 4v16"/><path d="m3 3 18 18"/></svg></button>
+            <span class="ante-rich-sep"></span>
+            <button type="button" data-rcmd="undo" title="Deshacer" aria-label="Deshacer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 1 3 7"/></svg></button>
+            <button type="button" data-rcmd="redo" title="Rehacer" aria-label="Rehacer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M21 13a9 9 0 1 0-3 7"/></svg></button>
+              </div>
+              <div class="ante-rich-surface" id="anteNotas" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="anteNotasLbl" data-placeholder="Cualquier cosa que convenga tener a la mano en su siguiente examen"></div>
+            </div>
+          </div>
+          <div class="ante-actions">
+            <span class="ante-meta" id="anteMeta"></span>
+            <button type="submit" class="btn solid thin" id="anteSaveBtn">Guardar antecedentes</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
+{{end}}

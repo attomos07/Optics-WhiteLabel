@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blog — {{marca}}</title>
+<link rel="icon" href="/marca/logo-panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/partials/site.css">
+<link rel="stylesheet" href="/static/css/partials/navbar.css">
+<link rel="stylesheet" href="/static/css/partials/footer.css">
+<link rel="stylesheet" href="/static/css/pages/blog.css">
+</head>
+<body>
+
+{{template "navbar" .}}
+
+
+<section class="blog-hero">
+  <div class="blog-hero-text reveal-blur">
+    <span class="wl-kicker"><i></i>Blog de {{marca}}</span>
+    <h1>Historias con <span>buen ojo.</span></h1>
+    <p>Guías, novedades y consejos para cuidar tu vista y elegir tus próximos lentes.</p>
+  </div>
+  <div class="blog-hero-tags" role="tablist" aria-label="Categorías">
+    <a href="#todo" class="blog-hero-tag active" data-category="todo">Todo</a>
+    {{range .Categories}}<a href="#{{.Slug}}" class="blog-hero-tag" data-category="{{.Slug}}">{{.Name}}</a>
+    {{end}}
+  </div>
+</section>
+
+<section class="blog-page-grid">
+  {{if .Featured}}
+  <a href="/blog/{{.Featured.ID}}" class="blog-featured reveal-rise" data-category="{{.Featured.CategorySlug}}">
+    <div class="blog-photo">
+      <img src="{{.Featured.ImageURL}}" alt="{{.Featured.Title}}">
+      <span class="blog-date-pill">{{fechaEs .Featured.PublishedAt}}</span>
+    </div>
+    <div class="blog-body">
+      <span class="blog-featured-pill">Destacado · {{.Featured.CategoryName}}</span>
+      <h3>{{.Featured.Title}}</h3>
+      <p>{{.Featured.Excerpt}}</p>
+      <div class="blog-meta">Por {{.Featured.Author}} · {{fechaEs .Featured.PublishedAt}}</div>
+      <span class="blog-link">Leer más <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>
+    </div>
+  </a>
+  {{end}}
+
+  <div class="blog-dir-toolbar">
+    <div class="dir-search">
+      <div class="dir-search-inner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="blogSearchInput" placeholder="Buscar entradas...">
+      </div>
+    </div>
+    <div class="dir-toolbar-actions">
+      <button type="button" class="dir-toggle-btn" id="blogFilterToggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"></line><circle cx="9" cy="7" r="2"></circle><line x1="4" y1="17" x2="20" y2="17"></line><circle cx="15" cy="17" r="2"></circle></svg>
+        <span id="blogFilterToggleLabel">Ocultar filtros</span>
+      </button>
+      <div class="dir-sort" id="blogSort">
+        <button type="button" class="dir-sort-btn" id="blogSortBtn">
+          <span>Ordenar por: <strong id="blogSortLabel">Más reciente</strong></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="dir-sort-menu" id="blogSortMenu">
+          <button type="button" class="active" data-value="reciente">Más reciente</button>
+          <button type="button" data-value="antiguo">Más antiguo</button>
+          <button type="button" data-value="az">Título A–Z</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dir-layout" id="blogDirLayout">
+    <aside class="dir-filters" id="blogFilters">
+      <div class="dir-filter-group">
+        <h4>Categoría</h4>
+        <label class="dir-check"><input type="checkbox" id="blogCatAll" checked><span>Todo</span></label>
+        {{range .Categories}}
+        <label class="dir-check"><input type="checkbox" class="blog-cat-check" value="{{.Slug}}"><span>{{.Name}}</span></label>
+        {{end}}
+      </div>
+    </aside>
+
+    <div class="blog-grid" id="blogGrid">
+      {{range .Posts}}
+      <article class="blog-card reveal-rise" data-category="{{.CategorySlug}}" data-title="{{.Title}}" data-time="{{.PublishedAt.Unix}}">
+        <a href="/blog/{{.ID}}" class="blog-photo">
+          <img src="{{.ImageURL}}" alt="{{.Title}}">
+          <span class="blog-date-pill">{{fechaEs .PublishedAt}}</span>
+        </a>
+        <div class="blog-body">
+          <h3><a href="/blog/{{.ID}}">{{.Title}}</a></h3>
+          <p>{{.Excerpt}}</p>
+          <div class="blog-meta">Por {{.Author}} · {{fechaEs .PublishedAt}}</div>
+          <a href="/blog/{{.ID}}" class="blog-link">Leer más <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>
+        </div>
+      </article>
+      {{else}}
+      {{if not $.Featured}}
+      <p class="blog-empty">Todavía no hay entradas publicadas — vuelve pronto.</p>
+      {{end}}
+      {{end}}
+      <p class="blog-empty" id="blogNoResults" hidden>No hay entradas que coincidan con tu búsqueda.</p>
+    </div>
+  </div>
+
+  <div class="blog-cta"><a href="/" class="btn ghost">Volver al inicio</a></div>
+</section>
+
+{{template "footer" .}}
+
+<script src="/static/js/pages/blog.js"></script>
+<script src="/static/js/partials/footer.js"></script>
+{{with index sucursales 0}}{{if .WhatsAppDigits}}
+<a href="https://wa.me/{{.WhatsAppDigits}}?text=Hola%2C%20me%20gustar%C3%ADa%20m%C3%A1s%20informaci%C3%B3n" class="whatsapp-float" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+  <span class="whatsapp-float-ring"></span><span class="whatsapp-float-ring delay"></span>
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.4 2 12c0 1.9.5 3.6 1.4 5.1L2 22l5.1-1.3A10 10 0 0 0 12 22c5.5 0 10-4.4 10-10S17.5 2 12 2Zm0 18.1c-1.6 0-3.2-.5-4.5-1.3l-.3-.2-3 .8.8-2.9-.2-.3A8.1 8.1 0 1 1 20.1 12 8.2 8.2 0 0 1 12 20.1Z"/><path d="M17.4 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.4-.1-.6.1-.2.3-.7.9-.8 1-.1.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.1.2-.3.3-.4.1-.2 0-.3 0-.5 0-.1-.6-1.5-.8-2-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.4Z"/></svg>
+  <span class="whatsapp-float-tip">Escríbenos por WhatsApp</span>
+</a>
+{{end}}{{end}}
+<script src="/static/js/partials/navbar.js"></script>
+<script src="/static/js/partials/page-blink.js"></script>
+</body>
+</html>

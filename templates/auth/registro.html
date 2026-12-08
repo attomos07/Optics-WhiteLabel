@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crear cuenta — {{marca}}</title>
+<link rel="icon" href="/marca/logo-panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/partials/site.css">
+<link rel="stylesheet" href="/static/css/partials/navbar.css">
+<link rel="stylesheet" href="/static/css/partials/footer.css">
+<link rel="stylesheet" href="/static/css/auth/registro.css">
+<style>
+/* Opción "mándamelo por correo" del modal de verificación — mismos
+   estilos que .modal-code-divider / .modal-email-option de agendar.css.
+   Si prefieres, muévelos a registro.css. */
+.auth-code-divider{
+  display:flex; align-items:center; gap:12px; margin:18px 0 14px;
+  font-size:12px; font-weight:600; color:var(--grey);
+}
+.auth-code-divider::before, .auth-code-divider::after{ content:''; flex:1; height:1px; background:var(--line); }
+.auth-email-option{
+  display:flex; align-items:center; justify-content:center; gap:9px;
+  width:100%; padding:13px 16px; border:1.5px solid var(--line); border-radius:100px;
+  font-size:12.5px; font-weight:600; color:var(--ink); background:var(--white); cursor:pointer;
+  transition:border-color .2s var(--ease), background .2s var(--ease), color .2s var(--ease);
+}
+.auth-email-option svg{ width:16px; height:16px; flex-shrink:0; }
+.auth-email-option:hover{ border-color:var(--ink); }
+.auth-email-option:disabled{ opacity:.6; cursor:default; }
+</style>
+</head>
+<body>
+
+{{template "navbar" .}}
+
+<section class="auth-shell">
+  <div class="auth-grid">
+    <div class="auth-card-wrap">
+      <div class="auth-card">
+        <div class="auth-card-head">
+          <span class="wl-kicker"><i></i>Crea tu cuenta</span>
+          <h1>Regístrate</h1>
+          <p>Completa tus datos para crear tu cuenta.</p>
+        </div>
+
+        <div class="social-row">
+        <button type="button" class="social-btn" id="googleBtn"><svg viewBox="0 0 18 18">
+<path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/>
+<path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/>
+<path fill="#FBBC05" d="M3.964 10.706A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.706V4.962H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.038l3.007-2.332z"/>
+<path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.962L3.964 7.294C4.672 5.167 6.656 3.58 9 3.580z"/>
+</svg>Google</button>
+        <button type="button" class="social-btn" id="appleBtn"><svg viewBox="0 0 24 24" fill="#000"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Apple</button>
+      </div>
+      <div class="divider">o con tu correo</div>
+
+        <form id="registerForm" novalidate>
+          <div class="field-row-2">
+            <div>
+              <label class="field-label" for="regNombre">Nombre(s)</label>
+              <div class="field">
+                <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+                <input type="text" id="regNombre" name="nombre" placeholder="Tu nombre" autocomplete="given-name" required minlength="2">
+                <p class="field-error">Ingresa tu nombre.</p>
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="regApellido">Apellido(s)</label>
+              <div class="field">
+                <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+                <input type="text" id="regApellido" name="apellido" placeholder="Tu apellido" autocomplete="family-name" required minlength="2">
+                <p class="field-error">Ingresa tu apellido.</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="regEmail">Correo electrónico</label>
+            <div class="field">
+              <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <input type="email" id="regEmail" name="email" placeholder="tu@correo.com" autocomplete="email" required>
+              <p class="field-error">Ingresa un correo válido.</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="regCelular">Celular</label>
+            <div class="field field-phone">
+              <span class="field-phone-lada">+52</span>
+              <input type="tel" id="regCelular" name="celular" inputmode="numeric" maxlength="10" placeholder="6621234567" autocomplete="tel-national" required>
+              <p class="field-error">Ingresa un celular a 10 dígitos.</p>
+            </div>
+            <p class="field-hint">Te vamos a mandar un código de 4 dígitos para verificarlo.</p>
+          </div>
+
+          <div>
+            <label class="field-label" for="regFechaNacimiento">Fecha de nacimiento</label>
+            <div class="field">
+              <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+              <input type="date" id="regFechaNacimiento" name="fecha_nacimiento" autocomplete="bday" required>
+              <p class="field-error">Ingresa tu fecha de nacimiento.</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="regDireccion">Dirección</label>
+            <div class="field">
+              <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="10" r="2.4"/></svg>
+              <input type="text" id="regDireccion" name="direccion" placeholder="Calle, número, colonia" autocomplete="street-address" required minlength="5">
+              <p class="field-error">Ingresa tu dirección.</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="regPassword">Contraseña</label>
+            <div class="field">
+              <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input class="has-toggle" type="password" id="regPassword" name="password" placeholder="••••••••" autocomplete="new-password" required minlength="8">
+              <button type="button" class="field-toggle" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              <p class="field-error">Usa al menos 8 caracteres.</p>
+            </div>
+            <div class="pw-strength" id="pwStrength"><span></span><span></span><span></span></div>
+            <p class="pw-strength-label" id="pwStrengthLabel">Usa al menos 8 caracteres, con letras y números.</p>
+          </div>
+
+          <div>
+            <label class="field-label" for="regPassword2">Confirmar contraseña</label>
+            <div class="field">
+              <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input class="has-toggle" type="password" id="regPassword2" name="password2" placeholder="••••••••" autocomplete="new-password" required minlength="8">
+              <button type="button" class="field-toggle" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              <p class="field-error">Las contraseñas no coinciden.</p>
+            </div>
+          </div>
+
+          <label class="auth-check">
+            <input type="checkbox" name="terms" id="regTerms" required>
+            <span>Acepto los <a class="link-inline" href="/terminos-condiciones" target="_blank" rel="noopener">Términos y condiciones</a> y el <a class="link-inline" href="/aviso-privacidad" target="_blank" rel="noopener">Aviso de privacidad</a> de {{marca}}.</span>
+          </label>
+
+          <button type="submit" class="btn solid auth-submit">Crear cuenta <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </form>
+
+        <p class="auth-switch">¿Ya tienes cuenta? <a href="/iniciar-sesion">Inicia sesión</a></p>
+      </div>
+    </div>
+    <aside class="auth-aside">
+      <div class="auth-aside-top">
+        <a href="/" class="auth-brand"><img src="/marca/logo-panel" alt=""><b>{{marca}}</b></a>
+      </div>
+      <div class="auth-aside-body">
+        <h2>Tu cuenta,<br>tu historial.</h2>
+        <p>Crea tu cuenta para agendar más rápido, guardar favoritos y ver en qué paso va tu pedido.</p>
+      </div>
+      <ul class="auth-perks">
+        <li><span class="wl-ring" style="--c:var(--c-blue)"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg></span></span><div><b>Tus pedidos</b><small>Del laboratorio a tus manos</small></div></li>
+        <li><span class="wl-ring" style="--c:var(--c-green)"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span></span><div><b>Tus citas</b><small>Agenda y reagenda en segundos</small></div></li>
+        <li><span class="wl-ring" style="--c:var(--c-rose)"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></span></span><div><b>Favoritos</b><small>Los armazones que te gustaron</small></div></li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+{{template "footer" .}}
+
+<div class="auth-modal-overlay" id="regCodeModalOverlay">
+  <div class="auth-modal-card">
+    <button type="button" class="auth-modal-close" id="regCodeModalClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    <h3>Verifica tu celular</h3>
+    <p>Enviamos un código de 4 dígitos a <strong id="regCodePhoneLabel"></strong>.</p>
+    <div class="auth-code-row">
+      <input type="text" inputmode="numeric" maxlength="1" class="auth-code-digit" data-idx="0">
+      <input type="text" inputmode="numeric" maxlength="1" class="auth-code-digit" data-idx="1">
+      <input type="text" inputmode="numeric" maxlength="1" class="auth-code-digit" data-idx="2">
+      <input type="text" inputmode="numeric" maxlength="1" class="auth-code-digit" data-idx="3">
+    </div>
+    <p class="auth-modal-error" id="regCodeError"></p>
+    <button type="button" class="btn solid auth-submit" id="regCodeSubmit">Verificar y crear cuenta</button>
+    <button type="button" class="auth-code-resend" id="regCodeResend">¿No te llegó? Reenviar código</button>
+
+    <div class="auth-code-divider"><span>o</span></div>
+
+    <button type="button" class="auth-email-option" id="regCodeEmail">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+      Tampoco me llegó por SMS — mándamelo por correo
+    </button>
+  </div>
+</div>
+
+<div class="auth-toast" id="authToast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+  <span></span>
+</div>
+
+<script src="/static/js/partials/navbar.js"></script>
+<script src="/static/js/partials/footer.js"></script>
+<script src="/static/js/auth/registro.js"></script>
+<script src="/static/js/partials/page-blink.js"></script>
+</body>
+</html>

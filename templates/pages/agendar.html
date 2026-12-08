@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda tu cita — {{marca}}</title>
+<link rel="icon" href="/marca/logo-panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/partials/site.css">
+<link rel="stylesheet" href="/static/css/partials/navbar.css">
+<link rel="stylesheet" href="/static/css/partials/footer.css">
+<link rel="stylesheet" href="/static/css/pages/agendar.css">
+</head>
+<body>
+
+{{template "navbar" .}}
+
+<section class="ag-page" id="appointment">
+  <div class="ag-head reveal-blur">
+    <span class="wl-kicker"><i></i>Examen de la vista</span>
+    <h1>Agenda tu cita <span>en un minuto.</span></h1>
+    <p>Elige el día y la hora que mejor te acomode. Te confirmamos por mensaje.</p>
+    <ol class="ag-steps" aria-label="Cómo funciona">
+      <li><b>1</b>Elige día y hora</li>
+      <li><b>2</b>Déjanos tus datos</li>
+      <li><b>3</b>Confirma con el código</li>
+    </ol>
+  </div>
+  <div class="appt-card reveal-rise">
+    <div class="appt-side">
+      <div class="appt-side-daynum" id="apptDayNum">--</div>
+      <div class="appt-side-weekday" id="apptWeekday">Elige un día</div>
+      <div class="appt-side-monthyear" id="apptSideMonthYear"></div>
+      <div class="appt-side-details">
+        <div class="appt-detail-label">Detalles de tu cita</div>
+        <div class="appt-detail-row"><span>Hora</span><strong id="apptDetailTime">Por definir</strong></div>
+        <div class="appt-detail-row"><span>Dirección</span><strong id="apptDetailAddress">{{with index sucursales 0}}{{if .Direccion}}{{.Direccion}}{{else}}{{.Label}}{{end}}{{end}}</strong></div>
+      </div>
+    </div>
+
+    <div class="appt-main">
+      <div class="appt-view appt-view-day active" id="apptDayView">
+        <div class="appt-weekdays"><span>DOM</span><span>LUN</span><span>MAR</span><span>MIÉ</span><span>JUE</span><span>VIE</span><span>SÁB</span></div>
+        <div class="appt-day-grid" id="apptDayGrid"></div>
+      </div>
+
+      <div class="appt-view appt-view-hour" id="apptHourView">
+        <div class="appt-nav-row">
+          <button type="button" class="appt-back" id="apptBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg> Volver</button>
+          <span id="apptHourDateLabel"></span>
+        </div>
+        <hr class="appt-line">
+        <div class="appt-hour-grid" id="apptHourGrid"></div>
+        <button type="button" class="btn solid appt-hour-submit" id="apptSubmit">Confirmar cita</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+{{template "footer" .}}
+
+<!-- Modal final: cita confirmada -->
+<div class="modal-overlay" id="apptModalOverlay">
+  <div class="modal-card">
+    <button class="modal-close" id="apptModalClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    <div class="modal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+    <h3>¡Cita confirmada!</h3>
+    <p id="apptModalText">Te esperamos en {{marca}}.</p>
+    <button class="btn solid modal-ok" id="apptModalOk">Listo</button>
+  </div>
+</div>
+
+<!-- Modal 1: datos de contacto -->
+<div class="modal-overlay" id="apptContactModalOverlay">
+  <div class="modal-card modal-form-card">
+    <button class="modal-close" id="apptContactModalClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    <h3>Tus datos</h3>
+    <p>Los necesitamos para confirmar tu cita.</p>
+    <form id="apptContactForm" class="modal-form" novalidate>
+      <div class="modal-field">
+        <label for="apptNombre">Nombre</label>
+        <input type="text" id="apptNombre" name="nombre" autocomplete="given-name" required>
+      </div>
+      <div class="modal-field">
+        <label for="apptApellido">Apellido</label>
+        <input type="text" id="apptApellido" name="apellido" autocomplete="family-name" required>
+      </div>
+      <div class="modal-field">
+        <label for="apptCelular">Celular</label>
+        <div class="modal-phone-row">
+          <span class="modal-phone-lada">+52</span>
+          <input type="tel" id="apptCelular" name="celular" inputmode="numeric" maxlength="10" placeholder="6621234567" autocomplete="tel-national" required>
+        </div>
+      </div>
+      <div class="modal-field">
+        <label for="apptCorreo">Correo electrónico</label>
+        <input type="email" id="apptCorreo" name="correo" placeholder="tu@correo.com" autocomplete="email" required>
+      </div>
+      <div class="modal-field">
+        <label for="apptNacimientoBtn">Fecha de nacimiento</label>
+        <div class="appt-datepicker" id="apptNacimientoPicker">
+          <button type="button" class="appt-datepicker-trigger" id="apptNacimientoBtn" aria-haspopup="dialog" aria-expanded="false">
+            <svg class="appt-datepicker-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span class="appt-datepicker-value is-placeholder" id="apptNacimientoLabel">dd/mm/aaaa</span>
+            <svg class="appt-datepicker-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="appt-datepicker-menu" id="apptNacimientoMenu" role="dialog" aria-label="Elige tu fecha de nacimiento">
+            <div class="appt-datepicker-nav">
+              <button type="button" class="appt-datepicker-arrow" id="apptNacimientoPrev" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+              <button type="button" class="appt-datepicker-navlabel" id="apptNacimientoMonthYear" title="Elegir año">—</button>
+              <button type="button" class="appt-datepicker-arrow" id="apptNacimientoNext" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+            </div>
+            <div class="appt-datepicker-years" id="apptNacimientoYears" hidden></div>
+            <div class="appt-datepicker-days" id="apptNacimientoDays">
+              <div class="appt-datepicker-weekdays"><span>do</span><span>lu</span><span>ma</span><span>mi</span><span>ju</span><span>vi</span><span>sá</span></div>
+              <div class="appt-datepicker-grid" id="apptNacimientoGrid"></div>
+            </div>
+            <div class="appt-datepicker-actions">
+              <button type="button" id="apptNacimientoClear">Borrar</button>
+            </div>
+          </div>
+        </div>
+        <input type="hidden" id="apptNacimiento" name="fecha_nacimiento">
+      </div>
+      <p class="modal-form-error" id="apptContactError"></p>
+      <button type="submit" class="btn solid modal-ok" id="apptContactSubmit">Continuar</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 1.5: cuestionario rápido — onboarding paso a paso -->
+<div class="modal-overlay" id="apptQuestModalOverlay">
+  <div class="modal-card modal-form-card modal-quest-card">
+    <button class="modal-close" id="apptQuestModalClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+
+    <div class="quest-top">
+      <span class="quest-count" id="questCount">Paso 1 de 6</span>
+      <div class="quest-progress"><div class="quest-progress-bar" id="questProgressBar"></div></div>
+    </div>
+
+    <form id="apptQuestForm" class="modal-form quest-form" novalidate>
+
+      <section class="quest-step is-active" data-step="1" data-required="ultimo_examen">
+        <h3>¿Hace cuánto fue tu último examen de la vista?</h3>
+        <p class="quest-step-hint">Elige una opción.</p>
+        <div class="qopt-list">
+          <label class="qopt"><input type="radio" name="ultimo_examen" value="menos_6_meses"><span class="qopt-box"><span class="qopt-text">Menos de 6 meses</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="radio" name="ultimo_examen" value="6_meses_1_anio"><span class="qopt-box"><span class="qopt-text">Entre 6 meses y 1 año</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="radio" name="ultimo_examen" value="1_2_anios"><span class="qopt-box"><span class="qopt-text">Entre 1 y 2 años</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="radio" name="ultimo_examen" value="mas_2_anios"><span class="qopt-box"><span class="qopt-text">Más de 2 años</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="radio" name="ultimo_examen" value="nunca"><span class="qopt-box"><span class="qopt-text">Nunca me he hecho uno</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+        </div>
+      </section>
+
+      <section class="quest-step" data-step="2" data-required="lentes_armazon,lentes_contacto">
+        <h3>¿Usas lentes actualmente?</h3>
+        <p class="quest-step-hint">Responde las dos.</p>
+        <div class="qopt-group">
+          <span class="qopt-group-label">Lentes de armazón</span>
+          <div class="qopt-row">
+          <label class="qopt"><input type="radio" name="lentes_armazon" value="si"><span class="qopt-box"><span class="qopt-text">Sí</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="radio" name="lentes_armazon" value="no"><span class="qopt-box"><span class="qopt-text">No</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          </div>
+        </div>
+        <div class="qopt-group">
+          <span class="qopt-group-label">Lentes de contacto</span>
+          <div class="qopt-row">
+          <label class="qopt"><input type="radio" name="lentes_contacto" value="si"><span class="qopt-box"><span class="qopt-text">Sí</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="radio" name="lentes_contacto" value="no"><span class="qopt-box"><span class="qopt-text">No</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="quest-step" data-step="3" data-required="usa_gotitas">
+        <h3>¿Usas gotitas para los ojos?</h3>
+        <p class="quest-step-hint">Como tratamiento o para resequedad.</p>
+        <div class="qopt-row">
+          <label class="qopt"><input type="radio" name="usa_gotitas" value="si"><span class="qopt-box"><span class="qopt-text">Sí</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="radio" name="usa_gotitas" value="no"><span class="qopt-box"><span class="qopt-text">No</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          </div>
+      </section>
+
+      <section class="quest-step" data-step="4">
+        <h3>¿Tienes alguno de estos problemas en tus ojos?</h3>
+        <p class="quest-step-hint">Puedes elegir varias, o ninguna.</p>
+        <div class="qopt-list">
+          <label class="qopt"><input type="checkbox" name="problemas" value="fatiga_visual"><span class="qopt-box"><span class="qopt-text">Fatiga visual<small>al trabajar con la computadora</small></span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="checkbox" name="problemas" value="mala_vision_lejana"><span class="qopt-box"><span class="qopt-text">Mala visión lejana</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="checkbox" name="problemas" value="mala_vision_cercana"><span class="qopt-box"><span class="qopt-text">Mala visión cercana</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="checkbox" name="problemas" value="sensibilidad_luz_solar"><span class="qopt-box"><span class="qopt-text">Sensibilidad a la luz solar</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="checkbox" name="problemas" value="sensibilidad_luz_artificial"><span class="qopt-box"><span class="qopt-text">Sensibilidad a la luz artificial</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+        </div>
+      </section>
+
+      <section class="quest-step" data-step="5">
+        <h3>¿Padeces alguna de estas enfermedades?</h3>
+        <p class="quest-step-hint">Puedes elegir varias, o ninguna.</p>
+        <div class="qopt-list">
+          <label class="qopt"><input type="checkbox" name="enfermedades" value="diabetes"><span class="qopt-box"><span class="qopt-text">Diabetes</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="checkbox" name="enfermedades" value="hipertension"><span class="qopt-box"><span class="qopt-text">Hipertensión</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="checkbox" name="enfermedades" value="cirugias_oculares"><span class="qopt-box"><span class="qopt-text">Cirugías oculares</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+        </div>
+      </section>
+
+      <section class="quest-step" data-step="6" data-required="como_se_entero">
+        <h3>¿Cómo te enteraste de nosotros?</h3>
+        <p class="quest-step-hint">Elige una opción.</p>
+        <div class="qopt-list qopt-list--2col">
+          <label class="qopt"><input type="radio" name="como_se_entero" value="facebook"><span class="qopt-box"><span class="qopt-text">Facebook</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="radio" name="como_se_entero" value="instagram"><span class="qopt-box"><span class="qopt-text">Instagram</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="radio" name="como_se_entero" value="television"><span class="qopt-box"><span class="qopt-text">Televisión</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="radio" name="como_se_entero" value="tiktok"><span class="qopt-box"><span class="qopt-text">TikTok</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="radio" name="como_se_entero" value="sitio_web"><span class="qopt-box"><span class="qopt-text">Sitio web</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="radio" name="como_se_entero" value="google_maps"><span class="qopt-box"><span class="qopt-text">Google Maps</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="radio" name="como_se_entero" value="familiares"><span class="qopt-box"><span class="qopt-text">Familiares</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="radio" name="como_se_entero" value="amigos"><span class="qopt-box"><span class="qopt-text">Amigos</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="radio" name="como_se_entero" value="recomendado"><span class="qopt-box"><span class="qopt-text">Me recomendaron</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="radio" name="como_se_entero" value="casualidad"><span class="qopt-box"><span class="qopt-text">Pasé por casualidad</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+          <label class="qopt"><input type="radio" name="como_se_entero" value="recurrente"><span class="qopt-box"><span class="qopt-text">Ya soy cliente</span><svg class="qopt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></label>
+        </div>
+      </section>
+
+      <p class="modal-form-error" id="apptQuestError"></p>
+
+      <div class="quest-nav">
+        <button type="button" class="btn quest-back" id="questBack">Atrás</button>
+        <button type="button" class="btn solid quest-next" id="questNext">Siguiente</button>
+        <button type="submit" class="btn solid quest-submit" id="apptQuestSubmit">Continuar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 2: código de verificación -->
+<div class="modal-overlay" id="apptCodeModalOverlay">
+  <div class="modal-card modal-form-card">
+    <button class="modal-close" id="apptCodeModalClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    <h3>Verifica tu cita</h3>
+    <p>Enviamos un código de 4 dígitos a <strong id="apptCodePhoneLabel"></strong>.</p>
+    <div class="modal-code-row">
+      <input type="text" inputmode="numeric" maxlength="1" class="modal-code-digit" data-idx="0">
+      <input type="text" inputmode="numeric" maxlength="1" class="modal-code-digit" data-idx="1">
+      <input type="text" inputmode="numeric" maxlength="1" class="modal-code-digit" data-idx="2">
+      <input type="text" inputmode="numeric" maxlength="1" class="modal-code-digit" data-idx="3">
+    </div>
+    <p class="modal-form-error" id="apptCodeError"></p>
+    <button type="button" class="btn solid modal-ok" id="apptCodeSubmit">Verificar y agendar</button>
+    <button type="button" class="modal-resend" id="apptCodeResend">¿No te llegó? Reenviar código</button>
+
+    <div class="modal-code-divider"><span>o</span></div>
+
+    <button type="button" class="modal-email-option" id="apptCodeEmail">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+      Tampoco me llegó por SMS — mándamelo por correo
+    </button>
+  </div>
+</div>
+
+<script src="/static/js/pages/agendar.js"></script>
+<script>
+  // Red de seguridad: si agendar.js no cargó (404, caché vieja, error),
+  // muestra igual el contenido en vez de dejar la página en blanco.
+  setTimeout(function(){
+    document.querySelectorAll('.reveal-blur:not(.is-visible), .reveal-rise:not(.is-visible)').forEach(function(el){ el.classList.add('is-visible'); });
+  }, 1500);
+</script>
+<script src="/static/js/partials/footer.js"></script>
+{{with index sucursales 0}}{{if .WhatsAppDigits}}
+<a href="https://wa.me/{{.WhatsAppDigits}}?text=Hola%2C%20me%20gustar%C3%ADa%20m%C3%A1s%20informaci%C3%B3n" class="whatsapp-float" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+  <span class="whatsapp-float-ring"></span><span class="whatsapp-float-ring delay"></span>
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.4 2 12c0 1.9.5 3.6 1.4 5.1L2 22l5.1-1.3A10 10 0 0 0 12 22c5.5 0 10-4.4 10-10S17.5 2 12 2Zm0 18.1c-1.6 0-3.2-.5-4.5-1.3l-.3-.2-3 .8.8-2.9-.2-.3A8.1 8.1 0 1 1 20.1 12 8.2 8.2 0 0 1 12 20.1Z"/><path d="M17.4 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.4-.1-.6.1-.2.3-.7.9-.8 1-.1.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.1.2-.3.3-.4.1-.2 0-.3 0-.5 0-.1-.6-1.5-.8-2-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.4Z"/></svg>
+  <span class="whatsapp-float-tip">Escríbenos por WhatsApp</span>
+</a>
+{{end}}{{end}}
+<script src="/static/js/partials/navbar.js"></script>
+<script src="/static/js/partials/page-blink.js"></script>
+</body>
+</html>
