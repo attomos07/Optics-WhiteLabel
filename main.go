@@ -248,6 +248,9 @@ func main() {
 	db.Connect()
 	defer db.DB.Close()
 
+	// Base vacía (cliente nuevo): crea todas las tablas y el primer admin.
+	db.EnsureBaseSchema()
+
 	// Crea la tabla de la bitácora si todavía no existe (no toca datos).
 	db.EnsureActivityTable()
 	// Crea la tabla de la plantilla del ticket si todavía no existe.
