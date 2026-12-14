@@ -59,6 +59,21 @@
     navGroup.addEventListener('mouseleave', function () { highlight(activeLink()); });
   }
 
+  // La burbuja se mide con la posición del link. Si el menú todavía se está
+  // acomodando (riel que se encoge al cargar, submenú que se abre), quedaba
+  // corrida y el ícono activo, en blanco, no se veía. Se vuelve a medir
+  // cuando termina cualquier transición del menú o cambia su tamaño.
+  function remeasure() {
+    var hov = navGroup && navGroup.querySelector('.cuenta-nav-link:hover');
+    highlight(hov || activeLink());
+  }
+  if (navGroup) {
+    navGroup.addEventListener('transitionend', remeasure);
+    if ('ResizeObserver' in window) new ResizeObserver(remeasure).observe(navGroup);
+  }
+  if (sidebar) sidebar.addEventListener('transitionend', function (e) { if (e.target === sidebar) remeasure(); });
+  window.addEventListener('load', remeasure);
+
   var resizeTimer;
   window.addEventListener('resize', function () {
     clearTimeout(resizeTimer);

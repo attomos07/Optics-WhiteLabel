@@ -90,14 +90,12 @@ body.cuenta-body, body.admin-body{
 body.cuenta-body :is(input, select, textarea, button){ font-family:inherit; }
 body.cuenta-body :is(h1,h2,h3,h4){ font-family:var(--font); letter-spacing:-.01em; }
 
-/* ---------- Contenedor: en compu todo vive en un panel redondeado ---------- */
+/* ---------- Contenedor: sin tarjeta envolvente, el contenido va directo sobre el fondo ---------- */
 @media (min-width:901px){
   body .cuenta-shell{
     max-width:1320px; margin:18px auto 32px; padding:20px;
     gap:20px;
-    background:var(--white);
-    border:1px solid var(--line); border-radius:28px;
-    box-shadow:var(--shadow-md);
+    background:transparent; border:0; border-radius:0; box-shadow:none;
   }
   body.citas-focus-mode .cuenta-shell{ margin-top:20px; max-width:none; }
 }
@@ -144,8 +142,10 @@ body .cuenta-nav-link{
 }
 body .cuenta-nav-link svg{ width:18px; height:18px; stroke-width:1.9; }
 body .cuenta-nav-blob{ background:var(--accent); border-radius:999px; box-shadow:none; }
-body .cuenta-nav-group .cuenta-nav-link.is-current,
-body .cuenta-nav-group .cuenta-nav-link.active{ color:#fff; }
+/* Blanco solo donde está la burbuja (sidebar.js pone .is-current en el link
+   activo o en el que tiene el cursor). Con ".active" el activo se quedaba en
+   blanco sin fondo al pasar el cursor por otro link y desaparecía. */
+body .cuenta-nav-group .cuenta-nav-link.is-current{ color:#fff; }
 body .cuenta-nav-group--plain .cuenta-nav-link:hover{ background:var(--soft); }
 body .cuenta-nav-divider{ margin:8px 10px; }
 body .cuenta-nav-tooltip{ background:var(--accent); color:#fff; border-radius:12px; font-weight:500; }

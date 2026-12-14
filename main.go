@@ -594,6 +594,7 @@ func main() {
 		// Código por SMS al agendar / crear cuenta: prender o apagar.
 		adminGroup.GET("/configuracion/sms", onlyAdmin, adminHandlers.GetSMSVerification)
 		adminGroup.POST("/configuracion/sms", onlyAdmin, adminHandlers.UpdateSMSVerification)
+		adminGroup.GET("/punto-de-venta", onlyAdmin, handlers.AdminPuntoDeVentaPage)
 		adminGroup.GET("/ventas", onlyAdmin, handlers.AdminVentasPage)
 		// Contabilidad (todavía vacía) y Guías (los PDF de cada rol).
 		adminGroup.GET("/contabilidad", onlyAdmin, handlers.AdminContabilidadPage)
