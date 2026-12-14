@@ -253,7 +253,7 @@
     ov.classList.toggle('open', open);
     if (open) setTimeout(function () { var b = ov.querySelector('.btn.solid, .btn'); if (b) b.focus(); }, 60);
   }
-  /* ---------- ticketera: impresión directa (Avante Impresión) ---------- */
+  /* ---------- ticketera: impresión directa (Óptica Impresión) ---------- */
   var D = T.direct;
   var agentBox = document.getElementById('tkpAgent');
   var agentTitle = document.getElementById('tkpAgentTitle');

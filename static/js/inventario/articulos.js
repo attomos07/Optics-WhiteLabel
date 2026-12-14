@@ -1698,7 +1698,7 @@
       if (!s) {
         st.className = 'inv-lbl-status is-off';
         st.innerHTML = '<strong>El programa de impresión no está abierto en esta compu.</strong> Ábrelo (el mismo programa que imprime los tickets) y vuelve a abrir esta ventana. ' +
-          '<a href="/static/downloads/avante-impresion.exe" download>Descargar programa de impresión</a>';
+          '<a href="/static/downloads/opticaimpresion.exe" download>Descargar programa de impresión</a>';
         return;
       }
       lblPrinters = s.printers || [];

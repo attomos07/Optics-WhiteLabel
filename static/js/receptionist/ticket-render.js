@@ -8,7 +8,7 @@
    AvanteTicket.sampleSale(cajero)    → venta de ejemplo para la vista previa
    AvanteTicket.html(tpl, venta)      → HTML del ticket (sin <html>)
    AvanteTicket.print(tpl, venta)     → imprime el ticket. Si en esta compu
-                                         está activo "Avante Impresión" y se eligió
+                                         está activo "Óptica Impresión" y se eligió
                                          la ticketera, sale DIRECTO (sin diálogo).
                                          Si no, abre el diálogo de Chrome.
                                          Regresa una promesa {mode:'direct'|'dialog'}.
@@ -19,7 +19,7 @@
    Impresión directa: el ticket se dibuja como imagen al ancho real
    de la ticketera (576 puntos en 80 mm, 384 en 58 mm), se convierte a
    comandos ESC/POS (imagen + avance + corte) y se manda al programa
-   "Avante Impresión" (127.0.0.1:17771), que lo entrega a la impresora
+   "Óptica Impresión" (127.0.0.1:17771), que lo entrega a la impresora
    elegida. La impresora predeterminada de Windows no se toca, así que
    las hojas se siguen imprimiendo en la otra impresora.
    La impresora elegida se guarda en ESTA compu (localStorage).
@@ -416,7 +416,7 @@
 
 
   /* =========================================================
-     IMPRESIÓN DIRECTA (programa "Avante Impresión")
+     IMPRESIÓN DIRECTA (programa "Óptica Impresión")
      ========================================================= */
   var AGENT = 'http://127.0.0.1:17771';
   var CFG_KEY = 'avante.ticketera';

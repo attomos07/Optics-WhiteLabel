@@ -47,3 +47,10 @@ Copia del proyecto de Avante sin sus módulos exclusivos y con diseño propio.
 ## Notas
 - El escáner de Laboratorio acepta cualquier prefijo de pedido (el que se configure en Admin), no solo "AVT".
 - `templates/pages/ajuste-publico.html` venía vacío en Avante; se dejó igual.
+
+## Programa de impresión (tickets y etiquetas)
+- Se descarga como `static/downloads/opticaimpresion.exe`; el código está en `tools/optica-impresion`.
+- Acepta localhost y `*.up.railway.app`. Con dominio propio, la primera vez pregunta en pantalla si se permite
+  esa página y lo guarda en `opticaimpresion-dominios.txt` junto al .exe.
+- Recompilar: en `tools/optica-impresion`,
+  `GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -s -w" -o ../../static/downloads/opticaimpresion.exe`
