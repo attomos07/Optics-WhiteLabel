@@ -2,9 +2,9 @@
 //
 // Se configuran con variables de entorno:
 //
-//	BRAND_NAME   — nombre comercial (panel, sitio, correos, SMS). Default "Tu Óptica".
+//	BRAND_NAME   — nombre comercial (panel, sitio, correos, SMS). Default "Óptica Look".
 //	BRAND_EMAIL  — correo público de contacto. Default "contacto@tuoptica.mx".
-//	BRAND_COLOR  — color principal de los correos (hex). Default "#161616".
+//	BRAND_COLOR  — color principal de los correos (hex). Default "#00566e".
 package brand
 
 import (
@@ -21,7 +21,7 @@ func env(k, def string) string {
 }
 
 // Name: nombre comercial de la óptica.
-func Name() string { return env("BRAND_NAME", "Tu Óptica") }
+func Name() string { return env("BRAND_NAME", "Óptica Look") }
 
 // Email: correo público de contacto.
 func Email() string { return env("BRAND_EMAIL", "contacto@tuoptica.mx") }
@@ -33,5 +33,5 @@ func Color() string {
 	if c := env("BRAND_COLOR", ""); reHex.MatchString(c) {
 		return c
 	}
-	return "#161616"
+	return "#00566e"
 }
