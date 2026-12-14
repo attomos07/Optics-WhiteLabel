@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS `admins` (
   `email` varchar(255) NOT NULL,
   `password_hash` varchar(255) NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `sucursal` varchar(20) NOT NULL DEFAULT 'hermosillo',
+  `sucursal` varchar(20) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_admins_email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS `aux_admins` (
   `name` varchar(120) NOT NULL,
   `email` varchar(190) NOT NULL,
   `password_hash` varchar(255) NOT NULL,
-  `sucursal` varchar(20) NOT NULL DEFAULT 'hermosillo',
+  `sucursal` varchar(20) NOT NULL DEFAULT '',
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
@@ -380,7 +380,7 @@ CREATE TABLE IF NOT EXISTS `employees` (
   `email` varchar(190) NOT NULL,
   `password_hash` varchar(255) NOT NULL,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `sucursal` varchar(20) NOT NULL DEFAULT 'hermosillo',
+  `sucursal` varchar(20) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -694,7 +694,7 @@ CREATE TABLE IF NOT EXISTS `optometrists` (
   `email` varchar(190) NOT NULL,
   `password_hash` varchar(255) NOT NULL,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `sucursal` varchar(20) NOT NULL DEFAULT 'hermosillo',
+  `sucursal` varchar(20) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -968,7 +968,7 @@ CREATE TABLE IF NOT EXISTS `receptionists` (
   `email` varchar(190) NOT NULL,
   `password_hash` varchar(255) NOT NULL,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `sucursal` varchar(20) NOT NULL DEFAULT 'hermosillo',
+  `sucursal` varchar(20) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -1129,7 +1129,7 @@ CREATE TABLE IF NOT EXISTS `vacantes` (
   `titulo` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL,
   `descripcion` text COLLATE utf8mb4_unicode_ci NOT NULL,
   `descripcion_html` mediumtext COLLATE utf8mb4_unicode_ci,
-  `sucursal` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'hermosillo',
+  `sucursal` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
   `tipos` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
   `salario_min` decimal(12,2) NOT NULL DEFAULT '0.00',
   `salario_max` decimal(12,2) NOT NULL DEFAULT '0.00',

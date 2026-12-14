@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"avante-optics/brand"
 	"bytes"
 	"context"
 	"crypto/rand"
@@ -325,15 +326,15 @@ func enviarPostulacion(v models.Vacante, p models.Postulacion, cvNombre, ctype s
 	body := `<!DOCTYPE html><html lang="es"><body style="margin:0;background:#F5F7FF;font-family:Arial,Helvetica,sans-serif;color:#0A0E38;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px;"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #DDE3FA;border-radius:20px;">
-<tr><td style="background:#041cff;border-radius:20px 20px 0 0;padding:22px 28px;color:#ffffff;font-size:18px;font-weight:bold;">Nueva postulación</td></tr>
+<tr><td style="background:` + brand.Color() + `;border-radius:20px 20px 0 0;padding:22px 28px;color:#ffffff;font-size:18px;font-weight:bold;">Nueva postulación</td></tr>
 <tr><td style="padding:24px 28px 6px;font-size:15px;line-height:1.5;">Alguien se postuló a <b>` + e(v.Titulo) + `</b> (` + e(v.SucursalLabel) + `). Su CV va adjunto.</td></tr>
 <tr><td style="padding:8px 28px 14px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">` +
 		fila("Nombre", e(p.Nombre)) +
-		fila("Correo", `<a href="mailto:`+e(p.Correo)+`" style="color:#041cff;">`+e(p.Correo)+`</a>`) +
-		fila("Teléfono", `<a href="tel:`+e(p.Telefono)+`" style="color:#041cff;">`+e(p.Telefono)+`</a>`) +
-		fila("Vacante", `<a href="`+e(vacURL)+`" style="color:#041cff;">`+e(v.Titulo)+`</a>`) +
+		fila("Correo", `<a href="mailto:`+e(p.Correo)+`" style="color:` + brand.Color() + `;">`+e(p.Correo)+`</a>`) +
+		fila("Teléfono", `<a href="tel:`+e(p.Telefono)+`" style="color:` + brand.Color() + `;">`+e(p.Telefono)+`</a>`) +
+		fila("Vacante", `<a href="`+e(vacURL)+`" style="color:` + brand.Color() + `;">`+e(v.Titulo)+`</a>`) +
 		`</table></td></tr>` + msg + `
-<tr><td style="padding:0 28px 28px;"><a href="` + e(panelURL) + `" style="display:inline-block;background:#041cff;color:#ffffff;text-decoration:none;font-size:14px;font-weight:bold;padding:12px 22px;border-radius:100px;">Ver en el panel</a></td></tr>
+<tr><td style="padding:0 28px 28px;"><a href="` + e(panelURL) + `" style="display:inline-block;background:` + brand.Color() + `;color:#ffffff;text-decoration:none;font-size:14px;font-weight:bold;padding:12px 22px;border-radius:100px;">Ver en el panel</a></td></tr>
 </table>
 <p style="font-size:11px;color:#6670A6;margin-top:16px;">Responde a este correo para escribirle directo a ` + e(p.Nombre) + `.</p>
 </td></tr></table></body></html>`
@@ -354,10 +355,10 @@ func enviarPostulacion(v models.Vacante, p models.Postulacion, cvNombre, ctype s
 	conf := `<!DOCTYPE html><html lang="es"><body style="margin:0;background:#F5F7FF;font-family:Arial,Helvetica,sans-serif;color:#0A0E38;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px;"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#ffffff;border:1px solid #DDE3FA;border-radius:20px;">
-<tr><td style="background:#041cff;border-radius:20px 20px 0 0;padding:22px 28px;color:#ffffff;font-size:18px;font-weight:bold;">Avante Optics</td></tr>
+<tr><td style="background:` + brand.Color() + `;border-radius:20px 20px 0 0;padding:22px 28px;color:#ffffff;font-size:18px;font-weight:bold;">` + e(brand.Name()) + `</td></tr>
 <tr><td style="padding:28px 28px 30px;font-size:15px;line-height:1.6;">Hola, ` + e(p.Nombre) + `:<br><br>Recibimos tu postulación para <b>` + e(v.Titulo) + `</b> en ` + e(v.SucursalLabel) + `. Nuestro equipo revisará tu CV y, si tu perfil coincide, te contactaremos por correo o al ` + e(p.Telefono) + `.<br><br>¡Gracias por tu interés en trabajar con nosotros!</td></tr>
 </table>
-<p style="font-size:11px;color:#6670A6;margin-top:16px;">Avante Optics · Hermosillo, Sonora</p>
+<p style="font-size:11px;color:#6670A6;margin-top:16px;">` + e(brand.Name()) + `</p>
 </td></tr></table></body></html>`
 	if err := mailer.Send(p.Correo, "Recibimos tu postulación — "+v.Titulo, conf); err != nil {
 		log.Printf("postulaciones: confirmación a %s: %v", p.Correo, err)

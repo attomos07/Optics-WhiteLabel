@@ -1,13 +1,13 @@
 package main
 
 import (
+	"avante-optics/brand"
 	"encoding/json"
 	"fmt"
 	"html/template"
 	"log"
 	"net/http"
 	"os"
-	"strings"
 	"sync"
 	"time"
 
@@ -184,21 +184,11 @@ func bazarSnapshot() map[string]bazarPuesto {
 // brandName: nombre comercial que se muestra en el panel y en los
 // documentos (tickets, reportes). Cada óptica cliente lo define con
 // BRAND_NAME en sus variables de entorno.
-func brandName() string {
-	if v := strings.TrimSpace(os.Getenv("BRAND_NAME")); v != "" {
-		return v
-	}
-	return "Tu Óptica"
-}
+func brandName() string { return brand.Name() }
 
 // brandEmail: correo público de contacto (aviso de privacidad, términos).
 // Se define con BRAND_EMAIL.
-func brandEmail() string {
-	if v := strings.TrimSpace(os.Getenv("BRAND_EMAIL")); v != "" {
-		return v
-	}
-	return "contacto@tuoptica.mx"
-}
+func brandEmail() string { return brand.Email() }
 
 func loadTemplates() *template.Template {
 	funcs := template.FuncMap{
@@ -272,11 +262,11 @@ func main() {
 	db.EnsureInventarioProTables()
 	// Números de rastreo (AVT…) para la existencia que ya había.
 	go models.BackfillInvPiezas()
-	// Cuenta del panel de Inventario (inventario@avanteoptics.mx).
+	// Cuenta del panel de Inventario.
 	db.EnsureInventoryUsersTable()
-	// Cuenta del Blog (blogger@avanteoptics.mx): solo administra el Blog.
+	// Cuenta del Blog: solo administra el Blog.
 	db.EnsureBlogUsersTable()
-	// Laboratorio: cuenta eleazar@avanteoptics.mx, artículo de inventario
+	// Laboratorio: cuenta de Laboratorio, artículo de inventario
 	// y notas en cada pedido, e historial de cambios de estado.
 	db.EnsureLaboratorioTables()
 	// Etiquetas de cita (cómo llegó: sin cita, chequeo, teléfono, WhatsApp).
@@ -326,6 +316,8 @@ func main() {
 	db.EnsureAvisosHTMLColumn()
 	// Logo del panel (Configuración) y solicitudes de factura (/facturacion).
 	db.EnsureMarcaTable()
+	// Cuentas de "Auxiliar administrativo" (solo ven Facturación).
+	db.EnsureAuxAdminsTable()
 	db.EnsureSettingsTable()
 	db.EnsureFacturacionTable()
 
@@ -352,7 +344,12 @@ func main() {
 	// Si faltan, el botón "mándamelo por correo" responde con error pero
 	// el resto del sitio sigue funcionando.
 	if !mailer.Enabled() {
-		log.Println("[mailer] faltan SMTP_USER/SMTP_PASS — envío de códigos por correo deshabilitado")
+		log.Println("[mailer] sin RESEND_API_KEY / BREVO_API_KEY / SMTP_USER+SMTP_PASS — envío de correos deshabilitado")
+	} else {
+		log.Printf("[mailer] correos por %s, desde %s", mailer.Provider(), mailer.From())
+		if mailer.Provider() == "smtp" {
+			log.Println("[mailer] OJO: Railway bloquea el SMTP en Free/Trial/Hobby; si los correos no llegan, usa ZEPTOMAIL_TOKEN, RESEND_API_KEY o BREVO_API_KEY")
+		}
 	}
 
 	// Cache de reseñas reales de Google (Places API New). Si faltan las
@@ -553,8 +550,10 @@ func main() {
 	onlyAdmin := handlers.RequireRole(handlers.RoleAdmin)
 	pedidosStaff := handlers.RequireRole(handlers.RoleAdmin, handlers.RoleReceptionist)
 	citasStaff := handlers.RequireRole(handlers.RoleAdmin, handlers.RoleOptometrist, handlers.RoleReceptionist)
-	// Blog: el admin y la cuenta del Blog (blogger@avanteoptics.mx).
+	// Blog: el admin y la cuenta del Blog.
 	blogStaff := handlers.RequireRole(handlers.RoleAdmin, handlers.RoleBlogger)
+	// Facturación: el admin y el auxiliar administrativo.
+	facStaff := handlers.RequireRole(handlers.RoleAdmin, handlers.RoleAuxAdmin)
 
 	adminGroup := router.Group("/admin", handlers.RequireAdminAuth())
 	{
@@ -584,8 +583,8 @@ func main() {
 		adminGroup.PUT("/citas/:id", citasStaff, handlers.NotifyCitasChanged(), adminHandlers.UpdateAppointmentByStaff)
 		adminGroup.DELETE("/citas/:id", citasStaff, handlers.NotifyCitasChanged(), adminHandlers.DeleteAppointment)
 		adminGroup.GET("/configuracion", onlyAdmin, adminHandlers.Settings)
-		adminGroup.GET("/facturacion", onlyAdmin, handlers.AdminFacturacionPage)
-		adminGroup.GET("/facturacion/:id/ticket", onlyAdmin, handlers.AdminFacturaTicket)
+		adminGroup.GET("/facturacion", facStaff, handlers.AdminFacturacionPage)
+		adminGroup.GET("/facturacion/:id/ticket", facStaff, handlers.AdminFacturaTicket)
 		adminGroup.POST("/configuracion/horarios", onlyAdmin, adminHandlers.UpdateAgendaHours)
 		// Días cerrados (día inhábil, inventario…): no se agendan y en los
 		// calendarios de los clientes salen como «Cerrado».
@@ -705,7 +704,7 @@ func main() {
 
 	// API de recepción: plantilla del ticket (Plantillas → Ticket de venta).
 	// Panel de Inventario (como el inventario de SICAR): el usuario de
-	// inventario (inventario@avanteoptics.mx) y el admin.
+	// inventario y el admin.
 	inventarioStaff := handlers.RequireRole(handlers.RoleAdmin, handlers.RoleInventario)
 	inventarioGroup := router.Group("/inventario", handlers.RequireAdminAuth(), inventarioStaff)
 	{
@@ -1031,9 +1030,13 @@ func main() {
 		apiAdmin.DELETE("/configuracion/logo", onlyAdmin, handlers.AdminBorrarLogo)
 
 		// Solicitudes de factura (/facturacion)
-		apiAdmin.GET("/facturacion", onlyAdmin, handlers.AdminListFacturas)
-		apiAdmin.PATCH("/facturacion/:id/estado", onlyAdmin, handlers.AdminFacturaEstado)
-		apiAdmin.DELETE("/facturacion/:id", onlyAdmin, handlers.AdminDeleteFactura)
+		apiAdmin.GET("/facturacion", facStaff, handlers.AdminListFacturas)
+		apiAdmin.GET("/facturacion/eventos", facStaff, handlers.FacturacionEventos)
+		apiAdmin.GET("/facturacion/correos", facStaff, handlers.AdminGetFacturaCorreos)
+		apiAdmin.PUT("/facturacion/correos", facStaff, handlers.AdminSetFacturaCorreos)
+		apiAdmin.POST("/facturacion/correos/prueba", facStaff, handlers.AdminPruebaFacturaCorreos)
+		apiAdmin.PATCH("/facturacion/:id/estado", facStaff, handlers.AdminFacturaEstado)
+		apiAdmin.DELETE("/facturacion/:id", facStaff, handlers.AdminDeleteFactura)
 
 		// Comunicación interna (avisos + grupos de chat)
 		apiAdmin.GET("/comunicacion/directorio", onlyAdmin, adminHandlers.CommsDirectory)

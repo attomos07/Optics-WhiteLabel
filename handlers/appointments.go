@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"avante-optics/brand"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -84,7 +85,7 @@ func SendVerificationCode(c *gin.Context) {
 		return
 	}
 
-	mensaje := fmt.Sprintf("Avante Optics: tu código de verificación es %s. Vence en 5 minutos.", code)
+	mensaje := fmt.Sprintf("%s: tu código de verificación es %s. Vence en 5 minutos.", brand.Name(), code)
 	if _, err := models.EnqueueSMS(input.Celular, mensaje); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "No se pudo enviar el código. Intenta de nuevo."})
 		return

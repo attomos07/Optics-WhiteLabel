@@ -1,6 +1,7 @@
 package admin
 
 import (
+	"avante-optics/brand"
 	"database/sql"
 	"fmt"
 	"net/http"
@@ -200,7 +201,7 @@ func parseBlogForm(c *gin.Context) (blogFormData, error) {
 	f.Author = strings.TrimSpace(c.PostForm("author"))
 	f.TagIDs = c.PostFormArray("tags")
 	if f.Author == "" {
-		f.Author = "Equipo de Avante Optics"
+		f.Author = "Equipo de " + brand.Name()
 	}
 
 	if f.Title == "" || f.Content == "" {

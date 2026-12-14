@@ -6,9 +6,7 @@ import "log"
 // staff tiene su tabla, igual que inventory_users) y, si todavía no
 // existe, la cuenta inicial:
 //
-//	correo:     blogger@avanteoptics.mx
-//	contraseña: la que se acordó (aquí solo va su hash bcrypt, nunca el
-//	            texto). Si después se cambia en la base, esto ya no la toca.
+// La cuenta se crea con variables de entorno (ver db/seed_staff.go).
 //
 // Esa cuenta entra por el mismo login de staff y solo ve Blog.
 // Se llama al arrancar; no borra ni cambia cuentas existentes.
@@ -24,16 +22,5 @@ func EnsureBlogUsersTable() {
 		log.Printf("blog: no se pudo crear la tabla blog_users: %v", err)
 		return
 	}
-	const (
-		email = "blogger@avanteoptics.mx"
-		hash  = "$2a$10$lyMFzqsPHWp2AcPzXlLCSeu.Tj.2WcM3wlA/e6oTtbuCiUylX4M7q"
-	)
-	res, err := DB.Exec("INSERT IGNORE INTO blog_users (name, email, password_hash) VALUES (?, ?, ?)", "Blog", email, hash)
-	if err != nil {
-		log.Printf("blog: no se pudo crear la cuenta %s: %v", email, err)
-		return
-	}
-	if n, _ := res.RowsAffected(); n > 0 {
-		log.Printf("blog: cuenta %s creada", email)
-	}
+	seedStaffAccount("blog_users", "BLOG", "Blog")
 }

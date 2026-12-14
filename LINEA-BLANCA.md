@@ -5,7 +5,15 @@ Copia del proyecto de Avante sin sus módulos exclusivos y con diseño propio.
 ## Marca
 - `BRAND_NAME` (variable de entorno): nombre comercial que se ve en el panel, el sitio, tickets y reportes. Si no está: "Tu Óptica".
 - `BRAND_EMAIL` (variable de entorno): correo de contacto del aviso de privacidad y los términos. Si no está: "contacto@tuoptica.mx".
+- `BRAND_COLOR` (variable de entorno, hex): color de encabezados y botones de los correos. Si no está: #161616.
+- Todo sale del paquete `brand/` (correos, SMS de verificación, descripción del cobro en Clip, autor del blog).
 - Dirección, teléfono y WhatsApp del sitio salen de la primera sucursal activa (Admin → Configuración → Sucursales).
+
+## Cuentas fijas del equipo
+- Primer admin: `ADMIN_EMAIL` / `ADMIN_PASSWORD` (`db/migrate_base.go`).
+- Blog, Inventario y Laboratorio ya no traen las cuentas de Avante: se crean con
+  `BLOG_EMAIL`/`BLOG_PASSWORD`, `INVENTARIO_EMAIL`/`INVENTARIO_PASSWORD` y
+  `LABORATORIO_EMAIL`/`LABORATORIO_PASSWORD` (`…_NAME` opcional). Ver `db/seed_staff.go`.
 - El logo del panel se sube desde Admin → Configuración (sin logo usa `static/images/marca-logo.png`).
 
 ## Quitado
@@ -30,6 +38,11 @@ Copia del proyecto de Avante sin sus módulos exclusivos y con diseño propio.
 - Admin → Configuración → Sucursales: alta, edición, orden, activar/desactivar y baja (solo si nadie la usa).
 - Tabla `sucursales` (se crea sola al arrancar con una "Matriz"; el SQL está en `db/migrate_sucursal.go`).
 - Las usan: cuentas del equipo, vacantes (WhatsApp de "Postularme"), userbar, sitio público (Encuéntranos y pie de página) y la dirección de recolección de la tienda.
+
+## Sincronizado con Avante
+- Hasta el commit 893a7d8 (13 dic 2026): candado de cortes de caja, Auxiliar administrativo (solo Facturación),
+  facturación con forma de pago, número de ticket y reglas de uso de CFDI por régimen, etiquetas de inventario,
+  exportar "Todas" las citas, selector de fechas.
 
 ## Notas
 - El escáner de Laboratorio acepta cualquier prefijo de pedido (el que se configure en Admin), no solo "AVT".

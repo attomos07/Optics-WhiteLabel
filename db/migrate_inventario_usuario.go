@@ -6,9 +6,7 @@ import "log"
 // (como employees, receptionists… cada rol de staff tiene su tabla) y,
 // si todavía no existe, la cuenta inicial:
 //
-//	correo:     inventario@avanteoptics.mx
-//	contraseña: la que se acordó (aquí solo va su hash bcrypt, nunca el
-//	            texto). Si después se cambia en la base, esto ya no la toca.
+// La cuenta se crea con variables de entorno (ver db/seed_staff.go).
 //
 // Se llama al arrancar; no borra ni cambia cuentas existentes.
 func EnsureInventoryUsersTable() {
@@ -23,16 +21,5 @@ func EnsureInventoryUsersTable() {
 		log.Printf("inventario: no se pudo crear la tabla inventory_users: %v", err)
 		return
 	}
-	const (
-		email = "inventario@avanteoptics.mx"
-		hash  = "$2a$10$Af2Wljd.FQ2KiKqbjKftn.87sgxn97P9w67ScyGazDB8iDrsutYya"
-	)
-	res, err := DB.Exec("INSERT IGNORE INTO inventory_users (name, email, password_hash) VALUES (?, ?, ?)", "Inventario", email, hash)
-	if err != nil {
-		log.Printf("inventario: no se pudo crear la cuenta %s: %v", email, err)
-		return
-	}
-	if n, _ := res.RowsAffected(); n > 0 {
-		log.Printf("inventario: cuenta %s creada", email)
-	}
+	seedStaffAccount("inventory_users", "INVENTARIO", "Inventario")
 }

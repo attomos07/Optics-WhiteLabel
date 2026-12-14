@@ -164,7 +164,7 @@ func ViewLogs(c *gin.Context) {
 	sb.WriteString(`<div style="position:sticky;top:0;background:#161a23;padding:14px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #2b2f3a">`)
 	sb.WriteString(`<b>Logs del servidor</b><span style="opacity:.6">(últimas ` + fmt.Sprint(len(lines)) + ` líneas, lo más nuevo abajo — se borran al reiniciar)</span>`)
 	sb.WriteString(`<form style="margin-left:auto;display:flex;gap:8px"><input name="q" value="` + html.EscapeString(c.Query("q")) + `" placeholder="Filtrar (p. ej. ERROR, bitacora)" style="padding:7px 10px;border-radius:8px;border:1px solid #3a3f4b;background:#0f1117;color:#fff">`)
-	sb.WriteString(`<button style="padding:7px 14px;border-radius:8px;border:0;background:#041cff;color:#fff">Filtrar</button>`)
+	sb.WriteString(`<button style="padding:7px 14px;border-radius:8px;border:0;background:#161616;color:#fff">Filtrar</button>`)
 	sb.WriteString(`<a href="/admin/logs" style="color:#9aa4ff;align-self:center">Todo</a></form></div>`)
 	sb.WriteString(`<pre style="margin:0;padding:16px 20px;white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.5">`)
 	for _, l := range lines {

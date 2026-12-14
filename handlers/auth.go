@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"avante-optics/brand"
 	"errors"
 	"log"
 	"net/http"
@@ -125,7 +126,7 @@ func Login(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"message":  "Bienvenido de vuelta a Avante Optics.",
+		"message":  "Bienvenido de vuelta a " + brand.Name() + ".",
 		"redirect": "/dashboard",
 	})
 }

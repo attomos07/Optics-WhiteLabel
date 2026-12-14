@@ -39,11 +39,14 @@ const (
 	RoleOptometrist  = "optometrist"
 	RoleEmployee     = "employee"
 	RoleInventario   = "inventario"
-	// RoleBlogger: cuenta que solo administra el Blog (blogger@avanteoptics.mx).
+	// RoleBlogger: cuenta que solo administra el Blog.
 	RoleBlogger = "blogger"
-	// RoleLaboratorio: el laboratorio (eleazar@avanteoptics.mx) — ve los
+	// RoleLaboratorio: el laboratorio — ve los
 	// trabajos (pedidos), les cambia el estado y ve el inventario.
 	RoleLaboratorio = "laboratorio"
+	// RoleAuxAdmin: auxiliar administrativo — solo ve Facturación (las
+	// solicitudes de factura que llegan de la página pública).
+	RoleAuxAdmin = "auxadmin"
 )
 
 type adminLoginInput struct {
@@ -168,7 +171,21 @@ func AdminLogin(c *gin.Context) {
 		return
 	}
 
-	// No apareció en ninguna de las siete tablas.
+	// 8) Auxiliar administrativo
+	if u, err := models.GetAuxAdminByEmail(input.Email); err == nil {
+		if bcrypt.CompareHashAndPassword([]byte(u.PasswordHash), []byte(input.Password)) == nil {
+			finishStaffLogin(c, RoleAuxAdmin, u.ID, u.Name, u.Email, "/admin/facturacion")
+			return
+		}
+		LogStaffLoginFailed(c, RoleAuxAdmin, u.ID, u.Name)
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Correo o contraseña incorrectos."})
+		return
+	} else if !errors.Is(err, models.ErrAuxAdminNotFound) {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Error del servidor. Intenta de nuevo."})
+		return
+	}
+
+	// No apareció en ninguna de las tablas.
 	c.JSON(http.StatusUnauthorized, gin.H{"error": "Correo o contraseña incorrectos."})
 }
 
@@ -330,6 +347,8 @@ func roleLabel(role string) string {
 		return "Blog"
 	case RoleLaboratorio:
 		return "Laboratorio"
+	case RoleAuxAdmin:
+		return "Auxiliar administrativo"
 	default:
 		return role
 	}

@@ -5,14 +5,7 @@ import "log"
 // EnsureLaboratorioTables prepara lo del panel de Laboratorio:
 //   - lab_users: cuentas del laboratorio (cada rol de staff tiene su
 //     tabla). Si no existe, se crea la cuenta inicial:
-//     correo:     eleazar@avanteoptics.mx
-//     contraseña: la que se acordó (aquí solo va su hash bcrypt).
-//     Si después se cambia en la base, esto ya no la toca.
-//   - orders.inventory_id: el artículo de inventario del trabajo
-//     (NULL en los pedidos de la tienda en línea).
-//   - orders.lab_notes: notas del laboratorio para ese trabajo.
-//   - order_status_history: quién cambió el estado de cada pedido y
-//     cuándo (laboratorio o admin).
+// La cuenta se crea con variables de entorno (ver db/seed_staff.go).
 //
 // Se llama al arrancar; no borra ni cambia datos.
 func EnsureLaboratorioTables() {
@@ -26,16 +19,7 @@ func EnsureLaboratorioTables() {
 	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci`); err != nil {
 		log.Printf("laboratorio: no se pudo crear la tabla lab_users: %v", err)
 	} else {
-		const (
-			email = "eleazar@avanteoptics.mx"
-			hash  = "$2a$10$WvpmWuA5OvVF3sQqXOjOoecmGlTe.vnvCioj4pPvrgCGCm27HqqLC"
-		)
-		res, err := DB.Exec("INSERT IGNORE INTO lab_users (name, email, password_hash) VALUES (?, ?, ?)", "Eleazar", email, hash)
-		if err != nil {
-			log.Printf("laboratorio: no se pudo crear la cuenta %s: %v", email, err)
-		} else if n, _ := res.RowsAffected(); n > 0 {
-			log.Printf("laboratorio: cuenta %s creada", email)
-		}
+		seedStaffAccount("lab_users", "LABORATORIO", "Laboratorio")
 	}
 
 	if err := addColumnIfMissing("orders", "inventory_id", "BIGINT NULL"); err != nil {

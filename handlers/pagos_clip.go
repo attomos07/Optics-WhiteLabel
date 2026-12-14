@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"avante-optics/brand"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -194,9 +195,9 @@ func PagoClipCheckout(c *gin.Context) {
 	}
 
 	base := docBaseURL(c)
-	desc := fmt.Sprintf("Avante Optics · %s", items[0].Name)
+	desc := fmt.Sprintf("%s · %s", brand.Name(), items[0].Name)
 	if len(items) > 1 {
-		desc = fmt.Sprintf("Avante Optics · %d productos", unidades)
+		desc = fmt.Sprintf("%s · %d productos", brand.Name(), unidades)
 	}
 	req := clip.CheckoutRequest{
 		Amount:              total,

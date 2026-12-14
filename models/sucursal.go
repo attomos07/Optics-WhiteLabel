@@ -69,6 +69,7 @@ var staffSucursalTables = map[string]string{
 	"receptionist": "receptionists",
 	"optometrist":  "optometrists",
 	"employee":     "employees",
+	"auxadmin":     "aux_admins",
 }
 
 func invalidateSucursales() {

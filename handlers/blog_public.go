@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"avante-optics/brand"
 	"database/sql"
 	"html/template"
 	"net/http"
@@ -81,7 +82,7 @@ func fetchPublishedBlogPosts() ([]PublicBlogPost, error) {
 		}
 		p.Author = author.String
 		if p.Author == "" {
-			p.Author = "Equipo de Avante Optics"
+			p.Author = "Equipo de " + brand.Name()
 		}
 		p.ImageURL = "/media/blog/" + imageKey
 		posts = append(posts, p)
@@ -179,7 +180,7 @@ func BlogDetail(c *gin.Context) {
 	}
 	p.Author = author.String
 	if p.Author == "" {
-		p.Author = "Equipo de Avante Optics"
+		p.Author = "Equipo de " + brand.Name()
 	}
 	p.AuthorInitial = authorInitial(p.Author)
 	p.ImageURL = "/media/blog/" + imageKey

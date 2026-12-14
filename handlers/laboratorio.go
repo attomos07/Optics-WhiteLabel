@@ -17,7 +17,7 @@ import (
 // ⚠️ Ajusta "avante-optics" en el import de arriba para que coincida con
 // el nombre del módulo en tu go.mod.
 //
-// Panel de Laboratorio (eleazar@avanteoptics.mx). Ve los trabajos (los
+// Panel de Laboratorio. Ve los trabajos (los
 // pedidos) por estado y los va avanzando; el cambio se refleja solo en
 // Admin → Pedidos y en la página pública de Rastreo porque es la misma
 // tabla. También ve el inventario (sin costos) y da de alta trabajos

@@ -69,4 +69,82 @@
   .fac-form .av-select-btn{ font-size:16px; }
   .fac-aside{ padding:20px 16px; }
 }
-@media (prefers-reduced-motion:reduce){ .fac-drop-ico, .fac-submit svg{ transition:none; } }
+@media (prefers-reduced-motion:reduce){
+  .fac-drop-ico, .fac-submit svg, .fac-tip-ico{ transition:none; }
+}
+/* ---------- Forma de pago (Efectivo · Débito · Crédito · Transferencia) ---------- */
+.fac-label{ font-size:12.5px; font-weight:700; color:var(--ink); }
+.fac-pago{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; border-radius:16px; }
+.fac-pago-opt{
+  position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px;
+  min-height:86px; padding:12px 8px; border-radius:16px; cursor:pointer; text-align:center;
+  border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+  transition:border-color .2s var(--ease), background .2s var(--ease), box-shadow .25s var(--ease), transform .3s cubic-bezier(.22,1.4,.36,1);
+}
+.fac-pago-opt input{ position:absolute; opacity:0; pointer-events:none; }
+.fac-pago-ico{
+  width:36px; height:36px; border-radius:12px; display:grid; place-items:center;
+  background:var(--paper); color:var(--ink);
+  transition:background .2s var(--ease), color .2s var(--ease), transform .35s cubic-bezier(.22,1.4,.36,1);
+}
+.fac-pago-ico svg{ width:19px; height:19px; }
+.fac-pago-txt{ font-size:12.5px; font-weight:700; line-height:1.25; }
+.fac-pago-opt:hover{ border-color:var(--ink); transform:translateY(-2px); box-shadow:0 10px 20px -14px rgba(0,0,0,.5); }
+.fac-pago-opt:hover .fac-pago-ico{ transform:rotate(-8deg) scale(1.06); }
+.fac-pago-opt:has(input:focus-visible){ box-shadow:0 0 0 4px rgba(0,0,0,.16); }
+.fac-pago-opt.is-on{ border-color:var(--ink); background:var(--paper); box-shadow:0 12px 24px -16px rgba(0,0,0,.65); }
+.fac-pago-opt.is-on .fac-pago-ico{ background:var(--ink); color:#fff; }
+.fac-pago-opt.is-on::after{
+  content:''; position:absolute; top:8px; right:8px; width:16px; height:16px; border-radius:50%;
+  background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/10px no-repeat;
+}
+.fac-pago-opt.is-pop{ animation:facPagoPop .42s cubic-bezier(.22,1.4,.36,1); }
+@keyframes facPagoPop{ 0%{ transform:scale(.94); } 60%{ transform:scale(1.04); } 100%{ transform:none; } }
+.fac-pago.is-bad .fac-pago-opt{ border-color:#e5484d; }
+.fac-pago.is-pop{ animation:facPagoShake .45s cubic-bezier(.36,.07,.19,.97); }
+@keyframes facPagoShake{ 20%,60%{ transform:translateX(-4px); } 40%,80%{ transform:translateX(4px); } }
+#facUsoHelp{ color:#a15c00; }
+@media (max-width:620px){
+  .fac-pago{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; }
+  .fac-pago-opt{ min-height:0; flex-direction:row; justify-content:flex-start; padding:11px 12px; text-align:left; }
+  .fac-pago-ico{ width:32px; height:32px; flex-shrink:0; }
+  .fac-pago-opt.is-on::after{ top:50%; right:10px; transform:translateY(-50%); }
+}
+@media (hover:none){ .fac-pago-opt:hover{ transform:none; box-shadow:none; } }
+@media (prefers-reduced-motion:reduce){
+  .fac-pago-opt, .fac-pago-ico{ transition:none; }
+  .fac-pago-opt.is-pop, .fac-pago.is-pop{ animation:none; }
+}
+
+/* ---------- Ticket: "Foto o PDF" / "Número de ticket" ---------- */
+.fac-modo{
+  position:relative; display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px;
+  border-radius:100px; background:var(--paper); border:1.5px solid var(--line);
+}
+.fac-modo-glow{
+  position:absolute; top:4px; bottom:4px; left:0; width:0; border-radius:100px; opacity:0;
+  background:var(--ink); box-shadow:0 8px 18px -8px rgba(0,0,0,.7);
+  transition:transform .38s cubic-bezier(.22,1.2,.36,1), width .38s cubic-bezier(.22,1.2,.36,1), opacity .2s var(--ease);
+}
+.fac-modo button{
+  position:relative; z-index:1; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  min-height:40px; padding:8px 12px; border:0; border-radius:100px; background:none; cursor:pointer;
+  font-family:inherit; font-size:13px; font-weight:700; color:var(--grey);
+  transition:color .25s var(--ease), transform .3s cubic-bezier(.22,1.4,.36,1);
+}
+.fac-modo button svg{ width:16px; height:16px; transition:transform .35s cubic-bezier(.22,1.4,.36,1); }
+.fac-modo button:hover:not(.is-on){ color:var(--ink); }
+.fac-modo button:hover:not(.is-on) svg{ transform:rotate(-8deg) scale(1.1); }
+.fac-modo button.is-on{ color:#fff; }
+.fac-modo button.is-pop{ animation:facPagoPop .42s cubic-bezier(.22,1.4,.36,1); }
+.fac-folio input{ text-transform:uppercase; letter-spacing:.06em; font-weight:700; font-size:17px; }
+.fac-folio input::placeholder{ letter-spacing:.02em; font-weight:400; font-size:15px; text-transform:none; }
+.fac-folio.is-pop, .fac-drop.is-pop{ animation:facPagoPop .42s cubic-bezier(.22,1.4,.36,1); }
+@media (max-width:620px){
+  .fac-modo button{ font-size:12.5px; padding:8px 6px; }
+}
+@media (prefers-reduced-motion:reduce){
+  .fac-modo-glow, .fac-modo button{ transition:none; }
+  .fac-modo button.is-pop{ animation:none; }
+}
+.fac-drop[hidden], .fac-folio[hidden]{ display:none !important; }
