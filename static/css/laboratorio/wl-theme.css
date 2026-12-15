@@ -493,38 +493,38 @@ body.cuenta-body .admin-stats{ grid-template-columns:repeat(auto-fit, minmax(190
 }
 
 /* ===========================================================
-   PALETA DE LA MARCA · Óptica Look
-   Azul petróleo y turquesa del logo. Para otra óptica solo se
+   PALETA DE LA MARCA · Óptica Magna
+   Azul del letrero de la óptica. Para otra óptica solo se
    cambian estos valores (en los 7 wl-theme.css).
    =========================================================== */
 :root, html body.cuenta-body{
-  --ink:#102a3a;
-  --muted:#557080;
-  --grey:#557080;
-  --line:#dde9ed;
+  --ink:#122638;
+  --muted:#5a6b7c;
+  --grey:#5a6b7c;
+  --line:#dfe7ef;
   --bg:#ffffff;
   --white:#ffffff;
-  --soft:#eff6f8;
-  --pill:#00566e;
+  --soft:#f1f5fa;
+  --pill:#1f68a8;
 
-  --accent:#00566e;
-  --accent-hover:#00435a;
-  --accent-soft:#e4f3f6;
-  --accent-border:#a6d8e1;
+  --accent:#1f68a8;
+  --accent-hover:#17548a;
+  --accent-soft:#e7f0f9;
+  --accent-border:#b4cfe9;
   --on-accent:#ffffff;
-  --accent-2:#0aa0b6;
-  --accent-grad:linear-gradient(135deg, #00566e 0%, #00849b 100%);
+  --accent-2:#3b8fd0;
+  --accent-grad:linear-gradient(135deg, #1f68a8 0%, #3b8fd0 100%);
 
-  --blue-900:#00303f;
-  --blue-700:#00435a;
-  --blue-600:#00566e;
-  --blue-500:#0a7d93;
-  --blue-300:#a6d8e1;
-  --blue-100:#d6eef2;
-  --blue-50:#eff6f8;
+  --blue-900:#0d3358;
+  --blue-700:#17548a;
+  --blue-600:#1f68a8;
+  --blue-500:#3b8fd0;
+  --blue-300:#b4cfe9;
+  --blue-100:#dbe8f5;
+  --blue-50:#f1f5fa;
 
-  --shadow-md:0 4px 16px rgba(0,67,90,.07);
-  --shadow-lg:0 18px 40px -18px rgba(0,67,90,.28);
+  --shadow-md:0 4px 16px rgba(23,84,138,.07);
+  --shadow-lg:0 18px 40px -18px rgba(23,84,138,.28);
 }
 html body.dark, html body.cuenta-body.dark{
   --ink:#f2f4f5;
@@ -534,20 +534,19 @@ html body.dark, html body.cuenta-body.dark{
   --bg:#000000;
   --white:#111111;
   --soft:#1b1b1b;
-  --pill:#0a8fa6;
-  --accent:#0a8fa6;
-  --accent-hover:#12a6bf;
-  --accent-soft:#0d2a31;
-  --accent-border:#1f5563;
-  --accent-grad:linear-gradient(135deg, #0a7d93 0%, #12a6bf 100%);
-  --blue-900:#06303c;
-  --blue-700:#12a6bf;
-  --blue-600:#0a8fa6;
-  --blue-500:#0a7d93;
-  --blue-300:#1f5563;
-  --blue-100:#0d2a31;
+  --pill:#3b8fd0;
+  --accent:#3b8fd0;
+  --accent-hover:#5aa3dc;
+  --accent-soft:#0f2338;
+  --accent-border:#24496d;
+  --accent-grad:linear-gradient(135deg, #1f68a8 0%, #3b8fd0 100%);
+  --blue-900:#0b2742;
+  --blue-700:#5aa3dc;
+  --blue-600:#3b8fd0;
+  --blue-500:#1f68a8;
+  --blue-300:#24496d;
+  --blue-100:#0f2338;
   --blue-50:#1b1b1b;
 }
-/* Burbuja del menú y botón principal con el degradado del logo */
+/* Burbuja del menú con el degradado de la marca */
 body .cuenta-nav-blob{ background:var(--accent-grad); }
-body .cuenta-sidebar .cuenta-brand-logo{ border-radius:50%; }
