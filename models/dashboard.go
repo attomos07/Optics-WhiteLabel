@@ -83,8 +83,15 @@ type DashInventario struct {
 	Serie         []DashSerie `json:"serie"`
 	TopSalidas    []DashItem  `json:"top_salidas"`
 	BajoLista     []DashItem  `json:"bajo_lista"`
-	Departamentos []DashItem  `json:"departamentos"`
 	Ajustes       int         `json:"ajustes"`
+	// Lo que hay HOY en existencia (ya no hay departamentos):
+	// N = piezas, M = modelos (artículos), Extra = color (hex) en colores.
+	PorCategoria []DashItem `json:"por_categoria"` // categoría del artículo
+	PorTipo      []DashItem `json:"por_tipo"`      // tipo de armazón: Redondo, Aviador…
+	PorMaterial  []DashItem `json:"por_material"`  // Titanio, Acetato… (un armazón cuenta en cada uno de sus materiales)
+	PorLente     []DashItem `json:"por_lente"`     // mica: oftálmico / de sol
+	PorColor     []DashItem `json:"por_color"`     // color principal
+	PorMarca     []DashItem `json:"por_marca"`     // las 12 marcas con más piezas
 }
 
 type DashPos struct {
@@ -124,6 +131,7 @@ type Dashboard struct {
 	Modo       string         `json:"modo"` // hora | dia | mes
 	Hoy        string         `json:"hoy"`
 	Recepcion  DashRecepcion  `json:"recepcion"`
+	Optometria DashOptometria `json:"optometria"`
 	Inventario DashInventario `json:"inventario"`
 	Pos        DashPos        `json:"pos"`
 }
@@ -275,6 +283,9 @@ func GetDashboard(desde, hasta string) (*Dashboard, error) {
 	modo, pd, ph := DashboardPeriodo(desde, hasta)
 	d := &Dashboard{Desde: desde, Hasta: hasta, PrevDesde: pd, PrevHasta: ph, Modo: modo, Hoy: PosToday()}
 	if err := dashRecepcion(d); err != nil {
+		return nil, err
+	}
+	if err := dashOptometria(d); err != nil {
 		return nil, err
 	}
 	if err := dashInventario(d); err != nil {
@@ -578,22 +589,7 @@ func dashInventario(d *Dashboard) error {
 		brow.Close()
 	}
 
-	drow, err := db.DB.Query(`SELECT COALESCE(dp.nombre, 'Sin departamento'),
-			COALESCE(SUM(CASE WHEN i.cantidad_actual > 0 THEN i.cantidad_actual ELSE 0 END), 0),
-			COALESCE(SUM(CASE WHEN i.cantidad_actual > 0 THEN i.cantidad_actual * i.precio_costo ELSE 0 END), 0)
-		FROM inventory_items i LEFT JOIN inv_departamentos dp ON dp.id = i.departamento_id
-		WHERE i.servicio = 0 GROUP BY dp.id, dp.nombre`)
-	if err == nil {
-		for drow.Next() {
-			var x DashItem
-			if drow.Scan(&x.Label, &x.N, &x.M) == nil {
-				x.M = round2(x.M)
-				v.Departamentos = append(v.Departamentos, x)
-			}
-		}
-		drow.Close()
-	}
-	v.Departamentos = sortItems(v.Departamentos, 0)
+	dashExistencias(v)
 	v.Ajustes = dashCount("SELECT COUNT(*) FROM inv_ajustes WHERE created_at BETWEEN ? AND ?", a1, z1)
 	return nil
 }

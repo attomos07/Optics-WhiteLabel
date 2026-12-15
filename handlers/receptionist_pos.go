@@ -19,8 +19,7 @@ func ReceptionistPuntoDeVentaPage(c *gin.Context) {
 }
 
 // AdminPuntoDeVentaPage — GET /admin/punto-de-venta: el mismo punto de
-// venta de recepción con el sidebar del admin (usa la misma API de
-// /api/receptionist/pos, que ya acepta al admin).
+// venta de recepción, con el sidebar del admin.
 func AdminPuntoDeVentaPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "punto-de-venta-recepcion.html", WithStaff(c, gin.H{
 		"ActivePage": "admin-punto-de-venta",

@@ -594,8 +594,8 @@ func main() {
 		// Código por SMS al agendar / crear cuenta: prender o apagar.
 		adminGroup.GET("/configuracion/sms", onlyAdmin, adminHandlers.GetSMSVerification)
 		adminGroup.POST("/configuracion/sms", onlyAdmin, adminHandlers.UpdateSMSVerification)
-		adminGroup.GET("/punto-de-venta", onlyAdmin, handlers.AdminPuntoDeVentaPage)
 		adminGroup.GET("/ventas", onlyAdmin, handlers.AdminVentasPage)
+		adminGroup.GET("/punto-de-venta", onlyAdmin, handlers.AdminPuntoDeVentaPage)
 		// Contabilidad (todavía vacía) y Guías (los PDF de cada rol).
 		adminGroup.GET("/contabilidad", onlyAdmin, handlers.AdminContabilidadPage)
 		adminGroup.GET("/guias", onlyAdmin, handlers.AdminGuiasPage)
@@ -724,6 +724,8 @@ func main() {
 		laboratorioGroup.GET("", func(c *gin.Context) { c.Redirect(http.StatusFound, "/laboratorio/trabajos") })
 		laboratorioGroup.GET("/trabajos", handlers.LaboratorioPage("trabajos"))
 		laboratorioGroup.GET("/inventario", handlers.LaboratorioPage("inventario"))
+		// Historial clínico (el mismo de optometría y recepción, solo consulta).
+		laboratorioGroup.GET("/historial-clinico", handlers.LabHistorialClinicoPage)
 	}
 	apiLaboratorio := router.Group("/api/laboratorio", handlers.RequireAdminAuth(), laboratorioStaff)
 	{
@@ -734,6 +736,7 @@ func main() {
 		apiLaboratorio.PATCH("/pedidos/:id/estado", handlers.LabSetStatus)
 		apiLaboratorio.PUT("/pedidos/:id/notas", handlers.LabSetNotes)
 		apiLaboratorio.GET("/pedidos/:id/historial", handlers.LabOrderHistory)
+		apiLaboratorio.GET("/pedidos/:id/historia-clinica", handlers.LabPatientFile)
 		apiLaboratorio.GET("/inventario", handlers.LabInventario)
 		apiLaboratorio.GET("/hojas", handlers.LabSearchHojas)
 		apiLaboratorio.GET("/hojas/:id", handlers.LabGetHoja)
@@ -926,12 +929,14 @@ func main() {
 	// Pacientes: autocompletado de Nuevo examen + Historial clínico
 	// (directorio, ficha y antecedentes). Aparte del grupo de arriba
 	// porque recepción también consulta el Historial clínico.
-	apiPacientes := router.Group("/api/optometrist/pacientes", handlers.RequireAdminAuth(), handlers.RequireRole(handlers.RoleAdmin, handlers.RoleOptometrist, handlers.RoleReceptionist))
+	// El laboratorio también lo consulta (sin cambiar antecedentes).
+	apiPacientes := router.Group("/api/optometrist/pacientes", handlers.RequireAdminAuth(), handlers.RequireRole(handlers.RoleAdmin, handlers.RoleOptometrist, handlers.RoleReceptionist, handlers.RoleLaboratorio))
 	{
 		apiPacientes.GET("", handlers.SearchPatients)
 		apiPacientes.GET("/directorio", handlers.ListPatientDirectory)
+		apiPacientes.GET("/buscar", handlers.SearchDocPatients)
 		apiPacientes.GET("/ficha", handlers.GetPatientFile)
-		apiPacientes.PUT("/antecedentes", handlers.SavePatientAntecedentes)
+		apiPacientes.PUT("/antecedentes", handlers.RequireRole(handlers.RoleAdmin, handlers.RoleOptometrist, handlers.RoleReceptionist), handlers.SavePatientAntecedentes)
 	}
 
 	// Citas en JSON — "Citas de hoy" en Examen de la vista.
