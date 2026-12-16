@@ -318,6 +318,7 @@ func main() {
 	db.EnsureMarcaTable()
 	// Cuentas de "Auxiliar administrativo" (solo ven Facturación).
 	db.EnsureAuxAdminsTable()
+	db.EnsureNominaTables()
 	db.EnsureSettingsTable()
 	db.EnsureFacturacionTable()
 
@@ -558,7 +559,8 @@ func main() {
 	adminGroup := router.Group("/admin", handlers.RequireAdminAuth())
 	{
 		adminGroup.GET("/base-de-datos", onlyAdmin, adminHandlers.Database)
-		adminGroup.GET("/trabajadores", onlyAdmin, adminHandlers.Trabajadores)
+		// Trabajadores: también el auxiliar administrativo (sin tocar cuentas de admin).
+		adminGroup.GET("/trabajadores", facStaff, adminHandlers.Trabajadores)
 		adminGroup.GET("/productos", onlyAdmin, adminHandlers.Products)
 		adminGroup.GET("/anuncios", onlyAdmin, adminHandlers.Ads)
 		adminGroup.GET("/elementor", onlyAdmin, func(c *gin.Context) {
@@ -585,6 +587,9 @@ func main() {
 		adminGroup.GET("/configuracion", onlyAdmin, adminHandlers.Settings)
 		adminGroup.GET("/facturacion", facStaff, handlers.AdminFacturacionPage)
 		adminGroup.GET("/facturacion/:id/ticket", facStaff, handlers.AdminFacturaTicket)
+		// Nómina (admin y auxiliar administrativo)
+		adminGroup.GET("/nomina", facStaff, handlers.AdminNominaPage)
+		adminGroup.GET("/nomina/docs/:id", facStaff, handlers.AdminNominaDocFile)
 		adminGroup.POST("/configuracion/horarios", onlyAdmin, adminHandlers.UpdateAgendaHours)
 		// Días cerrados (día inhábil, inventario…): no se agendan y en los
 		// calendarios de los clientes salen como «Cerrado».
@@ -607,7 +612,8 @@ func main() {
 		// Avisos al staff + grupos de chat (solo admin).
 		adminGroup.GET("/comunicacion", onlyAdmin, adminHandlers.Communication)
 		// Bitácora: qué hace cada persona del staff (solo admin).
-		adminGroup.GET("/dashboard", onlyAdmin, adminHandlers.Dashboard)
+		// Dashboard: el auxiliar administrativo solo ve la pestaña Administración.
+		adminGroup.GET("/dashboard", facStaff, adminHandlers.Dashboard)
 		adminGroup.GET("/bitacora", onlyAdmin, adminHandlers.Bitacora)
 		// Admin → Inventario: las mismas 4 secciones que la cuenta de
 		// Inventario (artículos, departamentos, ajustes, movimientos), con
@@ -984,9 +990,9 @@ func main() {
 		apiAdmin.DELETE("/estados/:id", onlyAdmin, adminHandlers.DeleteStatusOption)
 		apiAdmin.GET("/pedidos/configuracion", onlyAdmin, adminHandlers.GetOrderSettings)
 		apiAdmin.PUT("/pedidos/configuracion", onlyAdmin, adminHandlers.UpdateOrderSettingsHandler)
-		apiAdmin.POST("/usuarios", onlyAdmin, adminHandlers.CreateUser)
-		apiAdmin.PUT("/usuarios/:id", onlyAdmin, adminHandlers.UpdateUser)
-		apiAdmin.DELETE("/usuarios/:id", onlyAdmin, adminHandlers.DeleteUser)
+		apiAdmin.POST("/usuarios", facStaff, adminHandlers.CreateUser)
+		apiAdmin.PUT("/usuarios/:id", facStaff, adminHandlers.UpdateUser)
+		apiAdmin.DELETE("/usuarios/:id", facStaff, adminHandlers.DeleteUser)
 		apiAdmin.POST("/anuncios", onlyAdmin, adminHandlers.CreateAd)
 		apiAdmin.PUT("/anuncios/:id", onlyAdmin, adminHandlers.UpdateAd)
 		apiAdmin.DELETE("/anuncios/:id", onlyAdmin, adminHandlers.DeleteAd)
@@ -1042,6 +1048,17 @@ func main() {
 		apiAdmin.PUT("/facturacion/correos", facStaff, handlers.AdminSetFacturaCorreos)
 		apiAdmin.POST("/facturacion/correos/prueba", facStaff, handlers.AdminPruebaFacturaCorreos)
 		apiAdmin.PATCH("/facturacion/:id/estado", facStaff, handlers.AdminFacturaEstado)
+		apiAdmin.GET("/facturacion/:id/venta", facStaff, handlers.AdminFacturaVenta)
+		apiAdmin.GET("/nomina", facStaff, handlers.AdminNominaList)
+		apiAdmin.PUT("/nomina/sueldo/:role/:id", facStaff, handlers.AdminNominaSueldo)
+		apiAdmin.PUT("/nomina/ingreso/:role/:id", facStaff, handlers.AdminNominaIngreso)
+		apiAdmin.GET("/nomina/aguinaldo", facStaff, handlers.AdminNominaAguinaldo)
+		apiAdmin.PUT("/nomina/aguinaldo/:anio/:role/:id", facStaff, handlers.AdminNominaAguinaldoDias)
+		apiAdmin.GET("/nomina/docs", facStaff, handlers.AdminNominaDocs)
+		apiAdmin.POST("/nomina/docs", facStaff, handlers.AdminNominaDocUpload)
+		apiAdmin.PATCH("/nomina/docs/:id", facStaff, handlers.AdminNominaDocUpdate)
+		apiAdmin.DELETE("/nomina/docs/:id", facStaff, handlers.AdminNominaDocDelete)
+		apiAdmin.PUT("/facturacion/:id/venta", facStaff, handlers.AdminFacturaLigarVenta)
 		apiAdmin.DELETE("/facturacion/:id", facStaff, handlers.AdminDeleteFactura)
 
 		// Comunicación interna (avisos + grupos de chat)
@@ -1058,6 +1075,7 @@ func main() {
 		// Bitácora del staff
 		apiAdmin.GET("/dashboard", onlyAdmin, adminHandlers.DashboardData)
 		apiAdmin.GET("/dashboard/eventos", onlyAdmin, handlers.DashboardEventos)
+		apiAdmin.GET("/dashboard/administracion", facStaff, handlers.AdminDashboardAdministracion)
 		apiAdmin.GET("/bitacora", onlyAdmin, adminHandlers.ListBitacora)
 		apiAdmin.GET("/bitacora/personas", onlyAdmin, adminHandlers.BitacoraPeople)
 		apiAdmin.GET("/bitacora/eventos", onlyAdmin, handlers.BitacoraEventos) // tiempo real (SSE)

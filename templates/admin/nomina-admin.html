@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nómina — Admin — {{marca}}</title>
+<link rel="icon" href="/marca/logo-panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/admin/userbar.css">
+<link rel="stylesheet" href="/static/css/admin/sidebar.css">
+<link rel="stylesheet" href="/static/css/admin/base-de-datos.css">
+<link rel="stylesheet" href="/static/css/admin/vacantes.css">
+<link rel="stylesheet" href="/static/css/admin/av-date-panel.css">
+<link rel="stylesheet" href="/static/css/admin/nomina.css">
+<link rel="stylesheet" href="/static/css/admin/wl-theme.css">
+</head>
+<body class="cuenta-body">
+
+{{template "admin-userbar" .}}
+
+<div class="cuenta-shell">
+  {{template "admin-sidebar" .}}
+
+  <main class="cuenta-main vac-page nom-admin" id="nomPage">
+    <div class="cuenta-header admin-header-row">
+      <div>
+        <h1>Nómina</h1>
+        <p>Los trabajadores del equipo con su sueldo bruto y neto, y los documentos de referencia de donde salen las reglas del cálculo.</p>
+      </div>
+    </div>
+
+    <div class="admin-stats">
+      <div class="stat-card-wrap"><div class="stat-card-glow"></div><div class="admin-stat-card"><div class="num" id="nomStatN">—</div><div class="label">Trabajadores</div></div></div>
+      <div class="stat-card-wrap"><div class="stat-card-glow"></div><div class="admin-stat-card"><div class="num" id="nomStatBruto">—</div><div class="label">Total bruto</div></div></div>
+      <div class="stat-card-wrap"><div class="stat-card-glow"></div><div class="admin-stat-card"><div class="num" id="nomStatNeto">—</div><div class="label">Total neto</div></div></div>
+    </div>
+
+    <div class="nom-tabs" id="nomTabs" role="tablist" aria-label="Sección">
+      <span class="nom-tabs-glow" aria-hidden="true"></span>
+      <button type="button" role="tab" data-tab="sueldos" class="is-on" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Sueldos</span></button>
+      <button type="button" role="tab" data-tab="aguinaldo" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg><span>Aguinaldo</span></button>
+      <button type="button" role="tab" data-tab="conocimiento" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Conocimiento</span></button>
+    </div>
+
+    <section class="panel nom-pane" data-pane="sueldos">
+      <div class="panel-head">
+        <div>
+          <h2>Trabajadores</h2>
+          <p id="nomSub">Cargando…</p>
+        </div>
+      </div>
+      <div class="panel-toolbar">
+        <div class="search-box">
+          <div class="search-box-glow"></div>
+          <div class="search-box-inner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="nomSearch" placeholder="Buscar por nombre, puesto o correo…">
+          </div>
+        </div>
+        <div class="filter-pills" id="nomFilters"></div>
+      </div>
+      <div class="table-wrap">
+        <table class="users-table nom-table">
+          <thead>
+            <tr>
+              <th>Trabajador</th>
+              <th>Puesto</th>
+              <th>Sucursal</th>
+              <th>Ingreso</th>
+              <th class="nom-num">Bruto mensual</th>
+              <th class="nom-num">Neto mensual</th>
+              <th class="nom-num">Diferencia</th>
+            </tr>
+          </thead>
+          <tbody id="nomBody">
+            <tr><td colspan="7" class="vac-empty">Cargando…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="nom-note">Escribe el sueldo y presiona Enter (o sal del campo) para guardarlo. La diferencia es bruto − neto. La fecha de ingreso se usa para el aguinaldo. Por ahora los sueldos se capturan a mano: el cálculo de la nómina se agrega después.</p>
+    </section>
+
+    <section class="panel nom-pane" data-pane="aguinaldo" hidden>
+      <div class="panel-head nom-ag-head">
+        <div>
+          <h2 class="nom-ag-title">Aguinaldo <span id="agAnioTxt"></span>
+            <button type="button" class="nom-q" id="agHelpBtn" aria-expanded="false" aria-controls="agHelp" title="¿Cómo se conforma el aguinaldo?">?</button>
+          </h2>
+          <p id="agSub">Cargando…</p>
+        </div>
+        <div class="nom-ag-actions">
+          <button type="button" class="btn thin vac-btn-ghost" id="agExcel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg> Excel</button>
+          <button type="button" class="btn thin vac-btn-ghost" id="agPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> PDF</button>
+          <button type="button" class="btn thin vac-btn-ghost" id="agPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Imprimir</button>
+        </div>
+      </div>
+      <div class="panel-toolbar">
+        <div class="search-box">
+          <div class="search-box-glow"></div>
+          <div class="search-box-inner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="agSearch" placeholder="Buscar trabajador…">
+          </div>
+        </div>
+        <div class="nom-ag-filters">
+          <div class="filter-pills" id="agYears"></div>
+          <div class="filter-pills" id="agSuc"></div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="users-table nom-table nom-ag-table">
+          <thead>
+            <tr>
+              <th>Trabajador</th>
+              <th>Sucursal</th>
+              <th>Ingreso</th>
+              <th class="nom-num">Días trabajados</th>
+              <th class="nom-num">Neto mensual</th>
+              <th class="nom-num">Diario</th>
+              <th class="nom-num">Aguinaldo</th>
+              <th class="nom-act" aria-label="Recibo"></th>
+            </tr>
+          </thead>
+          <tbody id="agBody">
+            <tr><td colspan="7" class="vac-empty">Cargando…</td></tr>
+          </tbody>
+          <tfoot id="agFoot"></tfoot>
+        </table>
+      </div>
+      <p class="nom-note">Toca el <b>?</b> junto a cada aguinaldo para ver cómo se conformó. Si hubo faltas o incapacidades, escribe los días trabajados a mano (bórralos para volver al cálculo).</p>
+    </section>
+
+    <section class="panel nom-know nom-pane" data-pane="conocimiento" id="nomKnow" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>Conocimiento</h2>
+          <p>Los documentos de donde salen las reglas de la nómina: Ley Federal del Trabajo, tablas del ISR, cuotas del IMSS, contratos…</p>
+        </div>
+      </div>
+      <form class="nom-upload" id="nomUpForm" novalidate>
+        <label class="nom-drop" id="nomDrop">
+          <input type="file" id="nomFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp,.txt">
+          <span class="nom-drop-in" id="nomDropIn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+            <b>Sube un documento</b>
+            <small>Arrástralo aquí o haz clic · PDF, Word, Excel, imagen o .txt · hasta 30 MB</small>
+          </span>
+        </label>
+        <div class="nom-up-fields" id="nomUpFields" hidden>
+          <div class="nom-up-file" id="nomUpFile"></div>
+          <div class="search-box"><div class="search-box-glow"></div><div class="search-box-inner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+            <input type="text" id="nomUpTitulo" maxlength="200" placeholder="Título (ej. Ley Federal del Trabajo 2026)">
+          </div></div>
+          <textarea id="nomUpDesc" class="nom-textarea" maxlength="1000" rows="2" placeholder="¿Para qué sirve? (opcional) Ej. Artículos 76 a 81: vacaciones y prima vacacional."></textarea>
+          <div class="nom-up-actions">
+            <button type="button" class="btn small" id="nomUpCancel">Cancelar</button>
+            <button type="submit" class="btn small solid" id="nomUpBtn"><span>Subir documento</span></button>
+          </div>
+        </div>
+      </form>
+      <ul class="nom-docs" id="nomDocs" aria-live="polite"></ul>
+    </section>
+  </main>
+</div>
+
+<!-- ================= Editar documento ================= -->
+<div class="admin-modal-overlay" id="nomEditModal">
+  <div class="admin-modal-card admin-modal-card--sm" role="dialog" aria-modal="true" aria-labelledby="nomEditTitle">
+    <div class="admin-modal-head">
+      <h3 id="nomEditTitle">Editar documento</h3>
+      <button type="button" class="admin-modal-close" data-close aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body nom-edit">
+      <label class="vac-label" for="nomEditTitulo">Título</label>
+      <div class="search-box"><div class="search-box-glow"></div><div class="search-box-inner">
+        <input type="text" id="nomEditTitulo" maxlength="200">
+      </div></div>
+      <label class="vac-label" for="nomEditDesc">Descripción</label>
+      <textarea id="nomEditDesc" class="nom-textarea" maxlength="1000" rows="3"></textarea>
+      <div class="admin-confirm-actions">
+        <button type="button" class="btn small" data-close>Cancelar</button>
+        <button type="button" class="btn small solid" id="nomEditOk">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Eliminar documento ================= -->
+<div class="admin-modal-overlay" id="nomDelModal">
+  <div class="admin-modal-card admin-modal-card--sm" role="dialog" aria-modal="true">
+    <div class="admin-modal-head">
+      <h3>Eliminar documento</h3>
+      <button type="button" class="admin-modal-close" data-close aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <p class="admin-confirm-text">¿Eliminar <strong id="nomDelName"></strong>? El archivo se borra y no se puede deshacer.</p>
+      <div class="admin-confirm-actions">
+        <button type="button" class="btn small" data-close>Cancelar</button>
+        <button type="button" class="btn small danger" id="nomDelOk">Eliminar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- "?" del aguinaldo: cómo se conforma (general y por trabajador) -->
+<div class="nom-help" id="agHelp" role="dialog" aria-label="Cómo se conforma el aguinaldo" hidden></div>
+
+<div class="vac-toast" id="vacToast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+<script src="/static/js/admin/sidebar.js"></script>
+<script src="/static/js/admin/userbar.js"></script>
+<script src="/static/js/receptionist/av-date.js"></script>
+<script src="/static/js/admin/nomina.js"></script>
+</body>
+</html>

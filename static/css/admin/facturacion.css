@@ -106,7 +106,7 @@ body.dark .fac-table .fac-rfc-tag{ background:rgba(255,255,255,.08); }
 .fac-mail-test:disabled{ opacity:.45; cursor:not-allowed; }
 .fac-mail-test.is-busy svg{ animation:facMailFly .9s var(--ease) infinite; }
 @keyframes facMailFly{ 0%{ transform:none; opacity:1; } 60%{ transform:translate(8px,-8px); opacity:0; } 61%{ transform:translate(-6px,6px); opacity:0; } 100%{ transform:none; opacity:1; } }
-.fac-mail-body{ padding:6px 24px 24px; display:flex; flex-direction:column; gap:14px; }
+.fac-mail-body{ padding:0; display:flex; flex-direction:column; gap:14px; }
 .fac-mail-list{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:10px; }
 .fac-mail-chip{
   display:inline-flex; align-items:center; gap:10px; max-width:100%;
@@ -152,7 +152,7 @@ body.dark .fac-mail-chip{ background:rgba(255,255,255,.04); }
 @media (max-width:620px){
   .fac-mail-panel .panel-head{ flex-direction:column; }
   .fac-mail-test{ width:100%; justify-content:center; min-height:44px; }
-  .fac-mail-body{ padding:4px 16px 18px; }
+
   .fac-mail-add{ flex-direction:column; }
   .fac-mail-btn{ justify-content:center; min-height:44px; }
   .fac-mail-chip{ width:100%; }
@@ -180,3 +180,45 @@ body.dark .fac-num-tag{ background:rgba(255,170,40,.14); color:#ffc46b; }
   padding:10px 12px; border-radius:12px; background:#fff6e5; border:1px solid #f3d29a; line-height:1.5;
 }
 body.dark .fac-mail-note.is-error{ background:rgba(255,170,40,.1); border-color:rgba(255,170,40,.3); }
+
+/* ---------- Venta del ticket (solo panel) ---------- */
+.fac-venta{ display:flex; flex-direction:column; gap:10px; }
+.fac-venta-avisos{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+.fac-venta-avisos li{ font-size:12.5px; font-weight:600; padding:8px 12px; border-radius:10px; line-height:1.4; }
+.fac-venta-avisos li.is-warn{ background:#fff3dc; color:#8a5a00; }
+.fac-venta-avisos li.is-bad{ background:#fdecea; color:#b3261e; }
+body.dark .fac-venta-avisos li.is-warn{ background:rgba(240,165,0,.14); color:#ffc95c; }
+body.dark .fac-venta-avisos li.is-bad{ background:rgba(231,76,60,.15); color:#ff8b7d; }
+.fac-venta-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.fac-venta-head b{ display:block; font-size:14px; color:var(--ink); }
+.fac-venta-head small{ display:block; font-size:12px; color:var(--grey); margin-top:2px; }
+.fac-venta-canc{ font-style:normal; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:#b3261e; background:#fdecea; padding:2px 8px; border-radius:100px; margin-left:4px; }
+body.dark .fac-venta-canc{ color:#ff8b7d; background:rgba(231,76,60,.15); }
+.fac-venta-prods{ border:1.5px solid var(--line); border-radius:12px; overflow:auto; }
+.fac-venta-prods table{ width:100%; border-collapse:collapse; font-size:12.5px; }
+.fac-venta-prods th{ text-align:left; font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--grey); padding:8px 10px; border-bottom:1px solid var(--line); }
+.fac-venta-prods td{ padding:8px 10px; border-bottom:1px solid var(--line); color:var(--ink); vertical-align:top; }
+.fac-venta-prods tr:last-child td{ border-bottom:0; }
+.fac-venta-prods td small{ display:block; font-size:11px; color:var(--grey); margin-top:2px; }
+.fac-venta-prods .num{ text-align:right; white-space:nowrap; }
+.fac-venta-pagos{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:12px; }
+.fac-venta-pagos > span:first-child{ font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--grey); margin-right:4px; }
+.fac-venta-pago{ padding:4px 10px; border-radius:100px; background:var(--blue-50); color:var(--ink); }
+body.dark .fac-venta-pago{ background:rgba(137,146,255,.12); }
+.fac-venta-ligar{ display:flex; flex-direction:column; gap:6px; padding-top:4px; }
+.fac-venta-ligar label{ font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--grey); }
+.fac-venta-ligar-row{ display:flex; gap:8px; }
+.fac-venta-ligar-row .search-box{ flex:1; min-width:0; }
+.fac-venta-ligar small{ font-size:11.5px; color:var(--grey); }
+@media (max-width:620px){ .fac-venta-prods th:nth-child(3), .fac-venta-prods td:nth-child(3){ display:none; } }
+
+/* ---------- Correos: ahora en un modal (botón "Correos" en el encabezado) ---------- */
+.fac-mail-card{ max-width:560px; }
+.fac-mail-intro{ font-size:13px; color:var(--grey); line-height:1.5; margin:0 0 14px; }
+.fac-mail-foot{ display:flex; justify-content:flex-end; margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
+.fac-mail-open{ display:inline-flex; align-items:center; gap:7px; }
+.fac-mail-open svg{ width:14px; height:14px; }
+.fac-mail-count{ min-width:18px; height:18px; padding:0 5px; border-radius:100px; background:var(--blue-600); color:#fff; font-size:10.5px; font-weight:800; line-height:18px; text-align:center; }
+.fac-mail-count[hidden]{ display:none; }
+.fac-mail-open.is-warn .fac-mail-count{ background:#e2554a; }
+.fac-mail-open.is-warn{ border-color:#e2554a !important; }
