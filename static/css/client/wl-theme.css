@@ -529,60 +529,13 @@ body.cuenta-body .cuenta-stat-card .label{ font-size:13px !important; font-weigh
 }
 
 /* ===========================================================
-   PALETA DE LA MARCA · Óptica Magna
-   Azul del letrero de la óptica. Para otra óptica solo se
-   cambian estos valores (en los 7 wl-theme.css).
+   PALETA DE LA MARCA · Óptica Bien
+   Blanco y negro (la paleta base). En modo oscuro, fondo negro.
    =========================================================== */
-:root, html body.cuenta-body{
-  --ink:#122638;
-  --muted:#5a6b7c;
-  --grey:#5a6b7c;
-  --line:#dfe7ef;
-  --bg:#ffffff;
-  --white:#ffffff;
-  --soft:#f1f5fa;
-  --pill:#1f68a8;
-
-  --accent:#1f68a8;
-  --accent-hover:#17548a;
-  --accent-soft:#e7f0f9;
-  --accent-border:#b4cfe9;
-  --on-accent:#ffffff;
-  --accent-2:#3b8fd0;
-  --accent-grad:linear-gradient(135deg, #1f68a8 0%, #3b8fd0 100%);
-
-  --blue-900:#0d3358;
-  --blue-700:#17548a;
-  --blue-600:#1f68a8;
-  --blue-500:#3b8fd0;
-  --blue-300:#b4cfe9;
-  --blue-100:#dbe8f5;
-  --blue-50:#f1f5fa;
-
-  --shadow-md:0 4px 16px rgba(23,84,138,.07);
-  --shadow-lg:0 18px 40px -18px rgba(23,84,138,.28);
-}
 html body.dark, html body.cuenta-body.dark{
-  --ink:#f2f4f5;
-  --muted:#a3a8ab;
-  --grey:#b5babd;
-  --line:#262626;
   --bg:#000000;
   --white:#111111;
   --soft:#1b1b1b;
-  --pill:#3b8fd0;
-  --accent:#3b8fd0;
-  --accent-hover:#5aa3dc;
-  --accent-soft:#0f2338;
-  --accent-border:#24496d;
-  --accent-grad:linear-gradient(135deg, #1f68a8 0%, #3b8fd0 100%);
-  --blue-900:#0b2742;
-  --blue-700:#5aa3dc;
-  --blue-600:#3b8fd0;
-  --blue-500:#1f68a8;
-  --blue-300:#24496d;
-  --blue-100:#0f2338;
+  --line:#262626;
   --blue-50:#1b1b1b;
 }
-/* Burbuja del menú con el degradado de la marca */
-body .cuenta-nav-blob{ background:var(--accent-grad); }
