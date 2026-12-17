@@ -143,7 +143,7 @@
       if (f.cat && String(a.categoria_id) !== f.cat) return false;
       if (f.estado && estadoOf(a) !== f.estado) return false;
       if (words.length) {
-        var hay = I.norm(a.clave + ' ' + a.clave_alterna + ' ' + a.descripcion + ' ' + (a.marca || '') + ' ' + a.localizacion + ' ' + (a.color_principal || '') + ' ' + (a.colores_extra || []).join(' ') + ' ' + tipoNombre(a.tipo_armazon || '') + ' ' + (a.materiales || []).join(' '));
+        var hay = I.norm((a.lc_tipo ? 'lente de contacto ' + (LC_TXT[a.lc_tipo] || '') + ' ' + lcGradTxt(a) + ' ' + (a.lc_color || 'transparente') + ' ' : '') + a.clave + ' ' + a.clave_alterna + ' ' + a.descripcion + ' ' + (a.marca || '') + ' ' + a.localizacion + ' ' + (a.color_principal || '') + ' ' + (a.colores_extra || []).join(' ') + ' ' + tipoNombre(a.tipo_armazon || '') + ' ' + (a.materiales || []).join(' '));
         for (var i = 0; i < words.length; i++) if (hay.indexOf(words[i]) === -1) return false;
       }
       return true;
@@ -309,6 +309,10 @@
         '<div class="inv-d-row"><span>Localización</span><strong>' + esc(a.localizacion || '—') + '</strong></div>' +
         (a.tipo_armazon ? '<div class="inv-d-row"><span>Tipo de armazón</span><strong>' + esc(tipoNombre(a.tipo_armazon)) + '</strong></div>' : '') +
         (a.materiales && a.materiales.length ? '<div class="inv-d-row"><span>Material</span><strong>' + esc(matsTxt(a.materiales)) + '</strong></div>' : '') +
+        (a.lc_tipo ? '<div class="inv-d-row"><span>Lente de contacto</span><strong>' + (LC_TXT[a.lc_tipo] || a.lc_tipo) + '</strong></div>' +
+          '<div class="inv-d-row"><span>Graduación</span><strong>' + esc(lcGradTxt(a)) + '</strong></div>' +
+          '<div class="inv-d-row"><span>Color</span><strong>' + esc(a.lc_color || 'Transparente') + '</strong></div>' : '') +
+        (a.contenido_ml ? '<div class="inv-d-row"><span>Contenido</span><strong>' + I.num(a.contenido_ml) + ' ml</strong></div>' : '') +
         (a.mica_tipo ? '<div class="inv-d-row"><span>Mica</span><strong>' + esc(MICA_TXT[a.mica_tipo] || a.mica_tipo) + '</strong></div>' : '') +
         (a.color_principal ? '<div class="inv-d-row"><span>Color</span><strong class="inv-d-color"><i style="' + swatchStyle([a.color_principal].concat(a.colores_extra || [])) + '"></i>' + esc(colorTxt(a.color_principal, a.colores_extra || [])) + '</strong></div>' : '') +
         (a.servicio ? '' : '<div class="inv-d-row"><span>Clave de rastreo</span><strong>' + (a.sin_rastreo ? 'No se le crea' : 'Se crea al venderlo') + '</strong></div>') +
@@ -345,7 +349,139 @@
   var artModal = $('artModal'), artForm = $('artForm');
   var editing = null; // artículo que se edita (null = nuevo)
   var formCat = '';
-  var aCat = I.select($('aCategoria'), { placeholder: 'Sin categoría', onChange: function (v) { formCat = v; rulesPrefill(); } });
+  var aCat = I.select($('aCategoria'), { placeholder: 'Sin categoría', onChange: function (v) { formCat = v; rulesPrefill(); syncLC(); } });
+
+  /* ---------- Lentes de contacto ----------
+     Si la categoría es "Lentes de contacto", en lugar de tipo de armazón,
+     mica, color y material se captura: tipo (esférico / tórico),
+     graduación (esfera; cilindro y eje si es tórico) y si es de color.
+     La marca es el campo Marca de siempre y la clave se escribe a mano. */
+  var lc = { tipo: '', color: '', deColor: false };
+
+  /* ---------- Qué se pide según la categoría ----------
+     Accesorios (no son armazones): solo se piden los datos que tienen
+     sentido para cada uno. Lo de armazón (tipo y mica) no sale. Si pide
+     marca y está vacía, se pone GENÉRICO (casi todos no tienen marca).
+     En el material sale también "No especificado". Se busca por el
+     inicio del nombre de la categoría (sin acentos), en este orden. */
+  var CAT_CAMPOS = [
+    [/^ESTUCHE (DE |PARA )?LENTES? DE CONTACTO/, { marca: 1, material: 1 }],
+    [/^LENTES? DE CONTACTO/, 'lc'],
+    [/^MICROFIBRA/, { marca: 1 }],
+    [/^LIQUIDO LIMPIADOR/, { ml: 1 }],
+    [/^LIQUIDO ANTIEMPANANTE/, { ml: 1, marca: 1 }],
+    [/^DESTORNILLADOR/, { color: 1, marca: 1 }],
+    [/^TOALLITA/, { marca: 1 }],
+    [/^KIT DE LIMPIEZA/, { marca: 1 }],
+    [/^RETENEDOR/, { color: 1 }],
+    [/^SUJETADOR/, { marca: 1, material: 1 }],
+    [/^CORDON/, { material: 1, color: 1 }],
+    [/^ESTUCHE/, { material: 1, marca: 1 }],
+    [/^CLIP/, { color: 1 }],
+    [/^PIN(ES)?( |$)/, { material: 1, color: 1 }],
+    [/^GUARDA/, { marca: 1 }],
+    [/^PARCHE/, { material: 1, marca: 1 }],
+    [/^KIT( |$)/, { marca: 1 }]
+  ];
+  var MAT_NOESP = 'No especificado';
+  var marcaAuto = false;
+  function catCfg() {
+    var c = cats.filter(function (x) { return String(x.id) === String(formCat); })[0];
+    if (!c) return null;
+    var n = String(c.nombre || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+    for (var i = 0; i < CAT_CAMPOS.length; i++) if (CAT_CAMPOS[i][0].test(n)) return CAT_CAMPOS[i][1];
+    return null;
+  }
+  function esLC() { return catCfg() === 'lc'; }
+  // Accesorio con campos propios (no lente de contacto ni armazón).
+  function accCfg() { var c = catCfg(); return c && c !== 'lc' && !$('aServicio').checked ? c : null; }
+  function fmtGrad(v) { return v == null || v === '' || isNaN(v) ? '' : (v > 0 ? '+' : '') + Number(v).toFixed(2); }
+  function parseGrad(s) {
+    s = String(s || '').trim().replace(',', '.').replace(/\s/g, '');
+    if (!s) return null;
+    var v = parseFloat(s);
+    return isNaN(v) ? NaN : v;
+  }
+  function setLCTipo(t) {
+    lc.tipo = t || '';
+    Array.prototype.forEach.call($('aLCTipo').querySelectorAll('button[data-lc]'), function (b) {
+      var on = b.getAttribute('data-lc') === lc.tipo;
+      b.classList.toggle('is-on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    var tor = lc.tipo === 'torico', plano = lc.tipo === 'plano';
+    $('aLCCilWrap').hidden = !tor; $('aLCEjeWrap').hidden = !tor;
+    // Plano: sin graduación y siempre de color (transparente no tiene caso).
+    $('aLCGradField').hidden = plano;
+    $('aLCColorSeg').querySelector('[data-lcc=""]').hidden = plano;
+    if (plano && !lc.deColor) { lc.deColor = true; renderLCColor(); }
+    $('aLCHint').textContent = tor ? 'Esfera y cilindro de 0.25 en 0.25 (el cilindro en negativo); eje de 1 a 180.' : 'De 0.25 en 0.25 (ej. -2.25 o +1.50).';
+  }
+  function renderLCColor() {
+    Array.prototype.forEach.call($('aLCColorSeg').querySelectorAll('button[data-lcc]'), function (b) {
+      var on = (b.getAttribute('data-lcc') === '1') === lc.deColor;
+      b.classList.toggle('is-on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    var pal = $('aLCPalette');
+    pal.hidden = !lc.deColor;
+    if (!lc.deColor) return;
+    // "Transparente" ya es la otra opción (y un plano no puede serlo).
+    var list = colores.filter(function (c) { return !/transparente/i.test(c.nombre); });
+    if (lc.color && !list.some(function (c) { return c.nombre.toLowerCase() === lc.color.toLowerCase(); })) list.push({ nombre: lc.color, hex: '#9aa0bb' });
+    pal.innerHTML = list.map(function (c) {
+      var on = lc.color && c.nombre.toLowerCase() === lc.color.toLowerCase();
+      return '<button type="button" class="inv-sw inv-col' + (on ? ' is-main' : '') + '" data-lc-color="' + esc(c.nombre) + '" title="' + esc(c.nombre) + '">' +
+        '<i style="background:' + esc(c.hex) + '"></i><span>' + esc(c.nombre) + '</span>' + (on ? '<b>✓</b>' : '') + '</button>';
+    }).join('');
+  }
+  function syncLC() {
+    var s = $('aServicio').checked, on = esLC() && !s, acc = accCfg();
+    $('aLC').hidden = !on;
+    // Accesorio: del bloque de armazón solo color y/o material.
+    $('aArmazon').hidden = s || on || (!!acc && !acc.color && !acc.material);
+    $('aArmazon').classList.toggle('is-acc', !!acc);
+    $('aArmCol').hidden = !!acc;
+    $('aColorField').hidden = !!acc && !acc.color;
+    $('aMatField').hidden = !!acc && !acc.material;
+    $('aMLField').hidden = !(acc && acc.ml);
+    $('aMarcaField').hidden = s || (!!acc && !acc.marca);
+    // GENÉRICO lo pone el sistema: si cambian a una categoría que no pide
+    // marca (o a armazón), se quita; si la escribieron ellos, se respeta.
+    if (acc && acc.marca && !$('aMarca').value.trim()) { $('aMarca').value = 'GENÉRICO'; marcaAuto = true; }
+    else if ((!acc || !acc.marca) && marcaAuto && $('aMarca').value === 'GENÉRICO') { $('aMarca').value = ''; marcaAuto = false; }
+    if (acc) {
+      // No es armazón: su clave se escribe a mano.
+      if (claveAuto) { claveAuto = false; updateClave(); }
+      if (acc.material) renderMats();
+    }
+    if (on) {
+      if (!lc.tipo) setLCTipo('esferico');
+      // Un lente de contacto no es armazón: su clave se escribe a mano.
+      if (claveAuto) { claveAuto = false; updateClave(); }
+      renderLCColor();
+    }
+  }
+  $('aLCTipo').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-lc]'); if (b) setLCTipo(b.getAttribute('data-lc'));
+  });
+  $('aLCColorSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-lcc]'); if (!b) return;
+    lc.deColor = b.getAttribute('data-lcc') === '1';
+    if (!lc.deColor) lc.color = '';
+    renderLCColor();
+  });
+  $('aLCPalette').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-lc-color]'); if (!b) return;
+    var n = b.getAttribute('data-lc-color');
+    lc.color = lc.color.toLowerCase() === n.toLowerCase() ? '' : n;
+    renderLCColor();
+  });
+  ['aLCEsf', 'aLCCil'].forEach(function (id) {
+    $(id).addEventListener('input', function () { this.value = this.value.replace(/[^0-9.,+-]/g, ''); });
+    $(id).addEventListener('blur', function () { var v = parseGrad(this.value); if (v != null && !isNaN(v)) this.value = fmtGrad(id === 'aLCCil' && v > 0 ? -v : v); });
+  });
+  $('aLCEje').addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); });
+  $('aMarca').addEventListener('input', function () { marcaAuto = false; });
+  $('aML').addEventListener('input', function () { this.value = this.value.replace(/[^0-9.,]/g, ''); });
   var unitOpts = UNIDADES.map(function (u) { return { value: u, label: u }; });
   var aUC = I.select($('aUCompra'), { options: unitOpts, value: 'PZA' });
   var aUV = I.select($('aUVenta'), { options: unitOpts, value: 'PZA' });
@@ -356,6 +492,9 @@
   function matsTxt(list) { return list.length > 1 ? list.slice(0, -1).join(', ') + ' y ' + list[list.length - 1] : (list[0] || ''); }
   function renderMats() {
     var list = materiales.map(function (m) { return m.nombre; });
+    // Accesorios: "No especificado" (cuando no se sabe de qué es).
+    var acc = typeof accCfg === 'function' ? accCfg() : null;
+    if (acc && acc.material && !list.some(function (x) { return x.toLowerCase() === MAT_NOESP.toLowerCase(); })) list.unshift(MAT_NOESP);
     formMats.forEach(function (n) { if (!list.some(function (x) { return x.toLowerCase() === n.toLowerCase(); })) list.push(n); });
     $('aMats').innerHTML = list.map(function (n) {
       var i = formMats.map(function (x) { return x.toLowerCase(); }).indexOf(n.toLowerCase());
@@ -400,6 +539,10 @@
     var b = e.target.closest('[data-mat]');
     if (!b) return;
     var n = b.getAttribute('data-mat'), i = formMats.map(function (x) { return x.toLowerCase(); }).indexOf(n.toLowerCase());
+    // "No especificado" va solo: elegirlo quita los demás y al revés.
+    var noesp = n.toLowerCase() === MAT_NOESP.toLowerCase();
+    if (i < 0 && noesp) formMats = [];
+    else if (i < 0) formMats = formMats.filter(function (x) { return x.toLowerCase() !== MAT_NOESP.toLowerCase(); });
     if (i >= 0) formMats.splice(i, 1);
     else if (formMats.length < 4) formMats.push(n);
     else { I.toast('Máximo 4 materiales.', 'error'); return; }
@@ -474,6 +617,14 @@
     }).catch(function (err) { I.toast(err.message, 'error'); })
       .finally(function () { btn.disabled = false; });
   });
+  // "Esf -2.00" o "Esf -2.00 · Cil -0.75 · Eje 180" (lentes de contacto).
+  var LC_TXT = { esferico: 'Esférico', torico: 'Tórico', plano: 'Plano (sin graduación)' };
+  function lcGradTxt(a) {
+    var f = function (v) { return (v > 0 ? '+' : '') + Number(v).toFixed(2); };
+    if (a.lc_tipo === 'plano') return 'Sin graduación';
+    if (a.lc_esfera == null) return '—';
+    return 'Esf ' + f(a.lc_esfera) + (a.lc_tipo === 'torico' && a.lc_cilindro != null ? ' · Cil ' + f(a.lc_cilindro) + ' · Eje ' + (a.lc_eje || '—') : '');
+  }
   var MICA_TXT = { oftalmico: 'Oftálmico', sol: 'De sol' };
   function setMica(v) {
     formMica = v || '';
@@ -900,8 +1051,9 @@
     if (s && claveAuto) claveAuto = false;
     // Un servicio no lleva marca ni pestaña de Inventario (no tiene existencia).
     $('aMarcaField').hidden = s;
-    // Tampoco lleva tipo de armazón, mica, color ni material.
-    $('aArmazon').hidden = s;
+    // Tampoco lleva tipo de armazón, mica, color ni material (ni lo del
+    // lente de contacto). syncLC decide cuál de los dos se ve.
+    syncLC();
     var invTab = artModal.querySelector('.inv-tab[data-tab="inventario"]');
     if (invTab) invTab.hidden = s;
     setTab(s && curTab() === 'inventario' ? 'general' : curTab());
@@ -1155,6 +1307,14 @@
     colPrin = a ? (a.color_principal || '') : '';
     colExtra = a && a.colores_extra ? a.colores_extra.slice(0, 2) : [];
     setMica(a ? (a.mica_tipo || '') : '');
+    setLCTipo(a ? (a.lc_tipo || '') : '');
+    $('aLCEsf').value = a ? fmtGrad(a.lc_esfera) : '';
+    $('aLCCil').value = a ? fmtGrad(a.lc_cilindro) : '';
+    $('aLCEje').value = a && a.lc_eje ? String(a.lc_eje) : '';
+    lc.color = a ? (a.lc_color || '') : '';
+    lc.deColor = !!lc.color;
+    marcaAuto = false;
+    $('aML').value = a && a.contenido_ml ? String(a.contenido_ml) : '';
     formMats = a && a.materiales ? a.materiales.slice(0, 4) : [];
     $('aMatNew').hidden = true;
     renderMats();
@@ -1214,6 +1374,31 @@
       mica_tipo: formMica,
       materiales: formMats.slice()
     };
+    // Lente de contacto: en lugar de lo del armazón va su graduación.
+    var isLC = esLC() && !body.servicio;
+    body.lc_tipo = isLC ? lc.tipo : '';
+    body.lc_esfera = isLC && lc.tipo !== 'plano' ? parseGrad($('aLCEsf').value) : null;
+    body.lc_cilindro = isLC && lc.tipo === 'torico' ? parseGrad($('aLCCil').value) : null;
+    body.lc_eje = isLC && lc.tipo === 'torico' && $('aLCEje').value ? parseInt($('aLCEje').value, 10) : null;
+    body.lc_color = isLC && lc.deColor ? lc.color : '';
+    // Accesorio: solo se guarda lo que pide su categoría.
+    var acc = accCfg();
+    body.contenido_ml = null;
+    if (acc) {
+      body.tipo_armazon = ''; body.mica_tipo = '';
+      if (!acc.color) { body.color_principal = ''; body.colores_extra = []; }
+      if (!acc.material) body.materiales = [];
+      if (!acc.marca) body.marca = '';
+      if (acc.ml) {
+        var mlv = String($('aML').value || '').trim().replace(',', '.');
+        body.contenido_ml = mlv ? parseFloat(mlv) : null;
+      }
+    }
+    if (isLC) {
+      body.tipo_armazon = ''; body.color_principal = ''; body.colores_extra = [];
+      body.mica_tipo = ''; body.materiales = [];
+      if (body.lc_cilindro > 0) body.lc_cilindro = -body.lc_cilindro;
+    }
     // Un servicio no es armazón: no se guardan tipo, mica, color ni material.
     if (body.servicio) {
       body.tipo_armazon = ''; body.color_principal = ''; body.colores_extra = [];
@@ -1228,6 +1413,19 @@
     if (claveAuto && !body.clave) return bad('Para armar la clave falta: ' + missingClave().join(', ') + '.', 'general', missingClave().length === 1 && !$('aModelo').value ? 'aModelo' : null);
     if (!body.clave) return bad('Escribe la clave del artículo.', 'general', 'aClave');
     if (!body.descripcion) return bad('Escribe la descripción del artículo.', 'general', 'aDesc');
+    if (acc && acc.ml && body.contenido_ml != null && (isNaN(body.contenido_ml) || body.contenido_ml <= 0 || body.contenido_ml > 10000)) return bad('El contenido va de 1 a 10,000 ml.', 'general', 'aML');
+    if (isLC) {
+      var q = function (v) { return Math.abs(v * 4 - Math.round(v * 4)) < 1e-6; };
+      if (lc.tipo === 'plano') {
+        if (!body.lc_color) return bad('Un lente plano (sin graduación) lleva color: elígelo.', 'general');
+      } else if (body.lc_esfera == null) return bad('Escribe la graduación (esfera) del lente de contacto.', 'general', 'aLCEsf');
+      else if (isNaN(body.lc_esfera) || body.lc_esfera < -20 || body.lc_esfera > 20 || !q(body.lc_esfera)) return bad('La esfera va de -20.00 a +20.00, de 0.25 en 0.25.', 'general', 'aLCEsf');
+      if (lc.tipo === 'torico') {
+        if (body.lc_cilindro == null || isNaN(body.lc_cilindro) || body.lc_cilindro === 0 || body.lc_cilindro < -10 || !q(body.lc_cilindro)) return bad('El cilindro va de -0.25 a -10.00, de 0.25 en 0.25.', 'general', 'aLCCil');
+        if (!body.lc_eje || body.lc_eje < 1 || body.lc_eje > 180) return bad('El eje va de 1 a 180.', 'general', 'aLCEje');
+      }
+      if (lc.deColor && !body.lc_color) return bad('Elige el color del lente (o márcalo como transparente).', 'general');
+    }
     if (body.precio_1 <= 0 && !body.servicio) return bad('Escribe el precio de venta (precio 1).', 'precios');
     if (body.maximo > 0 && body.minimo > body.maximo) return bad('El mínimo no puede ser mayor que el máximo.', 'inventario', 'aMinimo');
     if (body.existencia < 0) return bad('La existencia no puede ser negativa.', 'inventario', 'aExistencia');
