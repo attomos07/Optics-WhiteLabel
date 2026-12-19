@@ -269,6 +269,7 @@
       (v.descuento > 0 ? '<div class="vt-d-row"><span>Subtotal</span><span>' + money(v.subtotal) + '</span></div><div class="vt-d-row"><span>Descuento</span><span>−' + money(v.descuento) + '</span></div>' : '') +
       '<div class="vt-d-row is-total"><span>Total</span><strong>' + money(v.total) + '</strong></div>' +
       pagos.map(function (p) { return '<div class="vt-d-row"><span>' + p[0] + '</span><span>' + money(p[1]) + '</span></div>'; }).join('') +
+      (!(v.total > 0) && !pagos.length && !(v.credito > 0) ? '<div class="vt-d-row is-free"><span>Forma de pago</span><strong>Sin cobro (cortesía)</strong></div>' : '') +
       (v.cambio > 0 ? '<div class="vt-d-row"><span>Cambio</span><span>' + money(v.cambio) + '</span></div>' : '') +
       (v.credito > 0 ? '<div class="vt-d-row is-credit"><span>Quedó a crédito</span><strong>' + money(v.credito) + '</strong></div>' : '') +
       (v.referencia ? '<div class="vt-d-row"><span>Referencia</span><span>' + esc(v.referencia) + '</span></div>' : '') +
@@ -447,7 +448,7 @@
       caja: 'Caja 1',
       cliente: v.cliente,
       cajero: v.cajero || cajero,
-      productos: v.productos.map(function (p) { return { descripcion: p.descripcion, cantidad: p.cantidad, precio: p.precio, descuento: p.descuento || 0, rastreo: p.rastreo || [] }; }),
+      productos: v.productos.map(function (p) { return { descripcion: p.descripcion, cantidad: p.cantidad, precio: p.precio, descuento: p.descuento || 0, rastreo: p.rastreo || [], express: !!p.express }; }),
       pedido: v.pedido_code || '',
       pagos: { efectivo: v.efectivo_recibido, tarjeta: v.tarjeta, transferencia: v.transferencia, vales: v.vales, cheque: v.cheque, credito: v.credito },
       cambio: v.cambio,
@@ -584,6 +585,12 @@
       var a = new Date(y, mo, 1), z = new Date(y, mo + 1, 0);
       return { desde: iso(a), hasta: iso(z), titulo: 'Reporte del mes', sub: MESES_L[mo] + ' de ' + y };
     }
+    if (expTipo === 'anio') {
+      // Los 12 meses: la gráfica sale mes por mes (de enero a diciembre).
+      var an = parseInt($('vtExpAnio').value, 10);
+      if (!(an >= 2000 && an <= 2100)) an = t.getFullYear();
+      return { desde: an + '-01-01', hasta: an + '-12-31', titulo: 'Reporte del año', sub: 'año ' + an + ' (enero a diciembre)', anio: an };
+    }
     var r = rangeFor(state.period);
     return { desde: r.desde, hasta: r.hasta, titulo: 'Reporte de ventas', sub: periodLabel(r) };
   }
@@ -601,6 +608,7 @@
     if (!$('vtExpDia').value) $('vtExpDia').value = iso(t);
     if (!$('vtExpSemana').value) $('vtExpSemana').value = iso(t);
     if (!$('vtExpMes').value) $('vtExpMes').value = t.getFullYear() + '-' + pad(t.getMonth() + 1);
+    if (!$('vtExpAnio').value) $('vtExpAnio').value = t.getFullYear();
     $('vtExpError').textContent = '';
     expModal.classList.add('open'); document.body.style.overflow = 'hidden';
     requestAnimationFrame(function () { moveExp(true); syncExp(); });
@@ -616,7 +624,8 @@
     b.classList.remove('is-pop'); void b.offsetWidth; b.classList.add('is-pop');
     syncExp();
   });
-  ['vtExpDia', 'vtExpSemana', 'vtExpMes'].forEach(function (id) { $(id).addEventListener('change', syncExp); });
+  ['vtExpDia', 'vtExpSemana', 'vtExpMes', 'vtExpAnio'].forEach(function (id) { $(id).addEventListener('change', syncExp); });
+  $('vtExpAnio').addEventListener('input', syncExp);
 
   var LIBS = {
     h2c: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
@@ -746,7 +755,7 @@
     '.vr-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:2px solid #0b2aa8;}',
     '.vr-brand{display:flex;align-items:center;gap:10px;}.vr-brand img{width:40px;height:40px;object-fit:contain;}',
     '.vr-brand b{display:block;font-size:15px;color:#0b2aa8;}.vr-brand small{display:block;font-size:11px;color:#52514e;}',
-    '.vr-title{text-align:right;}.vr-title h1{margin:0;font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;color:#0b0b0b;}',
+    '.vr-title{text-align:right;}.vr-title h1{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:22px;font-weight:600;color:#0b0b0b;}',
     '.vr-title p{margin:2px 0 0;font-size:12px;color:#52514e;}',
     '.vr-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 6px;}',
     '.vr-kpi{border:1px solid #e6e6e3;border-radius:10px;padding:10px 12px;}',
@@ -846,6 +855,7 @@
 
   function prevRange(r) {
     var a = parseISO(r.desde), z = parseISO(r.hasta);
+    if (expTipo === 'anio') return { desde: (r.anio - 1) + '-01-01', hasta: (r.anio - 1) + '-12-31' };
     if (expTipo === 'mes') { var pa = new Date(a.getFullYear(), a.getMonth() - 1, 1), pz = new Date(a.getFullYear(), a.getMonth(), 0); return { desde: iso(pa), hasta: iso(pz) }; }
     var days = Math.round((z - a) / 864e5) + 1;
     var pz2 = new Date(a); pz2.setDate(a.getDate() - 1);
@@ -908,10 +918,11 @@
   $('vtExpGo').addEventListener('click', function () {
     var r = expRange(), pr = prevRange(r), btn = this;
     btn.disabled = true; btn.textContent = 'Generando…'; $('vtExpError').textContent = '';
-    var q = function (x) { return api('/api/receptionist/pos/ventas?desde=' + x.desde + '&hasta=' + x.hasta + '&q=&estado='); };
+    // todo=1: un año puede pasar de 1,000 ventas (el tope de la tabla).
+    var q = function (x) { return api('/api/receptionist/pos/ventas?desde=' + x.desde + '&hasta=' + x.hasta + '&q=&estado=&todo=1'); };
     var qm = api('/api/receptionist/pos/ventas/por-material?desde=' + r.desde + '&hasta=' + r.hasta).then(function (d) { return d.items || []; }).catch(function () { return null; });
     Promise.all([q(r), q(pr).catch(function () { return null; }), qm]).then(function (res) {
-      var name = 'Ventas ' + (window.MARCA || 'Tu Óptica') + ' ' + (expTipo === 'mes' ? r.sub : r.desde === r.hasta ? r.desde : r.desde + ' a ' + r.hasta) + '.pdf';
+      var name = 'Ventas ' + (window.MARCA || 'Tu Óptica') + ' ' + (expTipo === 'mes' ? r.sub : expTipo === 'anio' ? String(r.anio) : r.desde === r.hasta ? r.desde : r.desde + ' a ' + r.hasta) + '.pdf';
       return makePdf(reportHTML(r, res[0], res[1], res[2]), name);
     }).then(function () { closeExp(); })
       .catch(function (err) { $('vtExpError').textContent = err.message || 'No se pudo generar el PDF.'; })

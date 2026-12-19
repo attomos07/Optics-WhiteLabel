@@ -87,7 +87,7 @@
       .then(function (d) {
         if (my !== reqId) return;
         products = (d.items || []).map(function (p) {
-          return { id: p.id, clave: p.clave || '', descripcion: p.descripcion || '', precio_venta: Number(p.precio_venta) || 0, cantidad_actual: Number(p.cantidad_actual) || 0, servicio: !!p.servicio, foto: p.foto || '', promo: Math.max(0, Math.min(100, Number(p.promo_pct) || 0)) };
+          return { id: p.id, clave: p.clave || '', descripcion: p.descripcion || '', precio_venta: Number(p.precio_venta) || 0, cantidad_actual: Number(p.cantidad_actual) || 0, servicio: !!p.servicio, armazon: !!p.armazon, foto: p.foto || '', promo: Math.max(0, Math.min(100, Number(p.promo_pct) || 0)) };
         });
         renderProducts();
       })
@@ -125,7 +125,8 @@
   /* =======================================================
      VENTA (carrito)
      ======================================================= */
-  var lines = [];          // { id, clave, descripcion, precio, cantidad, descuento, stock }
+  var lines = [];          // { id, clave, descripcion, precio, cantidad, descuento, stock, armazon, express }
+  var BOLT = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z"/></svg>';
   var linesEl = $('posLines');
   var lastAddedId = null;
 
@@ -144,7 +145,7 @@
       l.cantidad += 1;
     } else {
       // Si el artículo está en promoción (Inventario), el descuento ya va puesto.
-      lines.push({ id: p.id, clave: p.clave, descripcion: p.descripcion, precio: p.precio_venta, cantidad: 1, descuento: p.promo || 0, stock: avail(p), servicio: !!p.servicio });
+      lines.push({ id: p.id, clave: p.clave, descripcion: p.descripcion, precio: p.precio_venta, cantidad: 1, descuento: p.promo || 0, stock: avail(p), servicio: !!p.servicio, armazon: !!p.armazon, express: false });
     }
     lastAddedId = p.id;
     renderCart();
@@ -153,7 +154,7 @@
 
   function renderCart() {
     linesEl.innerHTML = lines.map(function (l) {
-      return '<div class="pos-line' + (l.id === lastAddedId ? ' is-new' : '') + '" data-id="' + l.id + '">' +
+      return '<div class="pos-line' + (l.id === lastAddedId ? ' is-new' : '') + (l.express ? ' is-express' : '') + '" data-id="' + l.id + '">' +
         '<div class="pos-line-top">' +
           '<div class="pos-line-name">' + (l.clave ? '<small>' + esc(l.clave) + '</small>' : '') + '<span>' + esc(l.descripcion) + '</span></div>' +
           '<button type="button" class="pos-line-del" data-act="del" aria-label="Quitar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
@@ -168,6 +169,14 @@
           '<label class="pos-line-disc" title="Descuento %"><input type="number" min="0" max="100" step="1" value="' + (l.descuento || '') + '" placeholder="0" data-act="disc"><span>%</span></label>' +
           '<strong class="pos-line-total">' + mxn.format(lineImporte(l)) + '</strong>' +
         '</div>' +
+        // Lente express: solo en armazones / lentes (trabajo de laboratorio).
+        // El optometrista lo ve como urgente y el laboratorio con «Express».
+        (l.armazon ? '<label class="pos-line-express" title="Le llega urgente al optometrista y al laboratorio con la etiqueta Express">' +
+          '<input type="checkbox" data-act="express"' + (l.express ? ' checked' : '') + '>' +
+          '<span class="pos-express-track"></span>' +
+          '<span class="pos-express-txt">' + BOLT + 'Lente express</span>' +
+          '<small>Urgente</small>' +
+        '</label>' : '') +
       '</div>';
     }).join('');
     lastAddedId = null;
@@ -211,6 +220,16 @@
       if (!(q > 0)) q = 1;
       if (q > l.stock) { q = l.stock; toast('Solo hay ' + l.stock + ' en existencia.'); }
       l.cantidad = q;
+    }
+    if (inp.getAttribute('data-act') === 'express') {
+      // Sin volver a pintar el carrito, para que el switch se deslice suave
+      // y se vea la animación amarilla al prenderlo.
+      l.express = inp.checked;
+      var row = inp.closest('.pos-line');
+      row.classList.toggle('is-express', l.express);
+      row.classList.remove('express-pop');
+      if (l.express) { void row.offsetWidth; row.classList.add('express-pop'); }
+      return;
     }
     if (inp.getAttribute('data-act') === 'disc') {
       var d = parseFloat(inp.value);
@@ -870,7 +889,8 @@
     else if (v.credito > 0 && !client) err = 'Para dejar algo a crédito elige un cliente.';
     else if (v.credito > 0 && v.credito > disp) err = 'Le quedan ' + mxn.format(Math.max(0, disp)) + ' de crédito disponible a ' + client.nombre + ' (límite ' + mxn.format(client.limite) + ').';
     $('payError').textContent = err;
-    $('payAccept').disabled = saving || !!err || falta > 0 || payTotal <= 0;
+    // Total en $0 (servicio gratis o cortesía): se registra sin pedir pago.
+    $('payAccept').disabled = saving || !!err || falta > 0 || payTotal < 0;
 
     var showBox = v.credito > 0 && !!client;
     $('payCreditBox').hidden = !showBox;
@@ -912,6 +932,12 @@
     closeDrop();
     payTotal = totals().total;
     $('payTotal').textContent = mxn.format(payTotal);
+    // Venta en $0: no hay nada que cobrar; los campos de pago se apagan.
+    var gratis = round2(payTotal) === 0;
+    $('payFreeNote').hidden = !gratis;
+    $('payMethods').classList.toggle('is-off', gratis);
+    payInputs.forEach(function (i) { i.disabled = gratis || (i.getAttribute('data-pay') === 'credito' && !client); });
+    $('payRestBtn').parentNode.hidden = gratis;
     $('payLetras').textContent = T ? '(' + T.numeroALetras(payTotal).replace('M.N.', 'MXN') + ')' : '';
     payInputs.forEach(function (i) { i.value = ''; });
     $('payRef').value = '';
@@ -921,7 +947,7 @@
     }
     var credRow = $('payCreditRow');
     credRow.classList.toggle('is-disabled', !client);
-    credRow.querySelector('input').disabled = !client;
+    credRow.querySelector('input').disabled = !client || gratis;
     credRow.title = client ? 'Lo que el cliente queda a deber (lo paga después, p. ej. al recoger sus lentes)' : 'Elige un cliente para dejar algo a crédito';
     var warn = $('payDebtWarn');
     warn.hidden = !(client && client.saldo > 0);
@@ -933,7 +959,7 @@
     }
     lastMethod = 'efectivo';
     saving = false;
-    $('payAccept').textContent = 'Aceptar';
+    $('payAccept').textContent = round2(payTotal) === 0 ? 'Registrar sin cobro' : 'Aceptar';
     syncPay();
     openModal(payModal);
     setTimeout(function () { payModal.querySelector('[data-pay="efectivo"]').focus(); }, 80);
@@ -954,7 +980,7 @@
       body: {
         client_id: saleClient ? saleClient.id : 0,
         cita_id: saleCita ? saleCita.id : 0,
-        productos: lines.map(function (l) { return { inventory_id: l.id, cantidad: l.cantidad, descuento: l.descuento || 0 }; }),
+        productos: lines.map(function (l) { return { inventory_id: l.id, cantidad: l.cantidad, descuento: l.descuento || 0, express: !!(l.armazon && l.express) }; }),
         pagos: s.v,
         referencia: $('payRef').value.trim(),
         // Propina (aparte del total; la de efectivo no entra al corte de caja).
@@ -969,7 +995,7 @@
         caja: 'Caja 1',
         cliente: v.cliente || '',
         cajero: v.cajero || cajero,
-        productos: (v.productos || []).map(function (p) { return { descripcion: p.descripcion, cantidad: p.cantidad, precio: p.precio, descuento: p.descuento || 0, rastreo: p.rastreo || [] }; }),
+        productos: (v.productos || []).map(function (p) { return { descripcion: p.descripcion, cantidad: p.cantidad, precio: p.precio, descuento: p.descuento || 0, rastreo: p.rastreo || [], express: !!p.express }; }),
         pedido: v.pedido && v.pedido.code ? v.pedido.code : '',
         pagos: v.pagos,
         cambio: v.cambio,
@@ -985,7 +1011,8 @@
         (v.cambio > 0 ? ' · Cambio <strong>' + mxn.format(v.cambio) + '</strong>' : '') +
         (saleClient ? '<br>' + esc(saleClient.nombre) : '') +
         (d.cita_id ? '<br><span class="pos-done-cita">En Citas quedó: asistió y compró.</span>' : '') +
-        (v.pedido && v.pedido.code ? '<br>Clave de rastreo <strong>' + esc(v.pedido.code) + '</strong>' : '');
+        (v.pedido && v.pedido.code ? '<br>Clave de rastreo <strong>' + esc(v.pedido.code) + '</strong>' : '') +
+        ((v.productos || []).some(function (p) { return p.express; }) ? '<br><span class="pos-done-express">' + BOLT + 'Lente express: le llegó como urgente al optometrista.</span>' : '');
       var cr = v.pagos && v.pagos.credito > 0;
       $('posDoneCredit').hidden = !cr;
       $('posDoneCredits').hidden = !cr;
@@ -997,7 +1024,7 @@
       refreshClient();
     }).catch(function (err) {
       saving = false;
-      $('payAccept').textContent = 'Aceptar';
+      $('payAccept').textContent = round2(payTotal) === 0 ? 'Registrar sin cobro' : 'Aceptar';
       $('payError').textContent = err.message;
       syncPay();
       $('payError').textContent = err.message;
@@ -1036,7 +1063,7 @@
           caja: 'Caja 1',
           cliente: v.cliente,
           cajero: v.cajero || cajero,
-          productos: (v.productos || []).map(function (p) { return { descripcion: p.descripcion, cantidad: p.cantidad, precio: p.precio, descuento: p.descuento || 0, rastreo: p.rastreo || [] }; }),
+          productos: (v.productos || []).map(function (p) { return { descripcion: p.descripcion, cantidad: p.cantidad, precio: p.precio, descuento: p.descuento || 0, rastreo: p.rastreo || [], express: !!p.express }; }),
           pedido: v.pedido_code || '',
           pagos: { efectivo: v.efectivo_recibido, tarjeta: v.tarjeta, transferencia: v.transferencia, vales: v.vales, cheque: v.cheque, credito: v.credito },
           cambio: v.cambio,

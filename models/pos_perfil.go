@@ -28,14 +28,15 @@ type PosCitaHoy struct {
 	Nacimiento string `json:"nacimiento"`
 	Status     string `json:"status"`
 	Compro     bool   `json:"compro"`
-	ClientID   int64  `json:"client_id,omitempty"` // cliente del Punto de venta con ese celular o nombre
+	ClientID   int64  `json:"client_id,omitempty"` // cliente ligado a la cita (o, si no, el de ese celular o nombre)
+	Ligada     bool   `json:"ligada,omitempty"`    // true = recepción ya ligó la cita a ese cliente
 }
 
 // ListPosCitasHoy: las citas de hoy (sin las canceladas), por hora.
 func ListPosCitasHoy() ([]PosCitaHoy, error) {
 	rows, err := db.DB.Query(`SELECT a.id, COALESCE(a.appt_time, ''), TRIM(CONCAT(a.nombre, ' ', COALESCE(a.apellido, ''))),
 			COALESCE(a.celular, ''), COALESCE(a.correo, ''), COALESCE(a.fecha_nacimiento, ''), a.status,
-			COALESCE(f.compro, 0)
+			COALESCE(f.compro, 0), COALESCE(a.client_id, 0)
 		FROM appointments a
 		LEFT JOIN appointment_followups f ON f.appointment_id = a.id
 		WHERE a.appt_date = ? AND a.status <> 'cancelada'
@@ -47,7 +48,7 @@ func ListPosCitasHoy() ([]PosCitaHoy, error) {
 	out := []PosCitaHoy{}
 	for rows.Next() {
 		var c PosCitaHoy
-		if err := rows.Scan(&c.ID, &c.Hora, &c.Nombre, &c.Celular, &c.Correo, &c.Nacimiento, &c.Status, &c.Compro); err != nil {
+		if err := rows.Scan(&c.ID, &c.Hora, &c.Nombre, &c.Celular, &c.Correo, &c.Nacimiento, &c.Status, &c.Compro, &c.ClientID); err != nil {
 			return nil, err
 		}
 		if len(c.Hora) > 5 {
@@ -64,7 +65,14 @@ func ListPosCitasHoy() ([]PosCitaHoy, error) {
 	}
 	rows.Close()
 	for i := range out {
-		out[i].ClientID = findPosClientFor(out[i].Nombre, out[i].Celular)
+		if out[i].ClientID > 0 {
+			out[i].Ligada = true
+			continue
+		}
+		// Sin ligar: solo se asume el cliente si coinciden celular Y nombre
+		// (en una familia varios comparten celular). Lo demás lo liga
+		// recepción desde el modal de la cita.
+		out[i].ClientID = mismoCliente(out[i].Nombre, out[i].Celular)
 	}
 	return out, nil
 }
@@ -110,17 +118,17 @@ func firstWord(s string) string {
 // había).
 func MarkCitaCompro(saleID, citaID, clientID int64, by string) int64 {
 	if citaID <= 0 && clientID > 0 {
-		var nombre, celular string
-		if db.DB.QueryRow(`SELECT nombre, celular FROM pos_clients WHERE id = ?`, clientID).Scan(&nombre, &celular) != nil {
-			return 0
-		}
+		// La cita de hoy de ESTE cliente: la que está ligada a él o, si no
+		// está ligada, la que coincide en celular Y nombre (igual que la
+		// lista "Citas de hoy" del POS). Antes bastaba el celular o el
+		// nombre, y en una familia que comparte celular se marcaba la cita
+		// de otra persona.
 		citas, err := ListPosCitasHoy()
 		if err != nil {
 			return 0
 		}
-		cel, want := last10(celular), NormalizePatientName(nombre)
 		for _, c := range citas {
-			if (len(cel) == 10 && c.Celular == cel) || (want != "" && NormalizePatientName(c.Nombre) == want) {
+			if c.ClientID == clientID {
 				citaID = c.ID
 				break
 			}
@@ -146,6 +154,10 @@ func MarkCitaCompro(saleID, citaID, clientID int64, by string) int64 {
 	}
 	if saleID > 0 {
 		_, _ = db.DB.Exec(`UPDATE pos_sales SET cita_id = ? WHERE id = ?`, citaID, saleID)
+	}
+	// Si la cita no estaba ligada a un cliente, queda ligada al que compró.
+	if clientID > 0 {
+		_, _ = db.DB.Exec(`UPDATE appointments SET client_id = ? WHERE id = ? AND client_id IS NULL`, clientID, citaID)
 	}
 	return citaID
 }
