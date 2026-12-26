@@ -185,7 +185,7 @@
           (a.foto ? '<img class="inv-thumb" src="' + esc(a.foto) + '" alt="" loading="lazy">' : '<span class="inv-thumb is-empty" aria-hidden="true"></span>') +
           '<div><span class="inv-clave">' + esc(a.clave || '—') + '</span>' +
           '<strong>' + esc(a.descripcion) + '</strong></div></div></td>' +
-        '<td class="c-dep"><span>' + esc(a.categoria || 'Sin categoría') + '</span></td>' +
+        '<td class="c-dep">' + esc(a.categoria || 'Sin categoría') + '</td>' +
         '<td class="num a-exist">' + existCell(a) + '</td>' +
         '<td class="num inv-price a-price">' + mxn.format(a.precio_1) + (a.promo_pct > 0 ? '<small class="inv-promo-tag">−' + I.round2(a.promo_pct) + ' %</small>' : '') + '</td>' +
       '</tr>';
@@ -433,11 +433,19 @@
         '<i style="background:' + esc(c.hex) + '"></i><span>' + esc(c.nombre) + '</span>' + (on ? '<b>✓</b>' : '') + '</button>';
     }).join('');
   }
+  // Mica: categoría de micas (Inventario › Categorías → "Micas · express").
+  // No lleva datos de armazón; el servicio express se elige en el Punto de
+  // venta (precio: botón Express de arriba).
+  function esMica() { return !$('aServicio').checked && cats.some(function (c) { return String(c.id) === String(formCat) && c.permite_express; }); }
   function syncLC() {
-    var s = $('aServicio').checked, on = esLC() && !s, acc = accCfg();
+    var mica = esMica();
+    var s = $('aServicio').checked, on = esLC() && !s && !mica, acc = mica ? null : accCfg();
     $('aLC').hidden = !on;
     // Accesorio: del bloque de armazón solo color y/o material.
-    $('aArmazon').hidden = s || on || (!!acc && !acc.color && !acc.material);
+    $('aArmazon').hidden = s || on || mica || (!!acc && !acc.color && !acc.material);
+    // Una mica no es armazón: su clave se escribe a mano.
+    if (mica && claveAuto) claveAuto = false;
+    if (mica) updateClave();
     $('aArmazon').classList.toggle('is-acc', !!acc);
     $('aArmCol').hidden = !!acc;
     $('aColorField').hidden = !!acc && !acc.color;
@@ -791,10 +799,14 @@
     input.classList.toggle('is-auto', claveAuto);
     $('aClaveHelp').classList.toggle('is-manual', !claveAuto);
     if (!claveAuto) {
+      // Lo que quedó a medias de la clave automática (…-MIC-…-…) se borra.
+      if (input.value.indexOf('…') >= 0) input.value = '';
       input.classList.remove('is-partial');
-      input.placeholder = 'Ej. AC13';
-      box.innerHTML = '<p class="inv-hint">Ahora la clave se escribe a mano (estuches, líquidos, servicios…).</p>';
-      $('aClaveMode').innerHTML = $('aServicio').checked ? '' : '<button type="button" class="inv-clave-mode" data-clave-mode="auto">Es un armazón: armar la clave sola</button>';
+      var mica = esMica();
+      input.placeholder = mica ? 'Ej. MIC-MONO-156' : 'Ej. AC13';
+      box.innerHTML = '<p class="inv-hint">' + (mica ? 'Las micas no son armazón: su clave se escribe a mano.' : 'Ahora la clave se escribe a mano (estuches, líquidos, servicios…).') + '</p>';
+      // A una mica no se le ofrece armar la clave de armazón.
+      $('aClaveMode').innerHTML = $('aServicio').checked || mica ? '' : '<button type="button" class="inv-clave-mode" data-clave-mode="auto">Es un armazón: armar la clave sola</button>';
       return;
     }
     var p = claveParts();
@@ -1063,7 +1075,9 @@
   ['aClave'].forEach(function (id) {
     $(id).addEventListener('input', function () {
       var pos = this.selectionStart;
-      this.value = this.value.toUpperCase().replace(/\s/g, '-').replace(/[^A-Z0-9./-]/g, '');
+      // Sin acentos (MICA ÓPTICA → MICA-OPTICA) y sin guiones/puntos al inicio.
+      this.value = this.value.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s/g, '-').replace(/[^A-Z0-9./-]/g, '').replace(/^[./-]+/, '');
       try { this.setSelectionRange(pos, pos); } catch (e) {}
     });
   });
@@ -1399,6 +1413,11 @@
       body.mica_tipo = ''; body.materiales = [];
       if (body.lc_cilindro > 0) body.lc_cilindro = -body.lc_cilindro;
     }
+    // Una mica (vidrio graduado) no es armazón: sin tipo, color ni material.
+    if (esMica()) {
+      body.tipo_armazon = ''; body.color_principal = ''; body.colores_extra = [];
+      body.mica_tipo = ''; body.materiales = []; body.contenido_ml = null;
+    }
     // Un servicio no es armazón: no se guardan tipo, mica, color ni material.
     if (body.servicio) {
       body.tipo_armazon = ''; body.color_principal = ''; body.colores_extra = [];
@@ -1412,6 +1431,8 @@
     function bad(msg, tab, field) { err.textContent = msg; setTab(tab); if (field) setTimeout(function () { $(field).focus(); }, 60); }
     if (claveAuto && !body.clave) return bad('Para armar la clave falta: ' + missingClave().join(', ') + '.', 'general', missingClave().length === 1 && !$('aModelo').value ? 'aModelo' : null);
     if (!body.clave) return bad('Escribe la clave del artículo.', 'general', 'aClave');
+    // Misma regla que el servidor: letras/números al inicio; luego también - . /
+    if (body.clave.length > 60 || !/^[A-Z0-9][A-Z0-9./-]*$/.test(body.clave)) return bad('La clave solo puede llevar letras, números, guiones (-), puntos (.) y diagonales (/), y debe empezar con letra o número (máximo 60).', 'general', claveAuto ? null : 'aClave');
     if (!body.descripcion) return bad('Escribe la descripción del artículo.', 'general', 'aDesc');
     if (acc && acc.ml && body.contenido_ml != null && (isNaN(body.contenido_ml) || body.contenido_ml <= 0 || body.contenido_ml > 10000)) return bad('El contenido va de 1 a 10,000 ml.', 'general', 'aML');
     if (isLC) {
@@ -1458,6 +1479,8 @@
       });
     }).catch(function (e2) {
       err.textContent = e2.message;
+      // Si el error es de la clave o la descripción, se regresa a General.
+      if (/clave|descripci/i.test(e2.message)) { setTab('general'); setTimeout(function () { var c = $(/descripci/i.test(e2.message) ? 'aDesc' : 'aClave'); if (c && !c.readOnly) c.focus(); }, 60); }
     }).finally(function () {
       btn.disabled = false; syncSaveBtn();
     });
@@ -1634,9 +1657,12 @@
   function syncDelSel() {
     if (!canBulk) return;
     var ids = delSelIds();
+    // Eliminar: solo el admin (el botón solo existe para él).
     var btn = $('artDelSel');
-    btn.hidden = !ids.length;
-    btn.lastChild.textContent = ids.length === 1 ? 'Eliminar 1 seleccionado' : 'Eliminar ' + I.num(ids.length) + ' seleccionados';
+    if (btn) {
+      btn.hidden = !ids.length;
+      btn.lastChild.textContent = ids.length === 1 ? 'Eliminar 1 seleccionado' : 'Eliminar ' + I.num(ids.length) + ' seleccionados';
+    }
     var all = $('artSelAll');
     var inList = filtered.filter(function (a) { return delSel[a.id]; }).length;
     all.checked = filtered.length > 0 && inList === filtered.length;
@@ -1650,7 +1676,7 @@
       render();
     });
     var artDelModal = $('artDelModal');
-    $('artDelSel').addEventListener('click', function () {
+    if ($('artDelSel')) $('artDelSel').addEventListener('click', function () {
       var list = delSelIds().map(function (id) { return byId[id]; });
       if (!list.length) return;
       var conExist = list.filter(function (a) { return !a.servicio && a.existencia > 0; });
@@ -1668,7 +1694,7 @@
       $('artDelOk').textContent = list.length === 1 ? 'Sí, eliminar' : 'Sí, eliminar ' + I.num(list.length);
       I.openModal(artDelModal);
     });
-    $('artDelOk').addEventListener('click', function () {
+    if ($('artDelOk')) $('artDelOk').addEventListener('click', function () {
       var ids = delSelIds(), btn = this;
       if (!ids.length) return;
       btn.disabled = true;
@@ -2132,6 +2158,55 @@
   } catch (e) {}
   load(false);
   loadArmazonData();
+
+  /* ---------- Servicio express de micas (admin e inventario) ----------
+     Un solo precio por mica. Se apaga cuando no hay material; en el Punto
+     de venta las micas muestran el toggle ⚡ Servicio express. */
+  (function () {
+    var btn = $('tbExpress'), ov = $('expModal');
+    if (!btn || !ov) return;
+    var badge = $('tbExpressVal'), inp = $('expPrecio'), on = $('expOn'), set = $('expSet');
+    var cfg = { activo: false, precio: 0 };
+    function pintaBadge() {
+      badge.textContent = cfg.activo ? mxn.format(cfg.precio) : (cfg.precio > 0 ? 'Apagado' : 'Sin precio');
+      badge.classList.toggle('is-off', !cfg.activo);
+      btn.classList.toggle('is-on', cfg.activo);
+    }
+    function valor() { var v = parseFloat(inp.value); return isFinite(v) && v > 0 ? I.round2(v) : 0; }
+    function sync() {
+      set.classList.toggle('is-off', !on.checked);
+      var v = valor();
+      $('expIntro').innerHTML = on.checked
+        ? 'En el Punto de venta, cada <b>mica</b> (categorías con <i>Micas · express</i>) muestra el toggle <b>Servicio express</b>. Al prenderlo se cobra aparte y el pedido sale <b>urgente</b> al optometrista y con <b>Express</b> en el laboratorio.'
+        : 'Con el servicio apagado, el Punto de venta no ofrece express en las micas (por ejemplo, si no hay material).';
+      $('expExample').innerHTML = on.checked
+        ? (v > 0 ? 'Ejemplo: un par de micas express = 2 × ' + mxn.format(v) + ' = <b>' + mxn.format(I.round2(v * 2)) + '</b> además del precio de las micas.' : 'Escribe el precio del servicio por mica.')
+        : '';
+    }
+    I.api('/api/inventario/express').then(function (d) { cfg = d; pintaBadge(); }).catch(function () {});
+    btn.addEventListener('click', function () {
+      on.checked = cfg.activo;
+      inp.value = cfg.precio > 0 ? cfg.precio.toFixed(2) : '';
+      $('expError').textContent = '';
+      sync();
+      I.openModal(ov);
+      if (!cfg.precio) setTimeout(function () { inp.focus(); }, 60);
+    });
+    on.addEventListener('change', function () { sync(); if (on.checked && !valor()) inp.focus(); });
+    inp.addEventListener('input', sync);
+    $('expSave').addEventListener('click', function () {
+      var v = valor();
+      if (on.checked && !v) { $('expError').textContent = 'Escribe el precio del servicio express.'; inp.focus(); return; }
+      var sb = this; sb.disabled = true;
+      I.api('/api/inventario/express', { method: 'PUT', body: { activo: on.checked, precio: v } }).then(function (d) {
+        cfg = d;
+        pintaBadge();
+        I.closeModal(ov);
+        I.toast(cfg.activo ? 'Servicio express: ' + mxn.format(cfg.precio) + ' por mica.' : 'Servicio express apagado.');
+      }).catch(function (er) { $('expError').textContent = er.message; })
+        .finally(function () { sb.disabled = false; });
+    });
+  })();
 
   /* ---------- Límite de piezas (solo admin) ---------- */
   (function () {

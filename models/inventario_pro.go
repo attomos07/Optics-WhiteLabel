@@ -1025,6 +1025,9 @@ type InvCategoria struct {
 	Nombre         string  `json:"nombre"`
 	Comision       float64 `json:"comision"`
 	Articulos      int     `json:"articulos"`
+	// PermiteExpress: es categoría de micas (ver MicaCatSQL): en el Punto
+	// de venta sus artículos pueden llevar el servicio express.
+	PermiteExpress bool `json:"permite_express"`
 }
 
 type InvDepartamento struct {
@@ -1062,7 +1065,7 @@ func ListInvDepartamentos() ([]InvDepartamento, error) {
 
 	crows, err := db.DB.Query(`
 		SELECT c.id, c.departamento_id, c.nombre, c.comision,
-		       (SELECT COUNT(*) FROM inventory_items i WHERE i.categoria_id = c.id)
+		       (SELECT COUNT(*) FROM inventory_items i WHERE i.categoria_id = c.id), ` + MicaCatSQL("c") + `
 		FROM inv_categorias c ORDER BY c.nombre`)
 	if err != nil {
 		return nil, err
@@ -1070,7 +1073,7 @@ func ListInvDepartamentos() ([]InvDepartamento, error) {
 	defer crows.Close()
 	for crows.Next() {
 		var c InvCategoria
-		if err := crows.Scan(&c.ID, &c.DepartamentoID, &c.Nombre, &c.Comision, &c.Articulos); err != nil {
+		if err := crows.Scan(&c.ID, &c.DepartamentoID, &c.Nombre, &c.Comision, &c.Articulos, &c.PermiteExpress); err != nil {
 			return nil, err
 		}
 		if i, ok := idx[c.DepartamentoID]; ok {
@@ -1203,7 +1206,7 @@ func invCatNombreUsado(nombre string, exceptID int64) (bool, error) {
 func ListInvCategorias() ([]InvCategoria, error) {
 	rows, err := db.DB.Query(`
 		SELECT c.id, c.departamento_id, c.nombre, c.comision,
-		       (SELECT COUNT(*) FROM inventory_items i WHERE i.categoria_id = c.id)
+		       (SELECT COUNT(*) FROM inventory_items i WHERE i.categoria_id = c.id), ` + MicaCatSQL("c") + `
 		FROM inv_categorias c ORDER BY c.nombre, c.id`)
 	if err != nil {
 		return nil, err
@@ -1212,7 +1215,7 @@ func ListInvCategorias() ([]InvCategoria, error) {
 	out := []InvCategoria{}
 	for rows.Next() {
 		var c InvCategoria
-		if err := rows.Scan(&c.ID, &c.DepartamentoID, &c.Nombre, &c.Comision, &c.Articulos); err != nil {
+		if err := rows.Scan(&c.ID, &c.DepartamentoID, &c.Nombre, &c.Comision, &c.Articulos, &c.PermiteExpress); err != nil {
 			return nil, err
 		}
 		out = append(out, c)

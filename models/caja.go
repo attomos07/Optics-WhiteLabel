@@ -63,6 +63,7 @@ var (
 	ErrCajaMovNotFound  = errors.New("no existe ese movimiento")
 	ErrCajaMovCancelado = errors.New("ese movimiento ya estaba cancelado")
 	ErrCajaSinPropinas  = errors.New("no hay propinas pendientes de corte")
+	ErrCajaNoUltimo     = errors.New("solo se puede eliminar el último corte de la caja")
 )
 
 // CajaMontos — un importe por forma de pago.
@@ -289,13 +290,25 @@ func scanCajaCorte(sc interface{ Scan(...interface{}) error }, withReport bool) 
 
 /* ---------------- cálculo del reporte ---------------- */
 
-// cajaVentana — desde (exclusivo) del corte que sigue.
-func cajaVentana(last *CajaCorte) string {
+// cajaVentana — desde (exclusivo) del corte que sigue: el último corte o,
+// si el admin eliminó un corte (de prueba), la hora hasta la que llegaba
+// ese corte (lo de ese periodo no se vuelve a contar). Sin cortes: hoy a
+// las 00:00.
+func cajaVentana(caja string, last *CajaCorte) string {
+	ini := CajaConfigGet(cajaInicioKey(caja))
 	if last != nil {
+		if ini > last.Hasta {
+			return ini
+		}
 		return last.Hasta
+	}
+	if ini != "" {
+		return ini
 	}
 	return time.Now().In(posLoc).Format("2006-01-02") + " 00:00:00"
 }
+
+func cajaInicioKey(caja string) string { return "inicio:" + caja }
 
 // CajaEstado — lo que lleva la caja desde el último corte hasta ahora.
 func CajaEstado(caja string) (*CajaReporte, *CajaCorte, error) {
@@ -313,7 +326,7 @@ type cajaQuerier interface {
 }
 
 func buildCajaReporte(q cajaQuerier, caja string, last *CajaCorte, hasta string) (*CajaReporte, error) {
-	desde := cajaVentana(last)
+	desde := cajaVentana(caja, last)
 	r := &CajaReporte{Caja: caja, Desde: desde, Hasta: hasta, Movimientos: []CajaMov{}}
 	ord := 0
 	add := func(m CajaMov) {
@@ -725,12 +738,7 @@ func SaveCajaCorte(caja, usuario string, contado, retiro CajaMontos) (*CajaCorte
 	c.TContado, c.TCalculado, c.TRetirado = contado.Total(), rep.Calculado.Total(), retiro.Total()
 	c.TDif = round2(c.TContado - c.TCalculado)
 	raw, _ := json.Marshal(rep)
-	var desdeArg interface{}
-	if last != nil {
-		desdeArg = last.Hasta
-	} else {
-		desdeArg = rep.Desde
-	}
+	desdeArg := rep.Desde
 	res, err := db.DB.Exec(`INSERT INTO caja_cortes (caja, usuario, desde, hasta,
 			contado_efectivo, contado_cheque, contado_vales, contado_tarjeta, contado_transferencia,
 			calculado_efectivo, calculado_cheque, calculado_vales, calculado_tarjeta, calculado_transferencia,
@@ -747,6 +755,36 @@ func SaveCajaCorte(caja, usuario string, contado, retiro CajaMontos) (*CajaCorte
 	}
 	c.ID, _ = res.LastInsertId()
 	c.Fecha = strings.Replace(hasta, " ", "T", 1)
+	return c, nil
+}
+
+// DeleteCajaCorte — el admin borra un corte (p. ej. uno de prueba). Solo el
+// último de su caja, para no romper la cadena de fondos. Lo que se quedó
+// en caja en ese corte ya no entra como fondo, y el periodo que abarcaba
+// no se vuelve a contar: el siguiente corte empieza donde terminaba éste.
+func DeleteCajaCorte(id int64) (*CajaCorte, error) {
+	_, soltar := cajaCerrar()
+	defer soltar()
+	c, err := GetCajaCorte(id)
+	if err != nil {
+		return nil, err
+	}
+	last, err := LastCajaCorte(c.Caja)
+	if err != nil {
+		return nil, err
+	}
+	if last == nil || last.ID != c.ID {
+		return nil, ErrCajaNoUltimo
+	}
+	ini := CajaConfigGet(cajaInicioKey(c.Caja))
+	if c.Hasta > ini {
+		if err := CajaConfigSet(cajaInicioKey(c.Caja), c.Hasta); err != nil {
+			return nil, err
+		}
+	}
+	if _, err := db.DB.Exec("DELETE FROM caja_cortes WHERE id = ?", id); err != nil {
+		return nil, err
+	}
 	return c, nil
 }
 
@@ -856,13 +894,17 @@ func ListCajaMovimientos(caja, desde, hasta string) ([]CajaMovimiento, error) {
 	}
 	defer rows.Close()
 	last, _ := LastCajaCorte(caja)
+	cerrado := ""
+	if last != nil || CajaConfigGet(cajaInicioKey(caja)) != "" {
+		cerrado = cajaVentana(caja, last)
+	}
 	out := []CajaMovimiento{}
 	for rows.Next() {
 		m, err := scanCajaMov(rows)
 		if err != nil {
 			return nil, err
 		}
-		m.EnCorte = last != nil && m.Fecha <= last.Hasta
+		m.EnCorte = cerrado != "" && m.Fecha <= cerrado
 		out = append(out, m)
 	}
 	return out, rows.Err()

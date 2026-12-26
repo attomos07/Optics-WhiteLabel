@@ -100,10 +100,10 @@
     });
   });
 
-  function confirmBox(text, yes) {
+  function confirmBox(text, yes, html) {
     return new Promise(function (resolve) {
       var m = $('ccConfirmModal');
-      $('ccConfirmText').textContent = text;
+      if (html) $('ccConfirmText').innerHTML = text; else $('ccConfirmText').textContent = text;
       $('ccConfirmYes').textContent = yes || 'Sí';
       var done = function (v) { $('ccConfirmYes').onclick = $('ccConfirmNo').onclick = null; m._onClose = null; closeModal(m); resolve(v); };
       $('ccConfirmYes').onclick = function () { done(true); };
@@ -355,6 +355,7 @@
     return api(url).then(function (d) {
       sState.list = d.cortes || []; sState.pages = d.paginas || 1; sState.sel = null;
       $('ccSSelect').disabled = true;
+      if ($('ccSDelete')) $('ccSDelete').disabled = true;
       $('ccSPage').textContent = sState.page; $('ccSPages').textContent = sState.pages;
       $('ccSPrev').disabled = sState.page <= 1; $('ccSNext').disabled = sState.page >= sState.pages;
       $('ccSEmpty').hidden = sState.list.length > 0;
@@ -377,9 +378,20 @@
   $('ccSPrev').addEventListener('click', function () { if (sState.page > 1) { sState.page--; loadSearch(); } });
   $('ccSNext').addEventListener('click', function () { if (sState.page < sState.pages) { sState.page++; loadSearch(); } });
   function markSel(tr) {
+    if (tr && !tr.classList.contains('is-selected')) sweepRow(tr);
     $('ccSBody').querySelectorAll('tr').forEach(function (x) { x.classList.toggle('is-selected', x === tr); });
     sState.sel = tr ? Number(tr.getAttribute('data-id')) : null;
     $('ccSSelect').disabled = !sState.sel;
+    if ($('ccSDelete')) $('ccSDelete').disabled = !sState.sel;
+  }
+  // Barrido azul continuo: cada celda arranca cuando el barrido llega a
+  // ella y dura lo que mide (velocidad pareja en toda la fila).
+  function sweepRow(tr) {
+    var total = tr.offsetWidth || 1, dur = 0.42;
+    Array.prototype.forEach.call(tr.children, function (td) {
+      td.style.animationDelay = (td.offsetLeft / total * dur).toFixed(3) + 's';
+      td.style.animationDuration = Math.max(0.04, td.offsetWidth / total * dur).toFixed(3) + 's';
+    });
   }
   $('ccSBody').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-id]'); if (tr) markSel(tr); });
   $('ccSBody').addEventListener('dblclick', function (e) { var tr = e.target.closest('tr[data-id]'); if (tr) { markSel(tr); pickSearch(); } });
@@ -387,10 +399,12 @@
     var tr = e.target.closest('tr[data-id]');
     if (!tr) return;
     if (e.key === 'Enter') { markSel(tr); pickSearch(); }
+    if (e.key === 'Delete' && ADMIN) { markSel(tr); eliminarCorte(sState.sel); e.preventDefault(); }
     if (e.key === 'ArrowDown' && tr.nextElementSibling) { tr.nextElementSibling.focus(); markSel(tr.nextElementSibling); e.preventDefault(); }
     if (e.key === 'ArrowUp' && tr.previousElementSibling) { tr.previousElementSibling.focus(); markSel(tr.previousElementSibling); e.preventDefault(); }
   });
   $('ccSSelect').addEventListener('click', pickSearch);
+  if ($('ccSDelete')) $('ccSDelete').addEventListener('click', function () { eliminarCorte(sState.sel); });
   function pickSearch() {
     if (!sState.sel) return;
     closeModal(searchModal);
@@ -891,6 +905,29 @@
     buscar: openSearch, previa: previa, excel: excel, pdf: pdfDownload, email: email, imprimir: imprimir,
     ticket: function () { printTicket(); }
   };
+  // Solo admin, desde Buscar: borra el último corte de la caja (por
+  // ejemplo, uno de prueba). Lo que se quedó en caja en ese corte ya no
+  // entra como fondo y lo de su periodo no se vuelve a contar.
+  function eliminarCorte(id) {
+    if (!id || !ADMIN) return;
+    api(API + '/cortes/' + id).then(function (d) { confirmarEliminar(d.corte); })
+      .catch(function (err) { toast(err.message, 'error'); });
+  }
+  function confirmarEliminar(c) {
+    var queda = FORMAS.reduce(function (s, f) { return s + Math.max(0, r2((c.contado_fp[f] || 0) - (c.retiro_fp[f] || 0))); }, 0);
+    confirmBox('¿Eliminar el corte del ' + fechaLarga(c.fecha) + ' a las ' + hora12(c.fecha) + ' (' + esc(c.usuario) + ')?<br><br>' +
+      (queda > 0 ? 'Los <b>' + money(queda) + '</b> que quedaron en caja en ese corte ya no se contarán como fondo. ' : '') +
+      'Lo que pasó hasta ese corte no se vuelve a contar: el siguiente corte abarca desde el ' + fechaLarga(c.hasta) + ' a las ' + hora12(c.hasta) + '. Ya no se puede deshacer.',
+      'Sí, eliminar', true).then(function (ok) {
+      if (!ok) return;
+      api(API + '/cortes/' + c.id, { method: 'DELETE' }).then(function () {
+        if (current && current.id === c.id) { current = null; renderExt(); renderDetalle(); syncTools(); }
+        loadSearch();
+        loadEstado();
+        toast('Corte eliminado.');
+      }).catch(function (err) { toast(err.message, 'error'); });
+    });
+  }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]');
     if (b && ACTS[b.getAttribute('data-act')] && !b.disabled) ACTS[b.getAttribute('data-act')]();

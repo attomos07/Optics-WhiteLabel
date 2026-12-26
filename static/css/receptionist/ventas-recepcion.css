@@ -39,6 +39,25 @@ body.dark .vt-stat.is-owes strong{ color:#ffd36e; }
 .vt-seg button:hover{ color:var(--accent); }
 .vt-seg button.is-on{ background:var(--accent); color:#fff; box-shadow:0 6px 16px -4px rgba(0,0,0,.4); }
 .vt-range{ display:flex; gap:10px; flex-wrap:wrap; animation:dayItemIn .25s var(--ease); }
+.vt-mes{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; animation:dayItemIn .25s var(--ease); }
+.vt-mes select{
+  height:38px; padding:0 34px 0 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+  font:inherit; font-size:13.5px; font-weight:700; cursor:pointer; appearance:none; -webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8984' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 12px center; background-size:14px;
+  transition:border-color .2s ease, box-shadow .2s ease;
+}
+.vt-mes select:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-soft); }
+.vt-mes .av-select{ min-width:0; }
+.vt-mes .av-select:nth-of-type(1){ width:150px; }
+.vt-mes .av-select:nth-of-type(2){ width:104px; }
+.vt-mes .av-select-btn{ height:38px; font-size:13.5px; font-weight:700; }
+.vt-mes-step{ width:38px; height:38px; display:grid; place-items:center; border-radius:50%; border:1.5px solid var(--line); background:var(--white); color:var(--ink); cursor:pointer; transition:border-color .2s ease, color .2s ease, transform .15s ease; }
+.vt-mes-step svg{ width:17px; height:17px; }
+.vt-mes-step:hover:not(:disabled){ border-color:var(--accent); color:var(--accent); }
+.vt-mes-step:active:not(:disabled){ transform:scale(.92); }
+.vt-mes-step:disabled{ opacity:.35; cursor:default; }
+body.dark .vt-mes select{ color-scheme:dark; }
 .vt-range label{ display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700; color:var(--muted); }
 .vt-range input{
   padding:9px 12px; border:1px solid var(--line); border-radius:12px; background:var(--white); color:var(--ink);
@@ -133,6 +152,9 @@ body.dark .vt-owes b{ color:#ffd36e; }
   .vt-table-wrap{ max-height:none; }
   .vt-d-head{ grid-template-columns:1fr 1fr; }
   .vt-range input{ font-size:16px; }
+  .vt-mes{ flex-wrap:nowrap; }
+  .vt-mes select{ flex:1 1 0; min-width:0; font-size:16px; }
+  .vt-mes .av-select:nth-of-type(1), .vt-mes .av-select:nth-of-type(2){ flex:1 1 0; width:auto; }
 }
 .vt-rastreo{ display:block; margin-top:2px; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:10.5px; color:var(--muted); word-break:break-word; }
 
@@ -244,7 +266,11 @@ body.dark .vt-export-pick input{ color-scheme:dark; background:rgba(255,255,255,
 .vt-ped-status .av-select{ width:100%; min-width:180px; }
 
 /* Ventas — barra de scroll del panel (delgada, redondeada, del color de las líneas) */
-.vt-table-wrap, .vt-ticket-wrap, .vt-d-table-wrap{ scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
+/* scrollbar-width/color solo en Firefox: en Chrome/Brave ganan sobre
+   ::-webkit-scrollbar y se veía la barra del navegador. */
+@supports not selector(::-webkit-scrollbar){
+  .vt-table-wrap, .vt-ticket-wrap, .vt-d-table-wrap{ scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
+}
 .vt-table-wrap::-webkit-scrollbar, .vt-ticket-wrap::-webkit-scrollbar, .vt-d-table-wrap::-webkit-scrollbar{ width:6px; height:6px; }
 .vt-table-wrap::-webkit-scrollbar-track, .vt-ticket-wrap::-webkit-scrollbar-track, .vt-d-table-wrap::-webkit-scrollbar-track{ background:transparent; }
 .vt-table-wrap::-webkit-scrollbar-thumb, .vt-ticket-wrap::-webkit-scrollbar-thumb, .vt-d-table-wrap::-webkit-scrollbar-thumb{ background:var(--line); border-radius:100px; }
@@ -341,3 +367,23 @@ body.dark .vt-export-pick input{ color-scheme:dark; background:rgba(255,255,255,
 /* Venta en $0 (servicio gratis / cortesía) */
 .vt-d-row.is-free strong{ color:#1f7a45; }
 body.dark .vt-d-row.is-free strong{ color:#7fe0a8; }
+/* =========================================================
+   CELULAR EN HORIZONTAL (iPhone 15 Pro 852×393, 16 Pro 874×402…)
+   ========================================================= */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){
+  .vt-page .admin-header{ align-items:center; margin-bottom:12px; gap:12px; }
+  .vt-page .admin-header h1{ font-size:24px; }
+  .vt-page .admin-header p{ display:none; }
+  /* Las 6 cifras en una sola fila */
+  .vt-stats{ grid-template-columns:repeat(6, minmax(0,1fr)); gap:6px; margin-bottom:12px; }
+  .vt-stat{ padding:9px 10px; }
+  .vt-stat small{ font-size:9.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .vt-stat strong{ font-size:15px; white-space:nowrap; }
+  .vt-panel{ padding:12px 14px; }
+  .vt-page kbd{ display:none; }
+  /* Ventanas: ocupan el alto disponible y su contenido se desliza */
+  .admin-modal-overlay{ padding:8px 12px; }
+  .admin-modal-overlay .admin-modal-card{ max-height:calc(100dvh - 16px); }
+  .admin-modal-overlay .admin-modal-head{ padding:10px 16px; }
+  .admin-modal-overlay .admin-modal-body{ padding:12px 16px 14px; }
+}

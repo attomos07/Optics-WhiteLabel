@@ -1123,8 +1123,8 @@ body.dark .inv-hint-rule{ color:#5fd6a4; }
 body.dark .inv-grp-rule-ico.is-promo{ background:rgba(27,175,122,.16); color:#5fd6a4; }
 
 /* Eliminar varios artículos (solo admin) */
-.inv-table tbody tr.is-marked:not(.is-selected) td{ background:#fdecea; }
-body.dark .inv-table tbody tr.is-marked:not(.is-selected) td{ background:rgba(226,85,74,.12); }
+.inv-table tbody tr.is-marked:not(.is-selected) td{ background:var(--accent-soft); }
+body.dark .inv-table tbody tr.is-marked:not(.is-selected) td{ background:rgba(137,146,255,.12); }
 .inv-del-list{ list-style:none; margin:8px 0 0; padding:0; max-height:220px; overflow:auto; border:1px solid var(--line); border-radius:12px; }
 .inv-del-list li{ padding:7px 11px; font-size:12.5px; color:var(--ink); border-top:1px solid var(--line); }
 .inv-del-list li:first-child{ border-top:0; }
@@ -1529,8 +1529,8 @@ body.dark .inv-chip.t-ticket{ background:rgba(255,255,255,.18); color:#a9b4ff; }
   body.dark .inv-table.is-arts tbody tr.is-selected .inv-exist.is-low{ background:rgba(255,193,7,.16); color:#ffd36e; }
   body.dark .inv-table.is-arts tbody tr.is-selected .inv-exist.is-over{ background:rgba(37,99,235,.22); color:#8fb4ff; }
   .inv-table.is-arts tbody tr.is-selected .inv-thumb{ border-color:var(--line); }
-  .inv-table.is-arts tbody tr.is-marked:not(.is-selected){ background:#fdecea; }
-  body.dark .inv-table.is-arts tbody tr.is-marked:not(.is-selected){ background:rgba(226,85,74,.12); }
+  .inv-table.is-arts tbody tr.is-marked:not(.is-selected){ background:var(--accent-soft); }
+  body.dark .inv-table.is-arts tbody tr.is-marked:not(.is-selected){ background:rgba(137,146,255,.12); }
 }
 
 /* Admin → Inventario en celular: las 4 pestañas en una fila, del mismo ancho */
@@ -1848,3 +1848,35 @@ body.dark .inv-limcfg-example{ background:rgba(255,255,255,.05); }
 .inv-arm > [hidden]{ display:none; }
 .inv-ml-field{ max-width:220px; }
 .staff-form-row:has(> #aMarcaField[hidden]):has(> #aModeloField[hidden]){ display:none; }
+/* ---------- Lente express ---------- */
+/* Switch "Lente express" en Categorías (mismo estilo que el del Punto de venta) */
+.inv-exp-th{ text-align:center !important; white-space:nowrap; }
+.inv-exp-td{ text-align:center; }
+.inv-exp-switch{ display:inline-flex; align-items:center; gap:7px; cursor:pointer; user-select:none; }
+.inv-exp-switch input{ position:absolute; opacity:0; width:1px; height:1px; pointer-events:none; }
+.inv-exp-track{ position:relative; width:32px; height:18px; border-radius:100px; background:var(--line); flex-shrink:0; transition:background-color .3s ease, box-shadow .3s ease; }
+.inv-exp-track::after{ content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .35s cubic-bezier(.34,1.56,.64,1); }
+.inv-exp-switch input:checked + .inv-exp-track{ background:#f59e0b; box-shadow:0 0 0 3px rgba(245,158,11,.18); }
+.inv-exp-switch input:checked + .inv-exp-track::after{ transform:translateX(14px); }
+.inv-exp-switch.is-auto{ cursor:default; }
+.inv-exp-switch.is-auto .inv-exp-txt{ color:#b45309; }
+.inv-exp-switch input:focus-visible + .inv-exp-track{ outline:2px solid #f59e0b; outline-offset:2px; }
+.inv-exp-switch input:disabled + .inv-exp-track{ opacity:.6; }
+.inv-exp-switch.is-auto input:disabled + .inv-exp-track{ opacity:1; }
+.inv-exp-txt{ font-size:12px; font-weight:700; color:var(--muted); min-width:18px; text-align:left; }
+.inv-exp-switch input:checked ~ .inv-exp-txt{ color:#b45309; }
+body.dark .inv-exp-track{ background:rgba(255,255,255,.18); }
+body.dark .inv-exp-switch input:checked ~ .inv-exp-txt{ color:#fbbf24; }
+
+/* Rayo de express (SVG): toma el color del texto */
+.inv-bolt{ width:11px; height:11px; flex-shrink:0; fill:currentColor; vertical-align:-1px; margin-right:3px; }
+/* Botón "⚡ Express" de Artículos: precio del servicio express de micas */
+.inv-tool-exp .inv-bolt{ width:15px; height:15px; margin:0; fill:#f59e0b; }
+.inv-tool-exp.is-on .inv-lim-badge{ background:linear-gradient(135deg, #fbbf24, #f59e0b); color:#451a03; }
+#expTitle{ display:inline-flex; align-items:center; }
+#expTitle .inv-bolt{ width:16px; height:16px; fill:#f59e0b; margin-right:6px; }
+.inv-exp-num{ grid-template-columns:minmax(0, 260px); justify-content:center; }
+.inv-exp-num label{ position:relative; }
+.inv-exp-num input{ padding-left:30px !important; }
+.inv-exp-cur{ font-size:22px; position:absolute; left:16px; top:50%; transform:translateY(-50%); margin-top:-9px; font-weight:800; color:var(--muted); pointer-events:none; }
+#expModal .inv-switch input:checked + span{ background:#f59e0b; }

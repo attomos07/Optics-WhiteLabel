@@ -286,9 +286,14 @@ func ListVentasPendientesOrden() ([]VentaPendienteOrden, error) {
 		if err != nil || cancelada {
 			continue
 		}
+		// Solo si trae algo que trabaja el laboratorio (mica o armazón): una
+		// venta de puros accesorios (fibra, líquido, estuche…) no lleva orden.
+		if !ventaLlevaLab(v.Folio) {
+			continue
+		}
 		v.PedidoID, v.Code, v.Express = o.ID, o.OrderCode, o.Express
 		rows, err := db.DB.Query(`SELECT it.cantidad, it.descripcion FROM pos_sale_items it
-			LEFT JOIN inventory_items inv ON inv.id = it.inventory_id WHERE it.sale_id = ? ORDER BY it.id`, v.Folio)
+			LEFT JOIN inventory_items inv ON inv.id = it.inventory_id WHERE it.sale_id = ? AND it.cargo_express = 0 ORDER BY it.id`, v.Folio)
 		if err == nil {
 			for rows.Next() {
 				var q int
@@ -307,6 +312,58 @@ func ListVentasPendientesOrden() ([]VentaPendienteOrden, error) {
 	// Los express (urgentes) primero; lo demás queda en su orden.
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Express && !out[j].Express })
 	return out, nil
+}
+
+// Accesorios y lentes de contacto: no los trabaja el laboratorio. Son
+// las categorías de accesorios de Inventario › Artículos (articulos.js,
+// CAT_CAMPOS) más palabras con que suelen empezar sus descripciones.
+var labNoTrabajaPrefijos = []string{
+	"ESTUCHE", "LENTE DE CONTACTO", "LENTES DE CONTACTO", "MICROFIBRA", "FIBRA",
+	"LIQUIDO", "LÍQUIDO", "SPRAY", "DESTORNILLADOR", "TOALLITA", "PAÑUELO", "PANUELO",
+	"KIT", "RETENEDOR", "SUJETADOR", "CORDON", "CORDÓN", "CLIP", "PIN ", "PINES",
+	"GUARDA", "PARCHE", "ACCESORIO", "GOTAS",
+}
+
+func labNoTrabajaSQL(col string) string {
+	parts := make([]string, 0, len(labNoTrabajaPrefijos)+1)
+	for _, p := range labNoTrabajaPrefijos {
+		parts = append(parts, "UPPER(TRIM("+col+")) LIKE '"+p+"%'")
+	}
+	parts = append(parts, "UPPER(TRIM("+col+")) = 'PIN'")
+	return "(" + strings.Join(parts, " OR ") + ")"
+}
+
+// ventaLlevaLab: la venta trae al menos una mica (producto o servicio) o
+// un armazón (artículo que no es servicio, mica, lente de contacto ni
+// accesorio).
+func ventaLlevaLab(saleID int64) bool {
+	var n int
+	err := db.DB.QueryRow(`SELECT COUNT(*) FROM pos_sale_items it
+		LEFT JOIN inventory_items inv ON inv.id = it.inventory_id
+		LEFT JOIN inv_categorias cat ON cat.id = inv.categoria_id
+		WHERE it.sale_id = ? AND it.cargo_express = 0 AND (
+			COALESCE(`+EsMicaSQL("inv")+`, 0) = 1
+			OR (COALESCE(inv.servicio, 0) = 0
+				AND NOT COALESCE(`+labNoTrabajaSQL("cat.nombre")+`, 0)
+				AND NOT `+labNoTrabajaSQL("it.descripcion")+`))`, saleID).Scan(&n)
+	if err != nil {
+		return true // ante la duda, que se vea
+	}
+	return n > 0
+}
+
+// PedidoVentaFolio — folio de la venta (Punto de venta) de un pedido; 0
+// si el pedido no viene de una venta.
+func PedidoVentaFolio(orderID int64) (int64, error) {
+	var folio sql.NullInt64
+	err := db.DB.QueryRow("SELECT pos_sale_id FROM orders WHERE id = ?", orderID).Scan(&folio)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, ErrOrderNotFound
+	}
+	if err != nil {
+		return 0, err
+	}
+	return folio.Int64, nil
 }
 
 // MarkPedidoSinHoja — la venta no lleva orden de laboratorio.

@@ -38,15 +38,9 @@ type InventoryPublicItem struct {
 	Foto           string  `json:"foto"`
 	// PromoPct: % de promoción; el Punto de venta lo pone como descuento.
 	PromoPct float64 `json:"promo_pct"`
-	// Armazon: armazón / lente con trabajo de laboratorio (puede ir express).
-	Armazon bool `json:"armazon"`
-}
-
-// EsArmazonSQL — expresión SQL (0/1): el artículo es un armazón o lente
-// que pasa por laboratorio, o sea: no es servicio, no es accesorio "sin
-// clave de rastreo" (microfibra, estuche…) ni lente de contacto.
-func EsArmazonSQL(t string) string {
-	return "(" + t + ".servicio = 0 AND " + t + ".sin_rastreo = 0 AND COALESCE(" + t + ".lc_tipo, '') = '')"
+	// Mica: artículo de una categoría de micas (ver EsMicaSQL). En el
+	// Punto de venta puede llevar el servicio express.
+	Mica bool `json:"mica"`
 }
 
 // ErrInventoryNotFound — no existe ese producto.
@@ -180,7 +174,7 @@ func SearchInventoryPublic(q string, limit int) ([]InventoryPublicItem, error) {
 			break
 		}
 	}
-	query := "SELECT i.id, COALESCE(i.clave, ''), i.descripcion, i.precio_venta, i.cantidad_actual, i.servicio, COALESCE(" + invFotoPrincipalSQL + ", 0), i.promo_pct, " + EsArmazonSQL("i") + " FROM inventory_items i"
+	query := "SELECT i.id, COALESCE(i.clave, ''), i.descripcion, i.precio_venta, i.cantidad_actual, i.servicio, COALESCE(" + invFotoPrincipalSQL + ", 0), i.promo_pct, " + EsMicaSQL("i") + " FROM inventory_items i"
 	if len(where) > 0 {
 		query += " WHERE " + strings.Join(where, " AND ")
 	}
@@ -196,7 +190,7 @@ func SearchInventoryPublic(q string, limit int) ([]InventoryPublicItem, error) {
 	for rows.Next() {
 		var it InventoryPublicItem
 		var fotoID int64
-		if err := rows.Scan(&it.ID, &it.Clave, &it.Descripcion, &it.PrecioVenta, &it.CantidadActual, &it.Servicio, &fotoID, &it.PromoPct, &it.Armazon); err != nil {
+		if err := rows.Scan(&it.ID, &it.Clave, &it.Descripcion, &it.PrecioVenta, &it.CantidadActual, &it.Servicio, &fotoID, &it.PromoPct, &it.Mica); err != nil {
 			return nil, err
 		}
 		it.Foto = InvFotoURL(fotoID)
