@@ -620,6 +620,7 @@ func main() {
 		adminGroup.GET("/configuracion/sms", onlyAdmin, adminHandlers.GetSMSVerification)
 		adminGroup.POST("/configuracion/sms", onlyAdmin, adminHandlers.UpdateSMSVerification)
 		adminGroup.GET("/ventas", onlyAdmin, handlers.AdminVentasPage)
+		adminGroup.GET("/clientes", onlyAdmin, handlers.AdminClientesPage)
 		adminGroup.GET("/punto-de-venta", onlyAdmin, handlers.AdminPuntoDeVentaPage)
 		// Contabilidad (todavía vacía) y Guías (los PDF de cada rol).
 		adminGroup.GET("/contabilidad", onlyAdmin, handlers.AdminContabilidadPage)
@@ -704,6 +705,7 @@ func main() {
 		receptionistGroup.GET("/configuracion", handlers.RequireRole(handlers.RoleReceptionist), handlers.ConfigPage("configuracion-recepcion.html", "receptionist-configuracion"))
 		receptionistGroup.GET("/punto-de-venta", handlers.ReceptionistPuntoDeVentaPage)
 		receptionistGroup.GET("/ventas", handlers.ReceptionistVentasPage)
+		receptionistGroup.GET("/clientes", handlers.ReceptionistClientesPage)
 		receptionistGroup.GET("/corte-de-caja", handlers.CorteCajaPage)
 		receptionistGroup.GET("/plantillas", handlers.ReceptionistPlantillasPage)
 		// Historial clínico (el mismo de optometría, solo consulta: sin
@@ -846,6 +848,8 @@ func main() {
 		// Punto de venta: clientes, cobrar, créditos y abonos (como en SICAR)
 		apiReceptionist.GET("/pos/clientes", handlers.PosListClients)
 		apiReceptionist.GET("/pos/clientes/siguiente", handlers.PosNextClientNumero)
+		apiReceptionist.GET("/pos/clientes/directorio", handlers.PosClientesDirectorio)
+		apiReceptionist.GET("/pos/clientes/:id/actividad", handlers.PosClienteActividad)
 		apiReceptionist.POST("/pos/clientes", handlers.PosCreateClient)
 		apiReceptionist.PUT("/pos/clientes/:id", handlers.PosUpdateClient)
 		apiReceptionist.GET("/pos/clientes/:id/creditos", handlers.PosClientCredits)
